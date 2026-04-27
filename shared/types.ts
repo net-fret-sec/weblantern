@@ -1,0 +1,49 @@
+// Contrat commun pour tous les outils d'inspection a11y
+
+export interface AuditTool {
+  readonly id: string
+  readonly label: string
+  readonly description: string
+  activate(): Promise<void>
+  deactivate(): Promise<void>
+  update?(options: unknown): Promise<void>
+}
+
+export type ToolId =
+  | 'focus-path'
+  | 'visual-sim'
+  | 'typography'
+  | 'contrast-inspector'
+
+export interface ToolState {
+  id: ToolId
+  active: boolean
+}
+
+// Résultat d'analyse générique
+export interface AnalysisResult {
+  type: 'info' | 'warning' | 'error' | 'unknown'
+  message: string
+  element?: SerializedElement
+}
+
+// Représentation sérialisable d'un élément DOM (pour les messages)
+export interface SerializedElement {
+  tagName: string
+  id?: string
+  classList: string[]
+  role?: string
+  ariaLabel?: string
+  textContent?: string
+  rect: DOMRectLike
+  selector: string
+}
+
+export interface DOMRectLike {
+  top: number
+  left: number
+  width: number
+  height: number
+  bottom: number
+  right: number
+}

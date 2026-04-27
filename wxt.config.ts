@@ -3,4 +3,11 @@ import { defineConfig } from 'wxt';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
+  manifest: {
+    name: 'Aide a11y',
+    description: "Outil d'assistance à l'évaluation humaine de l'accessibilité web",
+    version: '0.1.0',
+    permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
+    optional_host_permissions: ['<all_urls>'],
+  },
 });

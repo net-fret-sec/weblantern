@@ -1,8 +1,8 @@
 {
-  "name": "wxt-vue-starter",
-  "description": "manifest.json description",
+  "name": "nfs-a11y-extension",
+  "description": "Outil d'assistance à l'évaluation humaine de l'accessibilité web",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -12,14 +12,23 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "@vueuse/core": "^14.2.1",
+    "bootstrap": "^5.3.8",
+    "culori": "^4.0.2",
     "vue": "^3.5.29"
   },
   "devDependencies": {
+    "@types/chrome": "^0.1.40",
+    "@vitest/coverage-v8": "^4.1.5",
     "@wxt-dev/module-vue": "^1.0.3",
+    "jsdom": "^29.1.0",
     "typescript": "^5.9.3",
+    "vitest": "^4.1.5",
     "vue-tsc": "^3.2.5",
     "wxt": "^0.20.25"
   }
