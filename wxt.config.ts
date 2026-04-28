@@ -16,4 +16,13 @@ export default defineConfig({
     permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
     optional_host_permissions: ['<all_urls>'],
   },
+  hooks: {
+    'build:manifestGenerated': (wxt, manifest) => {
+      if (wxt.config.browser !== 'firefox') return
+
+      if ('browser_action' in manifest && manifest.browser_action) {
+        delete manifest.browser_action.default_popup
+      }
+    },
+  },
 });

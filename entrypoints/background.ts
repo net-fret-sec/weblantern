@@ -1,5 +1,6 @@
 export default defineBackground(() => {
   const devPlaygroundUrl = 'http://localhost:3000/dev-playground.html'
+  const isFirefox = import.meta.env.BROWSER === 'firefox'
 
   async function openDevPlaygroundOnce(): Promise<void> {
     if (!import.meta.env.DEV) return
@@ -29,33 +30,52 @@ export default defineBackground(() => {
       })
   }
 
-  // Firefox: l'API sidebarAction n'est pas exposee dans les types WXT actuels.
-  // On utilise un acces borne et verifie a l'execution.
+  // Firefox: desactiver le popup pour liberer le clic toolbar.
+  if (isFirefox && browser.browserAction?.setPopup) {
+    try {
+      browser.browserAction.setPopup({ popup: '' })
+    }
+    catch (error) {
+      console.warn('[aide-a11y] Impossible de desactiver le popup Firefox', error)
+    }
+  }
+
+  // Firefox: l'API peut etre exposee sous sidebarAction (historique)
+  // ou sidePanel (nouvelle API). On gere les deux.
   type FirefoxCompatBrowser = typeof browser & {
     sidebarAction?: {
       open?: (details?: { windowId?: number }) => Promise<void> | void
       close?: (details?: { windowId?: number }) => Promise<void> | void
       isOpen?: (details?: { windowId?: number }) => Promise<boolean> | boolean
+      toggle?: (details?: { windowId?: number }) => Promise<void> | void
+    }
+    sidePanel?: {
+      setPanelBehavior?: (details: { openPanelOnActionClick: boolean }) => Promise<void> | void
     }
   }
 
   const firefoxBrowser = browser as FirefoxCompatBrowser
-  if (firefoxBrowser.sidebarAction?.open) {
-    if (browser.browserAction?.setPopup) {
-      try {
-        browser.browserAction.setPopup({ popup: '' })
-      }
-      catch (error) {
-        console.warn('[aide-a11y] Impossible de desactiver le popup Firefox', error)
-      }
+  if (isFirefox && firefoxBrowser.sidePanel?.setPanelBehavior && browser.action) {
+    try {
+      firefoxBrowser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
     }
+    catch (error) {
+      console.warn('[aide-a11y] Impossible de configurer sidePanel Firefox', error)
+    }
+  }
 
+  if (firefoxBrowser.sidebarAction?.open) {
     const sidebarOpenByWindow = new Map<number, boolean>()
 
     const toggleSidebar = async (windowId?: number): Promise<void> => {
       const details = typeof windowId === 'number' ? { windowId } : undefined
 
       try {
+        if (firefoxBrowser.sidebarAction?.toggle) {
+          await firefoxBrowser.sidebarAction.toggle(details)
+          return
+        }
+
         if (firefoxBrowser.sidebarAction?.isOpen) {
           const isOpen = await firefoxBrowser.sidebarAction.isOpen(details)
           if (isOpen && firefoxBrowser.sidebarAction.close) {
