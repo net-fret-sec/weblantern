@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from "vue"
 import type { ToolId, ToolState, AnalysisResult } from "../../shared/types"
 import type { UIMessage, FocusEventMessage } from "../../shared/messages"
 import type { SimPreset } from "../../tools/visual-sim/index"
+import appLogo from "../../assets/logo.svg"
 import ToolCard from "../components/ToolCard.vue"
 import VisualSimOptions from "./options/VisualSimOptions.vue"
 import TypographyOptions from "./options/TypographyOptions.vue"
@@ -322,19 +323,7 @@ const hasResults = () =>
     <header
       class="px-3 py-2 border-bottom bg-body-secondary d-flex align-items-center gap-2"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 8v4M12 16h.01" />
-      </svg>
+      <img :src="appLogo" alt="Logo Aide a11y" class="app-logo" />
       <span class="fw-semibold">Aide a11y</span>
       <button
         v-if="isDev"
@@ -458,3 +447,12 @@ const hasResults = () =>
     </div>
   </div>
 </template>
+
+<style scoped>
+.app-logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+</style>

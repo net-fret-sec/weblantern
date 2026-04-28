@@ -13,6 +13,20 @@ export default defineConfig({
     name: 'Aide a11y',
     description: "Outil d'assistance à l'évaluation humaine de l'accessibilité web",
     version: '0.1.0',
+    icons: {
+      '16': 'icon/16.png',
+      '32': 'icon/32.png',
+      '48': 'icon/48.png',
+      '96': 'icon/96.png',
+      '128': 'icon/128.png',
+    },
+    action: {
+      default_icon: {
+        '16': 'icon/16.png',
+        '32': 'icon/32.png',
+        '48': 'icon/48.png',
+      },
+    },
     permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
     optional_host_permissions: ['<all_urls>'],
   },
