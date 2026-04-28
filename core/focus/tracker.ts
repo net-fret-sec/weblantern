@@ -10,9 +10,12 @@ export interface FocusRecord {
   isInViewport: boolean
 }
 
+export type FocusRecordListener = (record: FocusRecord) => void
+
 let sequence = 0
 let active = false
 const history: FocusRecord[] = []
+const listeners = new Set<FocusRecordListener>()
 const TRAP_DETECTION_WINDOW = 5
 
 function onFocusIn(event: FocusEvent): void {
@@ -28,6 +31,10 @@ function onFocusIn(event: FocusEvent): void {
   }
 
   history.push(record)
+
+  for (const listener of listeners) {
+    listener(record)
+  }
 
   // Transmettre l'événement à l'UI
   sendToUI({
@@ -60,6 +67,13 @@ export function getHistory(): FocusRecord[] {
 export function clearHistory(): void {
   history.length = 0
   sequence = 0
+}
+
+export function onFocusRecord(listener: FocusRecordListener): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 export function startTracking(): void {

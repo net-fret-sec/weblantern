@@ -1,4 +1,19 @@
 export default defineBackground(() => {
+  const devPlaygroundUrl = 'http://localhost:3000/dev-playground.html'
+
+  async function openDevPlaygroundOnce(): Promise<void> {
+    if (!import.meta.env.DEV) return
+
+    const existingTabs = await browser.tabs.query({ url: `${devPlaygroundUrl}*` })
+    if (existingTabs.length > 0) return
+
+    await browser.tabs.create({ url: devPlaygroundUrl })
+  }
+
+  openDevPlaygroundOnce().catch((error) => {
+    console.warn('[aide-a11y] Impossible d\'ouvrir la page de test dev', error)
+  })
+
   // Ouvrir le side panel au clic sur l'icône de l'extension (Chrome MV3)
   if (
     typeof chrome !== 'undefined' &&

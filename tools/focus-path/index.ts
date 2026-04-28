@@ -4,7 +4,7 @@ import {
   startTracking,
   stopTracking,
   clearHistory,
-  getHistory,
+  onFocusRecord,
   detectKeyboardTrap,
 } from '../../core/focus/tracker'
 
@@ -12,6 +12,7 @@ import {
 
 const OVERLAY_ID = 'a11y-focus-path-overlay'
 const MARKER_CLASS = 'a11y-focus-marker'
+let unsubscribeFocusRecord: (() => void) | null = null
 
 function getOrCreateOverlay(): HTMLElement {
   let overlay = document.getElementById(OVERLAY_ID)
@@ -80,30 +81,24 @@ export const focusPathTool: AuditTool = {
     "Enregistre et visualise le chemin de l'indicateur de focus lors de la navigation au clavier. Détecte les focus invisibles, hors-viewport et les pièges clavier.",
 
   async activate(): Promise<void> {
+    unsubscribeFocusRecord?.()
+    unsubscribeFocusRecord = null
     setActive('focus-path', true)
     clearHistory()
     clearOverlay()
     getOrCreateOverlay()
 
-    // Mettre à jour l'overlay à chaque événement de focus
-    document.addEventListener(
-      'focusin',
-      (event) => {
-        if (!(event.target instanceof Element)) return
-        const history = getHistory()
-        const last = history[history.length - 1]
-        if (!last) return
-
-        const warn = !last.isVisible || !last.isInViewport || detectKeyboardTrap()
-        addMarker(last.sequence, last.element.rect, warn)
-      },
-      true,
-    )
+    unsubscribeFocusRecord = onFocusRecord((record) => {
+      const warn = !record.isVisible || !record.isInViewport || detectKeyboardTrap()
+      addMarker(record.sequence, record.element.rect, warn)
+    })
 
     startTracking()
   },
 
   async deactivate(): Promise<void> {
+    unsubscribeFocusRecord?.()
+    unsubscribeFocusRecord = null
     setActive('focus-path', false)
     stopTracking()
     clearOverlay()

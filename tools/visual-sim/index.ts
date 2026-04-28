@@ -171,4 +171,11 @@ export const visualSimTool: AuditTool = {
     currentIntensity = intensity ?? 1
     applyPreset(currentPreset, currentIntensity)
   },
+
+  getState(): Record<string, unknown> {
+    return {
+      preset: currentPreset,
+      intensity: currentIntensity,
+    }
+  },
 }

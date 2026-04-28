@@ -2,12 +2,22 @@
 import { ref, watch } from "vue"
 import type { SimPreset } from "../../../tools/visual-sim/index"
 
+interface VisualSimPanelOptions {
+  preset: SimPreset
+  intensity: number
+}
+
+const props = defineProps<{
+  initialOptions?: VisualSimPanelOptions
+}>()
+
 const emit = defineEmits<{
   update: [options: { preset: SimPreset; intensity: number }]
 }>()
 
 const preset = ref<SimPreset>("grayscale")
 const intensity = ref(1)
+const isHydrating = ref(false)
 
 const presets: { value: SimPreset; label: string }[] = [
   { value: "grayscale", label: "Niveaux de gris" },
@@ -20,11 +30,25 @@ const presets: { value: SimPreset; label: string }[] = [
 ]
 
 watch(
+  () => props.initialOptions,
+  (options) => {
+    if (!options) return
+    isHydrating.value = true
+    preset.value = options.preset
+    intensity.value = options.intensity
+    queueMicrotask(() => {
+      isHydrating.value = false
+    })
+  },
+  { immediate: true, deep: true },
+)
+
+watch(
   [preset, intensity],
   () => {
+    if (isHydrating.value) return
     emit("update", { preset: preset.value, intensity: intensity.value })
   },
-  { immediate: true },
 )
 </script>
 

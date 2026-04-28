@@ -7,6 +7,7 @@ export interface AuditTool {
   activate(): Promise<void>
   deactivate(): Promise<void>
   update?(options: unknown): Promise<void>
+  getState?(): Record<string, unknown> | undefined
 }
 
 export type ToolId =
@@ -18,6 +19,7 @@ export type ToolId =
 export interface ToolState {
   id: ToolId
   active: boolean
+  options?: Record<string, unknown>
 }
 
 // Résultat d'analyse générique

@@ -27,10 +27,14 @@ class ToolRegistry {
   }
 
   getStates(): ToolState[] {
-    return [...this.tools.values()].map((t) => ({
-      id: t.id as ToolId,
-      active: activeIds.has(t.id as ToolId),
-    }))
+    return [...this.tools.values()].map((t) => {
+      const options = t.getState?.()
+      return {
+        id: t.id as ToolId,
+        active: activeIds.has(t.id as ToolId),
+        ...(options ? { options } : {}),
+      }
+    })
   }
 }
 

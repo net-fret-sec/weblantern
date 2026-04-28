@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { ref, onMounted, onUnmounted } from "vue"
-import type { ToolId, AnalysisResult } from "../../shared/types"
+import type { ToolId, ToolState, AnalysisResult } from "../../shared/types"
 import type { UIMessage, FocusEventMessage } from "../../shared/messages"
+import type { SimPreset } from "../../tools/visual-sim/index"
 import ToolCard from "../components/ToolCard.vue"
 import VisualSimOptions from "./options/VisualSimOptions.vue"
 import TypographyOptions from "./options/TypographyOptions.vue"
@@ -16,6 +17,11 @@ interface ToolEntry {
   label: string
   description: string
   active: boolean
+}
+
+interface VisualSimPanelOptions {
+  preset: SimPreset
+  intensity: number
 }
 
 const tools = ref<ToolEntry[]>([
@@ -53,12 +59,35 @@ const focusEvents = ref<FocusEventMessage[]>([])
 const contrastResults = ref<AnalysisResult[]>([])
 const typographyResults = ref<AnalysisResult[]>([])
 const activeTab = ref<"tools" | "results">("tools")
+const visualSimOptions = ref<VisualSimPanelOptions>({
+  preset: 'grayscale',
+  intensity: 1,
+})
+const isDev = import.meta.env.DEV
+const devPlaygroundUrl = 'http://localhost:3000/dev-playground.html'
+const toolActionError = ref<string | null>(null)
+
+interface ActiveTabInfo {
+  id?: number
+  url?: string
+}
 
 // ─── Communication avec le content script ────────────────────────────────────
 
-async function getActiveTab(): Promise<number | null> {
+async function getActiveTab(): Promise<ActiveTabInfo | null> {
   const tabs = await browser.tabs.query({ active: true, currentWindow: true })
-  return tabs[0]?.id ?? null
+  return (tabs[0] as ActiveTabInfo | undefined) ?? null
+}
+
+function isBlockedUrl(url: string): boolean {
+  return (
+    url.startsWith('chrome://') ||
+    url.startsWith('chrome-extension://') ||
+    url.startsWith('edge://') ||
+    url.startsWith('about:') ||
+    url.startsWith('view-source:') ||
+    url.startsWith('devtools://')
+  )
 }
 
 async function sendToContent(
@@ -66,14 +95,99 @@ async function sendToContent(
   toolId: ToolId,
   options?: Record<string, unknown>,
 ): Promise<void> {
-  const tabId = await getActiveTab()
-  if (tabId == null) return
+  const currentTab = await getActiveTab()
+  const tabId = currentTab?.id
+  if (tabId == null) {
+    throw new Error('NO_ACTIVE_TAB')
+  }
+
+  const activeUrl = currentTab?.url ?? ''
+  if (activeUrl && isBlockedUrl(activeUrl)) {
+    throw new Error('BLOCKED_URL')
+  }
 
   await browser.tabs.sendMessage(tabId, {
     type,
     toolId,
     ...(options ? { options } : {}),
   })
+}
+
+function applyToolStates(states: ToolState[]): void {
+  const statesById = new Map(states.map((state) => [state.id, state.active]))
+  const visualSimState = states.find((state) => state.id === 'visual-sim')
+
+  if (visualSimState?.options) {
+    const preset = visualSimState.options.preset
+    const intensity = visualSimState.options.intensity
+    if (typeof preset === 'string') {
+      visualSimOptions.value = {
+        preset: preset as SimPreset,
+        intensity: typeof intensity === 'number' ? intensity : 1,
+      }
+    }
+  }
+
+  for (const tool of tools.value) {
+    tool.active = statesById.get(tool.id) ?? false
+  }
+}
+
+function resetToolStates(): void {
+  for (const tool of tools.value) {
+    tool.active = false
+  }
+}
+
+async function syncToolStatesFromActiveTab(): Promise<void> {
+  const currentTab = await getActiveTab()
+  const tabId = currentTab?.id
+
+  if (tabId == null) {
+    resetToolStates()
+    return
+  }
+
+  const activeUrl = currentTab?.url ?? ''
+  if (activeUrl && isBlockedUrl(activeUrl)) {
+    resetToolStates()
+    return
+  }
+
+  try {
+    const response = await browser.tabs.sendMessage(tabId, {
+      type: 'GET_TOOL_STATES',
+    })
+
+    if (response?.type === 'TOOL_STATES' && Array.isArray(response.states)) {
+      applyToolStates(response.states as ToolState[])
+      toolActionError.value = null
+      return
+    }
+  } catch {
+    // Le content script n'est pas disponible sur cet onglet.
+  }
+
+  resetToolStates()
+}
+
+function onTabActivated(): void {
+  void syncToolStatesFromActiveTab()
+}
+
+function onTabUpdated(
+  _tabId: number,
+  changeInfo: { status?: string; url?: string },
+): void {
+  if (changeInfo.status === 'complete' || changeInfo.url) {
+    void syncToolStatesFromActiveTab()
+  }
+}
+
+async function openDevPlayground(): Promise<void> {
+  if (!isDev) return
+  toolActionError.value = null
+  await browser.tabs.create({ url: devPlaygroundUrl })
 }
 
 async function handleToggle(id: ToolId, active: boolean): Promise<void> {
@@ -84,9 +198,30 @@ async function handleToggle(id: ToolId, active: boolean): Promise<void> {
 
   try {
     await sendToContent(active ? "ACTIVATE_TOOL" : "DEACTIVATE_TOOL", id)
-  } catch {
+
+    if (id === 'visual-sim' && active) {
+      await handleUpdate('visual-sim', visualSimOptions.value)
+    }
+
+    toolActionError.value = null
+  } catch (err) {
     // Le content script n'est peut-être pas encore injecté (page restreinte, etc.)
     tool.active = !active
+
+    if (err instanceof Error && err.message === 'BLOCKED_URL') {
+      toolActionError.value =
+        "Cette page ne permet pas l'injection des outils (chrome://, page d'extension, DevTools, etc.). Ouvrez une page web classique (http/https)."
+      return
+    }
+
+    if (err instanceof Error && err.message === 'NO_ACTIVE_TAB') {
+      toolActionError.value =
+        "Aucun onglet actif detecte pour lancer l'outil."
+      return
+    }
+
+    toolActionError.value =
+      "Impossible d'activer l'outil sur l'onglet courant. Chargez une page web standard puis reessayez."
   }
 }
 
@@ -94,10 +229,24 @@ async function handleUpdate(
   id: ToolId,
   options: Record<string, unknown>,
 ): Promise<void> {
+  if (id === 'visual-sim') {
+    const preset = options.preset
+    const intensity = options.intensity
+    if (typeof preset === 'string') {
+      visualSimOptions.value = {
+        preset: preset as SimPreset,
+        intensity: typeof intensity === 'number' ? intensity : 1,
+      }
+    }
+  }
+
   try {
     await sendToContent("UPDATE_TOOL", id, options)
+    toolActionError.value = null
   } catch (err) {
     console.warn("[aide-a11y] Impossible d'envoyer UPDATE_TOOL", err)
+    toolActionError.value =
+      "Mise a jour de l'outil impossible sur cette page."
   }
 }
 
@@ -107,6 +256,8 @@ function onRuntimeMessage(message: UIMessage): void {
   if (message.type === "FOCUS_EVENT") {
     focusEvents.value.push(message)
     activeTab.value = "results"
+  } else if (message.type === 'TOOL_STATES') {
+    applyToolStates(message.states)
   } else if (message.type === "TOOL_RESULT") {
     if (message.toolId === "contrast-inspector") {
       contrastResults.value = message.results
@@ -126,10 +277,15 @@ function clearResults(): void {
 
 onMounted(() => {
   browser.runtime.onMessage.addListener(onRuntimeMessage)
+  browser.tabs.onActivated.addListener(onTabActivated)
+  browser.tabs.onUpdated.addListener(onTabUpdated)
+  void syncToolStatesFromActiveTab()
 })
 
 onUnmounted(() => {
   browser.runtime.onMessage.removeListener(onRuntimeMessage)
+  browser.tabs.onActivated.removeListener(onTabActivated)
+  browser.tabs.onUpdated.removeListener(onTabUpdated)
 })
 
 const hasResults = () =>
@@ -158,6 +314,14 @@ const hasResults = () =>
         <path d="M12 8v4M12 16h.01" />
       </svg>
       <span class="fw-semibold">Aide a11y</span>
+      <button
+        v-if="isDev"
+        class="btn btn-sm btn-outline-primary py-0"
+        type="button"
+        @click="openDevPlayground"
+      >
+        Page test
+      </button>
       <span class="badge bg-secondary ms-auto" style="font-size: 0.65rem"
         >v0.1.0</span
       >
@@ -204,6 +368,18 @@ const hasResults = () =>
     <div class="flex-grow-1 overflow-auto px-3 py-2">
       <!-- Onglet Outils -->
       <div v-if="activeTab === 'tools'">
+        <div v-if="toolActionError" class="alert alert-warning py-2 px-2 small" role="alert">
+          {{ toolActionError }}
+          <button
+            v-if="isDev"
+            type="button"
+            class="btn btn-sm btn-outline-warning ms-2 py-0"
+            @click="openDevPlayground"
+          >
+            Ouvrir la page test
+          </button>
+        </div>
+
         <ToolCard
           v-for="tool in tools"
           :key="tool.id"
@@ -215,6 +391,7 @@ const hasResults = () =>
         >
           <VisualSimOptions
             v-if="tool.id === 'visual-sim' && tool.active"
+            :initial-options="visualSimOptions"
             @update="(opts) => handleUpdate('visual-sim', opts)"
           />
           <TypographyOptions
