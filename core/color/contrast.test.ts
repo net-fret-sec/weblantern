@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { contrastRatio, wcagLevel } from './contrast'
+import { contrastRatio, contrastRatioWithAlpha, getColorAlpha, wcagLevel } from './contrast'
 
 describe('contrastRatio', () => {
   it('noir sur blanc → ratio ~21', () => {
@@ -33,4 +33,38 @@ describe('wcagLevel', () => {
   it('3:1 texte normal → Fail', () => expect(wcagLevel(3, false)).toBe('Fail'))
   it('3:1 grand texte → AA-Large', () => expect(wcagLevel(3, true)).toBe('AA-Large'))
   it('2:1 → Fail', () => expect(wcagLevel(2)).toBe('Fail'))
+})
+
+describe('contrastRatioWithAlpha', () => {
+  it('texte noir alpha 0.1 sur blanc → contraste faible', () => {
+    const ratio = contrastRatioWithAlpha('rgba(0, 0, 0, 0.1)', ['rgb(255, 255, 255)'])
+    expect(ratio).not.toBeNull()
+    expect(ratio!).toBeLessThan(2)
+  })
+
+  it('texte noir opaque sur fond blanc opaque conserve ~21', () => {
+    const ratio = contrastRatioWithAlpha('rgb(0, 0, 0)', ['rgb(255, 255, 255)'])
+    expect(ratio).not.toBeNull()
+    expect(ratio!).toBeCloseTo(21, 0)
+  })
+
+  it('compose plusieurs couches de fond semi-transparentes', () => {
+    const ratio = contrastRatioWithAlpha('rgb(0, 0, 0)', [
+      'rgba(255, 255, 255, 0.6)',
+      'rgba(0, 120, 255, 0.5)',
+    ])
+    expect(ratio).not.toBeNull()
+    expect(ratio!).toBeGreaterThan(1)
+    expect(ratio!).toBeLessThan(21)
+  })
+})
+
+describe('getColorAlpha', () => {
+  it('retourne 1 pour une couleur opaque', () => {
+    expect(getColorAlpha('rgb(0, 0, 0)')).toBe(1)
+  })
+
+  it('retourne alpha pour une couleur rgba', () => {
+    expect(getColorAlpha('rgba(0, 0, 0, 0.25)')).toBeCloseTo(0.25, 2)
+  })
 })

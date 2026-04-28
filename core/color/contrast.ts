@@ -1,4 +1,90 @@
-import { wcagLuminance, formatHex, parse } from 'culori'
+import { wcagLuminance, formatHex, parse, converter } from 'culori'
+
+type Rgba = {
+  r: number
+  g: number
+  b: number
+  a: number
+}
+
+const toRgb = converter('rgb')
+
+function clamp01(value: number): number {
+  if (value < 0) return 0
+  if (value > 1) return 1
+  return value
+}
+
+function parseRgba(color: string): Rgba | null {
+  const parsed = parse(color)
+  if (!parsed) return null
+
+  const rgb = toRgb(parsed)
+  if (!rgb) return null
+
+  return {
+    r: clamp01(rgb.r),
+    g: clamp01(rgb.g),
+    b: clamp01(rgb.b),
+    a: clamp01(typeof rgb.alpha === 'number' ? rgb.alpha : 1),
+  }
+}
+
+function compositeSourceOver(source: Rgba, destination: Rgba): Rgba {
+  const outAlpha = source.a + destination.a * (1 - source.a)
+  if (outAlpha <= 0) return { r: 0, g: 0, b: 0, a: 0 }
+
+  return {
+    r: (source.r * source.a + destination.r * destination.a * (1 - source.a)) / outAlpha,
+    g: (source.g * source.a + destination.g * destination.a * (1 - source.a)) / outAlpha,
+    b: (source.b * source.a + destination.b * destination.a * (1 - source.a)) / outAlpha,
+    a: outAlpha,
+  }
+}
+
+function toOpaqueRgb(color: Rgba): { mode: 'rgb'; r: number; g: number; b: number } {
+  return {
+    mode: 'rgb',
+    r: clamp01(color.r),
+    g: clamp01(color.g),
+    b: clamp01(color.b),
+  }
+}
+
+function contrastRatioFromRgba(foreground: Rgba, background: Rgba): number {
+  const L1 = wcagLuminance(toOpaqueRgb(foreground))
+  const L2 = wcagLuminance(toOpaqueRgb(background))
+  const lighter = Math.max(L1, L2)
+  const darker = Math.min(L1, L2)
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
+export function getColorAlpha(color: string): number {
+  const rgba = parseRgba(color)
+  if (!rgba) return 1
+  return rgba.a
+}
+
+export function contrastRatioWithAlpha(
+  foreground: string,
+  backgroundLayers: string[],
+  fallbackBackground = 'rgb(255, 255, 255)',
+): number | null {
+  const fg = parseRgba(foreground)
+  const fallback = parseRgba(fallbackBackground)
+  if (!fg || !fallback) return null
+
+  let effectiveBackground = fallback
+
+  for (let i = backgroundLayers.length - 1; i >= 0; i -= 1) {
+    const layer = parseRgba(backgroundLayers[i])
+    if (!layer) return null
+    effectiveBackground = compositeSourceOver(layer, effectiveBackground)
+  }
+
+  const effectiveText = compositeSourceOver(fg, effectiveBackground)
+  return contrastRatioFromRgba(effectiveText, effectiveBackground)
+}
 
 /**
  * Calcule le ratio de contraste WCAG 2.1 entre deux couleurs CSS.
@@ -8,16 +94,10 @@ export function contrastRatio(
   foreground: string,
   background: string,
 ): number | null {
-  const fg = parse(foreground)
-  const bg = parse(background)
+  const fg = parseRgba(foreground)
+  const bg = parseRgba(background)
   if (!fg || !bg) return null
-
-  const L1 = wcagLuminance(fg)
-  const L2 = wcagLuminance(bg)
-  const lighter = Math.max(L1, L2)
-  const darker = Math.min(L1, L2)
-
-  return (lighter + 0.05) / (darker + 0.05)
+  return contrastRatioFromRgba(fg, bg)
 }
 
 export type WCAGLevel = 'AAA' | 'AA' | 'AA-Large' | 'Fail'
@@ -50,28 +130,34 @@ export function normalizeColor(color: string): string | null {
 export function getComputedColors(el: Element): {
   foreground: string
   background: string | null
+  backgroundLayers: string[]
   backgroundIsTransparent: boolean
 } {
   const styles = window.getComputedStyle(el)
   const foreground = styles.color
 
   let current: Element | null = el
-  let background: string | null = null
+  const backgroundLayers: string[] = []
 
   while (current) {
     const bg = window.getComputedStyle(current).backgroundColor
     // rgba(0,0,0,0) ou transparent
     if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-      background = bg
-      break
+      backgroundLayers.push(bg)
+
+      // Un fond opaque coupe visuellement les couches plus hautes.
+      if (getColorAlpha(bg) >= 1) break
     }
     current = current.parentElement
   }
 
+  const background = backgroundLayers[0] ?? null
+
   return {
     foreground,
     background,
-    backgroundIsTransparent: background === null,
+    backgroundLayers,
+    backgroundIsTransparent: backgroundLayers.length === 0,
   }
 }
 

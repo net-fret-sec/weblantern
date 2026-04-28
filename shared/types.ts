@@ -27,6 +27,18 @@ export interface AnalysisResult {
   type: 'info' | 'warning' | 'error' | 'unknown'
   message: string
   element?: SerializedElement
+  contrast?: ContrastResultMeta
+}
+
+export interface ContrastResultMeta {
+  ratio: number
+  ratioRaw?: number
+  foreground: string
+  background: string
+  isLargeText: boolean
+  foregroundAlpha: number
+  backgroundAlpha: number
+  usesAlphaCompositing?: boolean
 }
 
 // Représentation sérialisable d'un élément DOM (pour les messages)

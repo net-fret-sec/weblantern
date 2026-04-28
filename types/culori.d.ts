@@ -8,7 +8,16 @@ declare module 'culori' {
     [key: string]: unknown
   }
 
+  export interface RgbColor extends Color {
+    mode: 'rgb'
+    r: number
+    g: number
+    b: number
+    alpha?: number
+  }
+
   export function parse(color: string): Color | undefined
+  export function converter(mode: 'rgb'): (color: Color | string) => RgbColor | undefined
   export function formatHex(color: Color): string | undefined
   export function wcagLuminance(color: Color): number
 }

@@ -2,8 +2,10 @@ import type { AuditTool, AnalysisResult } from '../../shared/types'
 import { setActive } from '../registry'
 import {
   contrastRatio,
+  contrastRatioWithAlpha,
   wcagLevel,
   getComputedColors,
+  getColorAlpha,
   isLargeText,
 } from '../../core/color/contrast'
 import { serializeElement } from '../../core/dom/utils'
@@ -51,7 +53,7 @@ function removeHighlight(): void {
 async function inspectElement(el: Element): Promise<void> {
   highlightElement(el)
 
-  const { foreground, background, backgroundIsTransparent } =
+  const { foreground, background, backgroundLayers, backgroundIsTransparent } =
     getComputedColors(el)
 
   const results: AnalysisResult[] = []
@@ -70,7 +72,9 @@ async function inspectElement(el: Element): Promise<void> {
       element: serializeElement(el),
     })
   } else {
-    const ratio = contrastRatio(foreground, background)
+    const rawRatio = contrastRatio(foreground, background)
+    const renderedRatio = contrastRatioWithAlpha(foreground, backgroundLayers)
+    const ratio = renderedRatio ?? rawRatio
 
     if (ratio === null) {
       results.push({
@@ -82,13 +86,29 @@ async function inspectElement(el: Element): Promise<void> {
       const large = isLargeText(el)
       const level = wcagLevel(ratio, large)
       const ratioStr = ratio.toFixed(2)
+      const rawRatioStr = rawRatio?.toFixed(2)
+      const foregroundAlpha = getColorAlpha(foreground)
+      const backgroundAlpha = getColorAlpha(background)
+      const hasAnyTransparency =
+        foregroundAlpha < 1 || backgroundLayers.some((layer) => getColorAlpha(layer) < 1)
+      const usesEstimatedRenderedRatio = renderedRatio !== null && hasAnyTransparency
 
       results.push({
         type: level === 'Fail' ? 'error' : 'info',
-        message:
-          `Ratio: ${ratioStr}:1 — Niveau: ${level}` +
-          (large ? ' (texte grand)' : '') +
-          ` — Couleur: ${foreground} sur ${background}`,
+        message: usesEstimatedRenderedRatio
+          ? `Ratio rendu estimé: ${ratioStr}:1 — Niveau: ${level} — Couleur: ${foreground} sur ${background}` +
+            (rawRatioStr ? ` (brut: ${rawRatioStr}:1)` : '')
+          : `Ratio: ${ratioStr}:1 — Niveau: ${level} — Couleur: ${foreground} sur ${background}`,
+        contrast: {
+          ratio,
+          ratioRaw: rawRatio ?? undefined,
+          foreground,
+          background,
+          isLargeText: large,
+          foregroundAlpha,
+          backgroundAlpha,
+          usesAlphaCompositing: usesEstimatedRenderedRatio,
+        },
         element: serializeElement(el),
       })
     }

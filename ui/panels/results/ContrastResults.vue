@@ -16,6 +16,54 @@ const typeLabel: Record<string, string> = {
   error: "Échec",
   unknown: "?",
 }
+
+function formatAlpha(alpha: number): string {
+  return alpha.toFixed(2)
+}
+
+function formatRatio(ratio: number): string {
+  return ratio.toFixed(2)
+}
+
+function aaThreshold(result: AnalysisResult): number {
+  if (!result.contrast) return 4.5
+  return result.contrast.isLargeText ? 3 : 4.5
+}
+
+function aaaThreshold(): number {
+  return 7
+}
+
+function clampRatio(ratio: number): number {
+  if (ratio < 1) return 1
+  if (ratio > 21) return 21
+  return ratio
+}
+
+function scalePosition(ratio: number): number {
+  const clamped = clampRatio(ratio)
+  return (Math.log(clamped) / Math.log(21)) * 100
+}
+
+function segmentStyle(left: number, right: number): Record<string, string> {
+  return {
+    left: `${left}%`,
+    width: `${Math.max(0, right - left)}%`,
+  }
+}
+
+function markerStyle(position: number): Record<string, string> {
+  return { left: `${position}%` }
+}
+
+function hasTransparency(result: AnalysisResult): boolean {
+  if (!result.contrast) return false
+  return result.contrast.foregroundAlpha < 1 || result.contrast.backgroundAlpha < 1
+}
+
+function usesEstimatedRatio(result: AnalysisResult): boolean {
+  return Boolean(result.contrast?.usesAlphaCompositing)
+}
 </script>
 
 <template>
@@ -31,6 +79,96 @@ const typeLabel: Record<string, string> = {
         [{{ typeLabel[result.type] }}]
       </span>
       {{ result.message }}
+
+      <div v-if="result.contrast" class="mt-1 d-flex align-items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-1">
+          <span
+            class="contrast-swatch"
+            :style="{ backgroundColor: result.contrast.foreground }"
+            title="Couleur du texte"
+            aria-label="Couleur du texte"
+          />
+          <span class="text-body-secondary">Texte</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <span
+            class="contrast-swatch"
+            :style="{ backgroundColor: result.contrast.background }"
+            title="Couleur de fond"
+            aria-label="Couleur de fond"
+          />
+          <span class="text-body-secondary">Fond</span>
+        </div>
+
+        <span
+          v-if="result.contrast.isLargeText"
+          class="badge rounded-pill text-bg-info"
+        >
+          Texte grand
+        </span>
+
+        <span
+          v-if="hasTransparency(result)"
+          class="badge rounded-pill text-bg-warning"
+        >
+          Alpha &lt; 1 (texte {{ formatAlpha(result.contrast.foregroundAlpha) }}, fond {{ formatAlpha(result.contrast.backgroundAlpha) }})
+        </span>
+
+        <span
+          v-if="usesEstimatedRatio(result)"
+          class="badge rounded-pill text-bg-secondary"
+        >
+          Ratio rendu estimé (alpha composité)
+        </span>
+
+        <div class="contrast-scale-wrap w-100 mt-1">
+          <div class="contrast-scale" role="img" :aria-label="`Échelle de contraste. Ratio ${formatRatio(result.contrast.ratio)}. Seuil AA ${aaThreshold(result)} et AAA ${aaaThreshold()}.`">
+            <div
+              class="contrast-segment contrast-segment-fail"
+              :style="segmentStyle(0, scalePosition(aaThreshold(result)))"
+            />
+            <div
+              class="contrast-segment contrast-segment-aa"
+              :style="segmentStyle(scalePosition(aaThreshold(result)), scalePosition(aaaThreshold()))"
+            />
+            <div
+              class="contrast-segment contrast-segment-aaa"
+              :style="segmentStyle(scalePosition(aaaThreshold()), 100)"
+            />
+
+            <span
+              class="contrast-threshold contrast-threshold-aa"
+              :style="markerStyle(scalePosition(aaThreshold(result)))"
+              aria-hidden="true"
+            />
+            <span
+              class="contrast-threshold contrast-threshold-aaa"
+              :style="markerStyle(scalePosition(aaaThreshold()))"
+              aria-hidden="true"
+            />
+            <span
+              class="contrast-pointer"
+              :style="markerStyle(scalePosition(result.contrast.ratio))"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div class="contrast-scale-legend text-body-secondary mt-1">
+            <span>AA {{ aaThreshold(result) }}:1</span>
+            <span>AAA {{ aaaThreshold() }}:1</span>
+            <span>Ratio {{ formatRatio(result.contrast.ratio) }}:1</span>
+          </div>
+          <div
+            v-if="typeof result.contrast.ratioRaw === 'number'"
+            class="text-body-secondary mt-1"
+            style="font-size: 0.68rem"
+          >
+            Ratio brut (sans composition alpha): {{ formatRatio(result.contrast.ratioRaw) }}:1
+          </div>
+        </div>
+      </div>
+
       <div
         v-if="result.element"
         class="text-body-secondary mt-1"
@@ -41,3 +179,109 @@ const typeLabel: Record<string, string> = {
     </div>
   </section>
 </template>
+
+<style scoped>
+.contrast-swatch {
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 0.2rem;
+  background-image:
+    linear-gradient(45deg, rgba(0, 0, 0, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0, 0, 0, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.08) 75%);
+  background-size: 0.4rem 0.4rem;
+  background-position: 0 0, 0 0.2rem, 0.2rem -0.2rem, -0.2rem 0;
+  display: inline-block;
+}
+
+.contrast-scale-wrap {
+  min-width: 16rem;
+}
+
+.contrast-scale {
+  position: relative;
+  height: 0.9rem;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  border-radius: 999px;
+  overflow: visible;
+  background: #fff;
+}
+
+.contrast-segment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.contrast-segment-fail {
+  background: #f05d5e;
+}
+
+.contrast-segment-aa {
+  background: #f4c95d;
+}
+
+.contrast-segment-aaa {
+  background: #9ad17d;
+}
+
+.contrast-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  z-index: 2;
+}
+
+.contrast-threshold-aa {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.contrast-threshold-aaa {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.contrast-pointer {
+  position: absolute;
+  top: -0.95rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.contrast-pointer::before {
+  content: "▼";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #111;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.contrast-pointer::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.62rem;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 0.3rem;
+  background: #111;
+  border-radius: 1px;
+}
+
+.contrast-scale-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.68rem;
+}
+</style>
