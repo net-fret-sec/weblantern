@@ -29,6 +29,83 @@ export default defineBackground(() => {
       })
   }
 
+  // Firefox: l'API sidebarAction n'est pas exposee dans les types WXT actuels.
+  // On utilise un acces borne et verifie a l'execution.
+  type FirefoxCompatBrowser = typeof browser & {
+    sidebarAction?: {
+      open?: (details?: { windowId?: number }) => Promise<void> | void
+      close?: (details?: { windowId?: number }) => Promise<void> | void
+      isOpen?: (details?: { windowId?: number }) => Promise<boolean> | boolean
+    }
+  }
+
+  const firefoxBrowser = browser as FirefoxCompatBrowser
+  if (firefoxBrowser.sidebarAction?.open) {
+    if (browser.browserAction?.setPopup) {
+      try {
+        browser.browserAction.setPopup({ popup: '' })
+      }
+      catch (error) {
+        console.warn('[aide-a11y] Impossible de desactiver le popup Firefox', error)
+      }
+    }
+
+    const sidebarOpenByWindow = new Map<number, boolean>()
+
+    const toggleSidebar = async (windowId?: number): Promise<void> => {
+      const details = typeof windowId === 'number' ? { windowId } : undefined
+
+      try {
+        if (firefoxBrowser.sidebarAction?.isOpen) {
+          const isOpen = await firefoxBrowser.sidebarAction.isOpen(details)
+          if (isOpen && firefoxBrowser.sidebarAction.close) {
+            await firefoxBrowser.sidebarAction.close(details)
+            return
+          }
+
+          await firefoxBrowser.sidebarAction.open?.(details)
+          return
+        }
+
+        if (
+          typeof windowId === 'number' &&
+          firefoxBrowser.sidebarAction?.close
+        ) {
+          const currentlyOpen = sidebarOpenByWindow.get(windowId) ?? false
+          if (currentlyOpen) {
+            await firefoxBrowser.sidebarAction.close(details)
+          }
+          else {
+            await firefoxBrowser.sidebarAction.open?.(details)
+          }
+          sidebarOpenByWindow.set(windowId, !currentlyOpen)
+          return
+        }
+
+        await firefoxBrowser.sidebarAction?.open?.(details)
+      }
+      catch (error) {
+        console.warn('[aide-a11y] Impossible de basculer le panneau lateral Firefox', error)
+      }
+    }
+
+    if (browser.browserAction?.onClicked) {
+      browser.browserAction.onClicked.addListener((tab) => {
+        void toggleSidebar(tab.windowId)
+      })
+    }
+
+    if (browser.action?.onClicked) {
+      browser.action.onClicked.addListener((tab) => {
+        void toggleSidebar(tab.windowId)
+      })
+    }
+
+    browser.windows?.onRemoved?.addListener((windowId) => {
+      sidebarOpenByWindow.delete(windowId)
+    })
+  }
+
   // Relayer les messages du content script vers l'UI (side panel / popup)
   browser.runtime.onMessage.addListener((message, sender) => {
     // Messages provenant du content script → broadcast à toutes les vues

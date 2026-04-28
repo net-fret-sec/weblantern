@@ -3,6 +3,12 @@ import { defineConfig } from 'wxt';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
+  webExt: {
+    // On Linux/Snap, forcing the binary helps web-ext pick the correct launcher.
+    binaries: {
+      firefox: '/snap/bin/firefox',
+    },
+  },
   manifest: {
     name: 'Aide a11y',
     description: "Outil d'assistance à l'évaluation humaine de l'accessibilité web",

@@ -6,6 +6,13 @@ This template should help get you started developing with Vue 3 in WXT.
 
 - [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar).
 
+## Development
+
+- Default (Chromium: Chrome/Edge): `pnpm dev`
+- Firefox: `pnpm dev:firefox`
+
+You can also build and package for Firefox with `pnpm build:firefox` and `pnpm zip:firefox`.
+
 ## Extension UI Behavior
 
 - When the browser supports the Side Panel API, clicking the extension action opens the side panel by default.
