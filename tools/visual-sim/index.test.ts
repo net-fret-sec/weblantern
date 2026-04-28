@@ -1,0 +1,109 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { visualSimTool } from './index'
+
+const OVERLAY_IDS = [
+  'a11y-tunnel-overlay',
+  'a11y-tunnel-mouse-overlay',
+  'a11y-glare-overlay',
+  'a11y-floaters-overlay',
+]
+
+function hasAnyOverlay(): boolean {
+  return OVERLAY_IDS.some((id) => document.getElementById(id) != null)
+}
+
+async function updateTool(options: Record<string, unknown>): Promise<void> {
+  if (!visualSimTool.update) {
+    throw new Error('visualSimTool.update indisponible')
+  }
+  await visualSimTool.update(options)
+}
+
+let originalRAF: typeof requestAnimationFrame
+let originalCancelRAF: typeof cancelAnimationFrame
+
+describe('visualSimTool complex presets', () => {
+  beforeEach(() => {
+    document.head.innerHTML = ''
+    document.body.innerHTML = ''
+    originalRAF = window.requestAnimationFrame
+    originalCancelRAF = window.cancelAnimationFrame
+    window.requestAnimationFrame = ((callback: FrameRequestCallback) => {
+      callback(performance.now())
+      return 1
+    }) as typeof requestAnimationFrame
+    window.cancelAnimationFrame = (() => {
+      // no-op pour test synchrone
+    }) as typeof cancelAnimationFrame
+  })
+
+  afterEach(async () => {
+    window.requestAnimationFrame = originalRAF
+    window.cancelAnimationFrame = originalCancelRAF
+    await visualSimTool.deactivate()
+    document.head.innerHTML = ''
+    document.body.innerHTML = ''
+  })
+
+  it('applique un tunnel qui suit la souris', async () => {
+    await updateTool({
+      preset: 'tunnel-vision-mouse',
+      intensity: 0.8,
+      tunnelRadius: 0.35,
+    })
+
+    const overlay = document.getElementById('a11y-tunnel-mouse-overlay')
+    expect(overlay).not.toBeNull()
+
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 160, clientY: 90 }))
+    await Promise.resolve()
+
+    expect(overlay?.getAttribute('style')).toContain('circle at 160px 90px')
+  })
+
+  it('bascule vers glare en nettoyant les overlays precedents', async () => {
+    await updateTool({ preset: 'tunnel-vision-mouse', intensity: 1 })
+    expect(document.getElementById('a11y-tunnel-mouse-overlay')).not.toBeNull()
+
+    await updateTool({ preset: 'glare', intensity: 0.6, glareStrength: 0.8 })
+
+    expect(document.getElementById('a11y-tunnel-mouse-overlay')).toBeNull()
+    expect(document.getElementById('a11y-glare-overlay')).not.toBeNull()
+  })
+
+  it('genere des floaters avec style d animation', async () => {
+    await updateTool({
+      preset: 'floaters',
+      intensity: 0.7,
+      floaterDensity: 0.9,
+      floaterSpeed: 0.4,
+      floaterOpacity: 0.6,
+    })
+
+    const overlay = document.getElementById('a11y-floaters-overlay')
+    expect(overlay).not.toBeNull()
+    expect(overlay?.children.length).toBeGreaterThan(6)
+    expect(document.getElementById('a11y-floater-style')).not.toBeNull()
+  })
+
+  it('retourne un etat hydrate avec valeurs normalisees', async () => {
+    await updateTool({ preset: 'glare', intensity: 2, glareStrength: -1 })
+
+    const state = visualSimTool.getState?.() ?? {}
+    expect(state.preset).toBe('glare')
+    expect(state.intensity).toBe(1)
+    expect(state.glareStrength).toBe(0)
+    expect(state.tunnelRadius).toBe(0.5)
+  })
+
+  it('deactivate nettoie tous les artefacts dom', async () => {
+    await updateTool({ preset: 'floaters', intensity: 1 })
+    expect(hasAnyOverlay()).toBe(true)
+
+    await visualSimTool.deactivate()
+
+    expect(hasAnyOverlay()).toBe(false)
+    expect(document.getElementById('a11y-visual-sim-style')).toBeNull()
+    expect(document.getElementById('a11y-floater-style')).toBeNull()
+  })
+})

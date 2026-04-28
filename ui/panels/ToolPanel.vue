@@ -22,6 +22,31 @@ interface ToolEntry {
 interface VisualSimPanelOptions {
   preset: SimPreset
   intensity: number
+  tunnelRadius: number
+  glareStrength: number
+  floaterDensity: number
+  floaterSpeed: number
+  floaterOpacity: number
+}
+
+function clamp01(value: unknown, fallback: number): number {
+  if (typeof value !== 'number' || Number.isNaN(value)) return fallback
+  return Math.max(0, Math.min(1, value))
+}
+
+function normalizeVisualSimOptions(options: Record<string, unknown>): VisualSimPanelOptions | null {
+  const preset = options.preset
+  if (typeof preset !== 'string') return null
+
+  return {
+    preset: preset as SimPreset,
+    intensity: clamp01(options.intensity, 1),
+    tunnelRadius: clamp01(options.tunnelRadius, 0.5),
+    glareStrength: clamp01(options.glareStrength, 0.65),
+    floaterDensity: clamp01(options.floaterDensity, 0.45),
+    floaterSpeed: clamp01(options.floaterSpeed, 0.45),
+    floaterOpacity: clamp01(options.floaterOpacity, 0.5),
+  }
 }
 
 const tools = ref<ToolEntry[]>([
@@ -62,6 +87,11 @@ const activeTab = ref<"tools" | "results">("tools")
 const visualSimOptions = ref<VisualSimPanelOptions>({
   preset: 'grayscale',
   intensity: 1,
+  tunnelRadius: 0.5,
+  glareStrength: 0.65,
+  floaterDensity: 0.45,
+  floaterSpeed: 0.45,
+  floaterOpacity: 0.5,
 })
 const isDev = import.meta.env.DEV
 const devPlaygroundUrl = 'http://localhost:3000/dev-playground.html'
@@ -118,13 +148,9 @@ function applyToolStates(states: ToolState[]): void {
   const visualSimState = states.find((state) => state.id === 'visual-sim')
 
   if (visualSimState?.options) {
-    const preset = visualSimState.options.preset
-    const intensity = visualSimState.options.intensity
-    if (typeof preset === 'string') {
-      visualSimOptions.value = {
-        preset: preset as SimPreset,
-        intensity: typeof intensity === 'number' ? intensity : 1,
-      }
+    const normalized = normalizeVisualSimOptions(visualSimState.options)
+    if (normalized) {
+      visualSimOptions.value = normalized
     }
   }
 
@@ -230,13 +256,9 @@ async function handleUpdate(
   options: Record<string, unknown>,
 ): Promise<void> {
   if (id === 'visual-sim') {
-    const preset = options.preset
-    const intensity = options.intensity
-    if (typeof preset === 'string') {
-      visualSimOptions.value = {
-        preset: preset as SimPreset,
-        intensity: typeof intensity === 'number' ? intensity : 1,
-      }
+    const normalized = normalizeVisualSimOptions(options)
+    if (normalized) {
+      visualSimOptions.value = normalized
     }
   }
 

@@ -14,17 +14,19 @@ export default defineBackground(() => {
     console.warn('[aide-a11y] Impossible d\'ouvrir la page de test dev', error)
   })
 
-  // Ouvrir le side panel au clic sur l'icône de l'extension (Chrome MV3)
+  // Si l'API side panel est disponible, en faire le comportement par défaut au clic.
+  // En son absence, le popup reste le fallback naturel (manifest/entrypoint popup).
   if (
     typeof chrome !== 'undefined' &&
     chrome.sidePanel &&
     chrome.action
   ) {
-    chrome.action.onClicked.addListener((tab) => {
-      if (tab.id != null) {
-        chrome.sidePanel.open({ tabId: tab.id }).catch(console.error)
-      }
-    })
+    chrome.action.setPopup({ popup: '' })
+    chrome.sidePanel
+      .setPanelBehavior({ openPanelOnActionClick: true })
+      .catch((error) => {
+        console.warn('[aide-a11y] Impossible de configurer le side panel par defaut', error)
+      })
   }
 
   // Relayer les messages du content script vers l'UI (side panel / popup)

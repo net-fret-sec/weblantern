@@ -1,10 +1,15 @@
 <script lang="ts" setup>
-import { ref, watch } from "vue"
+import { computed, ref, watch } from "vue"
 import type { SimPreset } from "../../../tools/visual-sim/index"
 
 interface VisualSimPanelOptions {
   preset: SimPreset
   intensity: number
+  tunnelRadius?: number
+  glareStrength?: number
+  floaterDensity?: number
+  floaterSpeed?: number
+  floaterOpacity?: number
 }
 
 const props = defineProps<{
@@ -12,11 +17,26 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  update: [options: { preset: SimPreset; intensity: number }]
+  update: [
+    options: {
+      preset: SimPreset
+      intensity: number
+      tunnelRadius: number
+      glareStrength: number
+      floaterDensity: number
+      floaterSpeed: number
+      floaterOpacity: number
+    },
+  ]
 }>()
 
 const preset = ref<SimPreset>("grayscale")
 const intensity = ref(1)
+const tunnelRadius = ref(0.5)
+const glareStrength = ref(0.65)
+const floaterDensity = ref(0.45)
+const floaterSpeed = ref(0.45)
+const floaterOpacity = ref(0.5)
 const isHydrating = ref(false)
 
 const presets: { value: SimPreset; label: string }[] = [
@@ -27,7 +47,16 @@ const presets: { value: SimPreset; label: string }[] = [
   { value: "low-contrast", label: "Faible contraste" },
   { value: "blur", label: "Flou (cataracte légère)" },
   { value: "tunnel-vision", label: "Vision tunnel" },
+  { value: "tunnel-vision-mouse", label: "Vision tunnel (suivi souris)" },
+  { value: "glare", label: "Éblouissement" },
+  { value: "floaters", label: "Floaters (liquide oculaire)" },
 ]
+
+const isTunnelPreset = computed(
+  () => preset.value === "tunnel-vision" || preset.value === "tunnel-vision-mouse",
+)
+const isGlarePreset = computed(() => preset.value === "glare")
+const isFloatersPreset = computed(() => preset.value === "floaters")
 
 watch(
   () => props.initialOptions,
@@ -36,6 +65,11 @@ watch(
     isHydrating.value = true
     preset.value = options.preset
     intensity.value = options.intensity
+    tunnelRadius.value = options.tunnelRadius ?? 0.5
+    glareStrength.value = options.glareStrength ?? 0.65
+    floaterDensity.value = options.floaterDensity ?? 0.45
+    floaterSpeed.value = options.floaterSpeed ?? 0.45
+    floaterOpacity.value = options.floaterOpacity ?? 0.5
     queueMicrotask(() => {
       isHydrating.value = false
     })
@@ -44,10 +78,26 @@ watch(
 )
 
 watch(
-  [preset, intensity],
+  [
+    preset,
+    intensity,
+    tunnelRadius,
+    glareStrength,
+    floaterDensity,
+    floaterSpeed,
+    floaterOpacity,
+  ],
   () => {
     if (isHydrating.value) return
-    emit("update", { preset: preset.value, intensity: intensity.value })
+    emit("update", {
+      preset: preset.value,
+      intensity: intensity.value,
+      tunnelRadius: tunnelRadius.value,
+      glareStrength: glareStrength.value,
+      floaterDensity: floaterDensity.value,
+      floaterSpeed: floaterSpeed.value,
+      floaterOpacity: floaterOpacity.value,
+    })
   },
 )
 </script>
@@ -85,5 +135,76 @@ watch(
       step="0.05"
       class="form-range"
     />
+
+    <template v-if="isTunnelPreset">
+      <label for="sim-tunnel-radius" class="form-label small mb-1">
+        Ouverture du tunnel : {{ Math.round(tunnelRadius * 100) }}%
+      </label>
+      <input
+        id="sim-tunnel-radius"
+        v-model.number="tunnelRadius"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        class="form-range"
+      />
+    </template>
+
+    <template v-if="isGlarePreset">
+      <label for="sim-glare-strength" class="form-label small mb-1">
+        Force de l'éblouissement : {{ Math.round(glareStrength * 100) }}%
+      </label>
+      <input
+        id="sim-glare-strength"
+        v-model.number="glareStrength"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        class="form-range"
+      />
+    </template>
+
+    <template v-if="isFloatersPreset">
+      <label for="sim-floater-density" class="form-label small mb-1">
+        Densité des floaters : {{ Math.round(floaterDensity * 100) }}%
+      </label>
+      <input
+        id="sim-floater-density"
+        v-model.number="floaterDensity"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        class="form-range"
+      />
+
+      <label for="sim-floater-speed" class="form-label small mb-1">
+        Vitesse des floaters : {{ Math.round(floaterSpeed * 100) }}%
+      </label>
+      <input
+        id="sim-floater-speed"
+        v-model.number="floaterSpeed"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        class="form-range"
+      />
+
+      <label for="sim-floater-opacity" class="form-label small mb-1">
+        Opacité des floaters : {{ Math.round(floaterOpacity * 100) }}%
+      </label>
+      <input
+        id="sim-floater-opacity"
+        v-model.number="floaterOpacity"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        class="form-range"
+      />
+    </template>
   </div>
 </template>
