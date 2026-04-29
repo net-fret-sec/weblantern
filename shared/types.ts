@@ -28,6 +28,20 @@ export interface AnalysisResult {
   message: string
   element?: SerializedElement
   contrast?: ContrastResultMeta
+  preview?: ElementPreview
+  renderedColors?: RenderedColorSample[]
+}
+
+export interface ElementPreview {
+  dataUrl: string
+  width: number
+  height: number
+}
+
+export interface RenderedColorSample {
+  rgb: string
+  hex: string
+  percentage: number
 }
 
 export interface ContrastResultMeta {

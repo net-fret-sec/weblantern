@@ -2,6 +2,34 @@ export default defineBackground(() => {
   const devPlaygroundUrl = 'http://localhost:3000/dev-playground.html'
   const isFirefox = import.meta.env.BROWSER === 'firefox'
 
+  async function captureVisibleTabForSender(sender: chrome.runtime.MessageSender): Promise<{ dataUrl?: string }> {
+    try {
+      let windowId: number | undefined
+
+      if (typeof sender.tab?.windowId === 'number') {
+        windowId = sender.tab.windowId
+      } else if (typeof sender.tab?.id === 'number') {
+        const senderTab = await browser.tabs.get(sender.tab.id).catch(() => null)
+        if (typeof senderTab?.windowId === 'number') {
+          windowId = senderTab.windowId
+        }
+      }
+
+      const captureOptions: { format: 'png' } = {
+        format: 'png',
+      }
+
+      const imageDataUrl = typeof windowId === 'number'
+        ? await browser.tabs.captureVisibleTab(windowId, captureOptions)
+        : await browser.tabs.captureVisibleTab(captureOptions)
+
+      return { dataUrl: imageDataUrl }
+    }
+    catch {
+      return {}
+    }
+  }
+
   async function openDevPlaygroundOnce(): Promise<void> {
     if (!import.meta.env.DEV) return
 
@@ -127,7 +155,18 @@ export default defineBackground(() => {
   }
 
   // Relayer les messages du content script vers l'UI (side panel / popup)
-  browser.runtime.onMessage.addListener((message, sender) => {
+  browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type === 'CAPTURE_VISIBLE_TAB' && sender.tab) {
+      void captureVisibleTabForSender(sender)
+        .then((payload) => {
+          sendResponse(payload)
+        })
+        .catch(() => {
+          sendResponse({})
+        })
+      return true
+    }
+
     // Messages provenant du content script → broadcast à toutes les vues
     if (sender.tab) {
       browser.runtime.sendMessage(message).catch(() => {

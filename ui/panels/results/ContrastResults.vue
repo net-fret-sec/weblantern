@@ -64,6 +64,16 @@ function hasTransparency(result: AnalysisResult): boolean {
 function usesEstimatedRatio(result: AnalysisResult): boolean {
   return Boolean(result.contrast?.usesAlphaCompositing)
 }
+
+function formatShare(percentage: number): string {
+  return `${percentage.toFixed(1)}%`
+}
+
+function paletteBarStyle(percentage: number): Record<string, string> {
+  return {
+    width: `${Math.max(4, Math.min(100, percentage))}%`,
+  }
+}
 </script>
 
 <template>
@@ -75,10 +85,48 @@ function usesEstimatedRatio(result: AnalysisResult): boolean {
       :key="i"
       class="border rounded px-2 py-1 mb-1 small"
     >
+      <div v-if="result.preview?.dataUrl" class="mt-1">
+        <img
+          class="contrast-preview"
+          :src="result.preview.dataUrl"
+          :alt="`Aperçu capturé de l'élément ${result.element?.selector ?? ''}`"
+          loading="lazy"
+        />
+      </div>
+
       <span :class="typeClass[result.type]" class="fw-semibold me-1">
         [{{ typeLabel[result.type] }}]
       </span>
       {{ result.message }}
+
+      <div v-if="result.renderedColors?.length" class="rendered-palette mt-2">
+        <div class="text-body-secondary mb-1" style="font-size: 0.68rem">
+          Couleurs rendues (capture)
+        </div>
+
+        <div class="rendered-palette-list">
+          <div
+            v-for="(sample, sampleIndex) in result.renderedColors"
+            :key="`${i}-rendered-${sampleIndex}`"
+            class="rendered-palette-row"
+          >
+            <span
+              class="rendered-swatch"
+              :style="{ backgroundColor: sample.rgb }"
+              :title="`${sample.rgb} ${formatShare(sample.percentage)}`"
+              :aria-label="`Couleur rendue ${sample.rgb}`"
+            />
+            <span class="rendered-color-code">{{ sample.hex }}</span>
+            <div class="rendered-histogram-track" aria-hidden="true">
+              <span
+                class="rendered-histogram-bar"
+                :style="{ backgroundColor: sample.rgb, ...paletteBarStyle(sample.percentage) }"
+              />
+            </div>
+            <span class="rendered-share">{{ formatShare(sample.percentage) }}</span>
+          </div>
+        </div>
+      </div>
 
       <div v-if="result.contrast" class="mt-1 d-flex align-items-center gap-2 flex-wrap">
         <div class="d-flex align-items-center gap-1">
@@ -283,5 +331,77 @@ function usesEstimatedRatio(result: AnalysisResult): boolean {
   justify-content: space-between;
   gap: 0.75rem;
   font-size: 0.68rem;
+}
+
+.contrast-preview {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 9.5rem;
+  object-fit: contain;
+  image-rendering: auto;
+  border-radius: 0.35rem;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background:
+    linear-gradient(45deg, rgba(0, 0, 0, 0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.05) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.05) 75%),
+    #fff;
+  background-size: 0.6rem 0.6rem;
+  background-position: 0 0, 0 0.3rem, 0.3rem -0.3rem, -0.3rem 0;
+}
+
+.rendered-palette {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 0.35rem;
+  padding: 0.35rem;
+  background: rgba(0, 0, 0, 0.015);
+}
+
+.rendered-palette-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.rendered-palette-row {
+  display: grid;
+  grid-template-columns: 0.95rem 4.6rem 1fr auto;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.rendered-swatch {
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  border-radius: 0.2rem;
+}
+
+.rendered-color-code {
+  font-size: 0.66rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  color: rgba(20, 20, 20, 0.8);
+}
+
+.rendered-histogram-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.rendered-histogram-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.rendered-share {
+  font-size: 0.66rem;
+  color: rgba(20, 20, 20, 0.75);
+  min-width: 2.6rem;
+  text-align: right;
 }
 </style>

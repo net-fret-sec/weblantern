@@ -59,24 +59,24 @@ const tools = ref<ToolEntry[]>([
     active: false,
   },
   {
-    id: "visual-sim",
-    label: "Simulation visuelle",
+    id: "contrast-inspector",
+    label: "Inspecteur de contraste",
     description:
-      "Simule des déficiences visuelles (daltonisme, flou, vision tunnel…).",
+    "Cliquez sur un élément pour analyser son ratio de contraste texte/fond.",
     active: false,
   },
   {
     id: "typography",
     label: "Stress-test typographique",
     description:
-      "Teste la robustesse de la mise en page avec des presets d'espacement.",
+    "Teste la robustesse de la mise en page avec des presets d'espacement.",
     active: false,
   },
   {
-    id: "contrast-inspector",
-    label: "Inspecteur de contraste",
+    id: "visual-sim",
+    label: "Simulation visuelle",
     description:
-      "Cliquez sur un élément pour analyser son ratio de contraste texte/fond.",
+      "Simule des déficiences visuelles (daltonisme, flou, vision tunnel…).",
     active: false,
   },
 ])

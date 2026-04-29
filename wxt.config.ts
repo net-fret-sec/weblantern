@@ -35,6 +35,7 @@ export default defineConfig({
       },
     },
     permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
+    host_permissions: ['<all_urls>'],
     optional_host_permissions: ['<all_urls>'],
   },
   hooks: {
