@@ -8,6 +8,13 @@ export default defineConfig({
     binaries: {
       firefox: '/snap/bin/firefox',
     },
+    // Dedicated persistent dev profile (do not use your daily Firefox profile).
+    firefoxProfile: './tmp/firefox-dev-profile',
+    keepProfileChanges: true,
+    // Keep private browsing as opt-in for more predictable dev behavior.
+    firefoxPref: {
+      'browser.privatebrowsing.autostart': false,
+    },
   },
   manifest: {
     name: 'Aide a11y',
