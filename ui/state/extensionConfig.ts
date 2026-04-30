@@ -1,26 +1,26 @@
 import { reactive, watch } from "vue"
 import type { IntensityAdjustableSimPreset, VisualSimIntensityByPreset } from "../../tools/visual-sim/index"
 
-export type MockInterfaceLanguage = "auto" | "fr" | "en" | "es" | "de"
-export type MockPanelDensity = "compact" | "comfortable" | "large"
+export type ExtensionInterfaceLanguage = "auto" | "fr" | "en" | "es" | "de"
+export type ExtensionPanelDensity = "compact" | "comfortable" | "large"
 
-export interface ExtensionConfigMockState {
-  language: MockInterfaceLanguage
+export interface ExtensionConfigState {
+  language: ExtensionInterfaceLanguage
   highlightColor: string
   showKeyboardTabInFocusMarkers: boolean
   visualSimIntensityByPreset: VisualSimIntensityByPreset
-  density: MockPanelDensity
+  density: ExtensionPanelDensity
   autosave: boolean
   cloudSync: boolean
   statusMessage: string
 }
 
 interface PersistedExtensionConfig {
-  language: MockInterfaceLanguage
+  language: ExtensionInterfaceLanguage
   highlightColor: string
   showKeyboardTabInFocusMarkers: boolean
   visualSimIntensityByPreset: VisualSimIntensityByPreset
-  density: MockPanelDensity
+  density: ExtensionPanelDensity
   autosave: boolean
   cloudSync: boolean
 }
@@ -44,7 +44,7 @@ export interface ExportedExtensionConfig {
 
 const STORAGE_KEY = "a11yBuddy.uiConfig.v1"
 
-const initialConfigState: ExtensionConfigMockState = {
+const initialConfigState: ExtensionConfigState = {
   language: "auto",
   highlightColor: "#ffbf47",
   showKeyboardTabInFocusMarkers: false,
@@ -55,7 +55,7 @@ const initialConfigState: ExtensionConfigMockState = {
   statusMessage: "Aucune sauvegarde locale pour le moment.",
 }
 
-const mockConfigState = reactive<ExtensionConfigMockState>({
+const extensionConfigState = reactive<ExtensionConfigState>({
   ...initialConfigState,
 })
 
@@ -67,11 +67,11 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }
 
-function isAllowedLanguage(value: unknown): value is MockInterfaceLanguage {
+function isAllowedLanguage(value: unknown): value is ExtensionInterfaceLanguage {
   return value === "auto" || value === "fr" || value === "en" || value === "es" || value === "de"
 }
 
-function isAllowedDensity(value: unknown): value is MockPanelDensity {
+function isAllowedDensity(value: unknown): value is ExtensionPanelDensity {
   return value === "compact" || value === "comfortable" || value === "large"
 }
 
@@ -83,7 +83,7 @@ function normalizeHighlightColor(value: unknown): string | null {
 }
 
 function setStatus(message: string): void {
-  mockConfigState.statusMessage = message
+  extensionConfigState.statusMessage = message
 }
 
 function normalizeVisualSimIntensityByPreset(value: unknown): VisualSimIntensityByPreset {
@@ -102,24 +102,24 @@ function normalizeVisualSimIntensityByPreset(value: unknown): VisualSimIntensity
 
 function toPersistedConfig(): PersistedExtensionConfig {
   return {
-    language: mockConfigState.language,
-    highlightColor: mockConfigState.highlightColor,
-    showKeyboardTabInFocusMarkers: mockConfigState.showKeyboardTabInFocusMarkers,
-    visualSimIntensityByPreset: { ...mockConfigState.visualSimIntensityByPreset },
-    density: mockConfigState.density,
-    autosave: mockConfigState.autosave,
-    cloudSync: mockConfigState.cloudSync,
+    language: extensionConfigState.language,
+    highlightColor: extensionConfigState.highlightColor,
+    showKeyboardTabInFocusMarkers: extensionConfigState.showKeyboardTabInFocusMarkers,
+    visualSimIntensityByPreset: { ...extensionConfigState.visualSimIntensityByPreset },
+    density: extensionConfigState.density,
+    autosave: extensionConfigState.autosave,
+    cloudSync: extensionConfigState.cloudSync,
   }
 }
 
 function applyPersistedConfig(config: PersistedExtensionConfig): void {
-  mockConfigState.language = config.language
-  mockConfigState.highlightColor = config.highlightColor
-  mockConfigState.showKeyboardTabInFocusMarkers = config.showKeyboardTabInFocusMarkers
-  mockConfigState.visualSimIntensityByPreset = { ...config.visualSimIntensityByPreset }
-  mockConfigState.density = config.density
-  mockConfigState.autosave = config.autosave
-  mockConfigState.cloudSync = config.cloudSync
+  extensionConfigState.language = config.language
+  extensionConfigState.highlightColor = config.highlightColor
+  extensionConfigState.showKeyboardTabInFocusMarkers = config.showKeyboardTabInFocusMarkers
+  extensionConfigState.visualSimIntensityByPreset = { ...config.visualSimIntensityByPreset }
+  extensionConfigState.density = config.density
+  extensionConfigState.autosave = config.autosave
+  extensionConfigState.cloudSync = config.cloudSync
 }
 
 function parsePersistedConfig(raw: unknown): PersistedExtensionConfig | null {
@@ -180,7 +180,7 @@ function schedulePersist(): void {
   }, 180)
 }
 
-export async function hydrateMockConfig(): Promise<void> {
+export async function hydrateExtensionConfig(): Promise<void> {
   if (hydrated) return
   if (hydrationPromise) return hydrationPromise
 
@@ -237,7 +237,7 @@ function markExportDone(fileName: string): void {
   setStatus(`Fichier exporte: ${fileName}`)
 }
 
-function resetMockConfig(): void {
+function resetExtensionConfig(): void {
   applyPersistedConfig({
     language: initialConfigState.language,
     highlightColor: initialConfigState.highlightColor,
@@ -253,17 +253,17 @@ function resetMockConfig(): void {
 }
 
 watch(
-  () => `${mockConfigState.language}|${mockConfigState.highlightColor}|${mockConfigState.showKeyboardTabInFocusMarkers}|${JSON.stringify(mockConfigState.visualSimIntensityByPreset)}|${mockConfigState.density}|${mockConfigState.autosave}|${mockConfigState.cloudSync}`,
+  () => `${extensionConfigState.language}|${extensionConfigState.highlightColor}|${extensionConfigState.showKeyboardTabInFocusMarkers}|${JSON.stringify(extensionConfigState.visualSimIntensityByPreset)}|${extensionConfigState.density}|${extensionConfigState.autosave}|${extensionConfigState.cloudSync}`,
   () => {
     schedulePersist()
   },
 )
 
-export function useExtensionConfigMock() {
+export function useExtensionConfig() {
   return {
-    mockConfigState,
-    hydrateMockConfig,
-    resetMockConfig,
+    extensionConfigState,
+    hydrateExtensionConfig,
+    resetExtensionConfig,
     buildConfigExportPayload,
     importConfigFromJsonString,
     markExportDone,

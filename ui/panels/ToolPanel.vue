@@ -12,7 +12,7 @@ import TypographyOptions from "./options/TypographyOptions.vue"
 import FocusPathResults from "./results/FocusPathResults.vue"
 import ContrastResults from "./results/ContrastResults.vue"
 import TypographyResults from "./results/TypographyResults.vue"
-import { useExtensionConfigMock } from "../state/mockConfig"
+import { useExtensionConfig } from "../state/extensionConfig"
 
 interface ToolEntry {
   id: ToolId
@@ -147,16 +147,16 @@ const contrastInspectorOptions = ref<ContrastInspectorPanelOptions>({
 })
 const toolActionError = ref<string | null>(null)
 const {
-  mockConfigState,
-  hydrateMockConfig,
-  resetMockConfig,
+  extensionConfigState,
+  hydrateExtensionConfig,
+  resetExtensionConfig,
   buildConfigExportPayload,
   importConfigFromJsonString,
   markExportDone,
-} = useExtensionConfigMock()
+} = useExtensionConfig()
 const configFileInput = ref<HTMLInputElement | null>(null)
 const configPanelStyle = computed<Record<string, string>>(() => ({
-  "--mock-highlight": mockConfigState.highlightColor,
+  "--config-highlight": extensionConfigState.highlightColor,
 }))
 
 function triggerConfigImport(): void {
@@ -190,7 +190,7 @@ async function onConfigFileSelected(event: Event): Promise<void> {
     const content = await file.text()
     await importConfigFromJsonString(content)
   } catch (error) {
-    mockConfigState.statusMessage =
+    extensionConfigState.statusMessage =
       error instanceof Error
         ? `Import impossible: ${error.message}`
         : "Import impossible: erreur inconnue."
@@ -349,7 +349,7 @@ async function handleToggle(id: ToolId, active: boolean): Promise<void> {
     if (id === "contrast-inspector" && active) {
       await handleUpdate("contrast-inspector", {
         directTextOnly: contrastInspectorOptions.value.directTextOnly,
-        highlightColor: mockConfigState.highlightColor,
+        highlightColor: extensionConfigState.highlightColor,
       })
     }
 
@@ -387,8 +387,8 @@ async function activateFocusPath(): Promise<void> {
     toolActionError.value = null
 
     void sendToContent("UPDATE_TOOL", "focus-path", {
-      highlightColor: mockConfigState.highlightColor,
-      showKeyboardTabInFocusMarkers: mockConfigState.showKeyboardTabInFocusMarkers,
+      highlightColor: extensionConfigState.highlightColor,
+      showKeyboardTabInFocusMarkers: extensionConfigState.showKeyboardTabInFocusMarkers,
     }).catch(() => undefined)
 
     void handoffFocusToPage().catch(() => undefined)
@@ -450,7 +450,7 @@ async function handleUpdate(
     const normalized = normalizeVisualSimOptions(options)
     if (normalized) {
       visualSimOptions.value = normalized
-      mockConfigState.visualSimIntensityByPreset = { ...normalized.intensityByPreset }
+      extensionConfigState.visualSimIntensityByPreset = { ...normalized.intensityByPreset }
       options = { ...normalized }
     }
   }
@@ -465,7 +465,7 @@ async function handleUpdate(
 }
 
 function applyVisualSimDefaultsFromConfig(): void {
-  const normalized = normalizeIntensityByPreset(mockConfigState.visualSimIntensityByPreset)
+  const normalized = normalizeIntensityByPreset(extensionConfigState.visualSimIntensityByPreset)
   const currentPreset = visualSimOptions.value.preset
   visualSimOptions.value = {
     ...visualSimOptions.value,
@@ -525,13 +525,13 @@ onMounted(() => {
   window.addEventListener("keydown", onPanelEscapeKeydown, true)
   void syncToolStatesFromActiveTab()
   void (async () => {
-    await hydrateMockConfig()
+    await hydrateExtensionConfig()
     applyVisualSimDefaultsFromConfig()
   })()
 })
 
 watch(
-  () => [mockConfigState.highlightColor, mockConfigState.showKeyboardTabInFocusMarkers],
+  () => [extensionConfigState.highlightColor, extensionConfigState.showKeyboardTabInFocusMarkers],
   ([color, showKeyboardTabInFocusMarkers]) => {
     if (!focusPathActive.value) return
     void sendToContent("UPDATE_TOOL", "focus-path", {
@@ -542,7 +542,7 @@ watch(
 )
 
 watch(
-  () => [mockConfigState.highlightColor, contrastInspectorOptions.value.directTextOnly],
+  () => [extensionConfigState.highlightColor, contrastInspectorOptions.value.directTextOnly],
   ([color, directTextOnly]) => {
     if (!isToolActive("contrast-inspector")) return
     void sendToContent("UPDATE_TOOL", "contrast-inspector", {
@@ -553,7 +553,7 @@ watch(
 )
 
 watch(
-  () => mockConfigState.visualSimIntensityByPreset,
+  () => extensionConfigState.visualSimIntensityByPreset,
   () => {
     applyVisualSimDefaultsFromConfig()
   },
@@ -842,7 +842,7 @@ onUnmounted(() => {
               <label class="form-label small fw-semibold mb-1" for="config-language">
                 Langue de l'interface
               </label>
-              <select id="config-language" v-model="mockConfigState.language" class="form-select form-select-sm">
+              <select id="config-language" v-model="extensionConfigState.language" class="form-select form-select-sm">
                 <option value="auto">Detecter automatiquement (navigateur)</option>
                 <option value="fr">Francais</option>
                 <option value="en">English</option>
@@ -858,7 +858,7 @@ onUnmounted(() => {
               <div class="btn-group w-100" role="group" aria-label="Densite d'interface">
                 <input
                   id="density-compact"
-                  v-model="mockConfigState.density"
+                  v-model="extensionConfigState.density"
                   type="radio"
                   class="btn-check"
                   value="compact"
@@ -868,7 +868,7 @@ onUnmounted(() => {
 
                 <input
                   id="density-comfortable"
-                  v-model="mockConfigState.density"
+                  v-model="extensionConfigState.density"
                   type="radio"
                   class="btn-check"
                   value="comfortable"
@@ -880,7 +880,7 @@ onUnmounted(() => {
 
                 <input
                   id="density-large"
-                  v-model="mockConfigState.density"
+                  v-model="extensionConfigState.density"
                   type="radio"
                   class="btn-check"
                   value="large"
@@ -901,14 +901,14 @@ onUnmounted(() => {
 
             <div class="d-flex align-items-center gap-2 mb-2">
               <input
-                v-model="mockConfigState.highlightColor"
+                v-model="extensionConfigState.highlightColor"
                 class="form-control form-control-color"
                 type="color"
                 title="Choisir une couleur"
                 aria-label="Couleur de highlight"
               />
               <input
-                v-model="mockConfigState.highlightColor"
+                v-model="extensionConfigState.highlightColor"
                 type="text"
                 class="form-control form-control-sm font-monospace"
                 aria-label="Code hex de la couleur"
@@ -919,28 +919,28 @@ onUnmounted(() => {
               <button
                 class="btn btn-sm preset-chip"
                 style="--chip: #ffbf47"
-                @click="mockConfigState.highlightColor = '#ffbf47'"
+                @click="extensionConfigState.highlightColor = '#ffbf47'"
               >
                 Ambre
               </button>
               <button
                 class="btn btn-sm preset-chip"
                 style="--chip: #00a88e"
-                @click="mockConfigState.highlightColor = '#00a88e'"
+                @click="extensionConfigState.highlightColor = '#00a88e'"
               >
                 Turquoise
               </button>
               <button
                 class="btn btn-sm preset-chip"
                 style="--chip: #2f80ed"
-                @click="mockConfigState.highlightColor = '#2f80ed'"
+                @click="extensionConfigState.highlightColor = '#2f80ed'"
               >
                 Ocean
               </button>
               <button
                 class="btn btn-sm preset-chip"
                 style="--chip: #d64550"
-                @click="mockConfigState.highlightColor = '#d64550'"
+                @click="extensionConfigState.highlightColor = '#d64550'"
               >
                 Corail
               </button>
@@ -949,16 +949,16 @@ onUnmounted(() => {
             <div class="mt-3 p-2 rounded-2 config-preview">
               <div class="small fw-semibold mb-1">Apercu rapide</div>
               <div class="small text-body-secondary">
-                Langue: {{ mockConfigState.language }}
-                | Densite: {{ mockConfigState.density }}
-                | Couleur: {{ mockConfigState.highlightColor }}
+                Langue: {{ extensionConfigState.language }}
+                | Densite: {{ extensionConfigState.density }}
+                | Couleur: {{ extensionConfigState.highlightColor }}
               </div>
             </div>
 
             <div class="form-check form-switch mt-3 mb-0">
               <input
                 id="config-focus-tab-icon"
-                v-model="mockConfigState.showKeyboardTabInFocusMarkers"
+                v-model="extensionConfigState.showKeyboardTabInFocusMarkers"
                 class="form-check-input"
                 type="checkbox"
               />
@@ -983,12 +983,12 @@ onUnmounted(() => {
               <button class="btn btn-sm btn-outline-secondary" @click="triggerConfigImport">
                 Charger un fichier
               </button>
-              <button class="btn btn-sm btn-outline-danger" @click="resetMockConfig">
+              <button class="btn btn-sm btn-outline-danger" @click="resetExtensionConfig">
                 Reinitialiser
               </button>
             </div>
 
-            <p class="small text-body-secondary mb-0">{{ mockConfigState.statusMessage }}</p>
+            <p class="small text-body-secondary mb-0">{{ extensionConfigState.statusMessage }}</p>
           </div>
         </section>
 
@@ -998,7 +998,7 @@ onUnmounted(() => {
             <div class="form-check form-switch mb-2">
               <input
                 id="config-autosave"
-                v-model="mockConfigState.autosave"
+                v-model="extensionConfigState.autosave"
                 class="form-check-input"
                 type="checkbox"
               />
@@ -1009,7 +1009,7 @@ onUnmounted(() => {
             <div class="form-check form-switch mb-0">
               <input
                 id="config-cloud"
-                v-model="mockConfigState.cloudSync"
+                v-model="extensionConfigState.cloudSync"
                 class="form-check-input"
                 type="checkbox"
               />
@@ -1054,24 +1054,24 @@ onUnmounted(() => {
 
 <style scoped>
 .tool-panel {
-  --mock-highlight: #ffbf47;
+  --config-highlight: #ffbf47;
 }
 
 .nav-tabs .nav-link.active {
-  color: color-mix(in srgb, var(--mock-highlight) 65%, var(--bs-body-color));
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--mock-highlight) 72%, transparent);
+  color: color-mix(in srgb, var(--config-highlight) 65%, var(--bs-body-color));
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--config-highlight) 72%, transparent);
 }
 
 .config-mockup .card {
-  border-left: 3px solid color-mix(in srgb, var(--mock-highlight) 55%, transparent);
+  border-left: 3px solid color-mix(in srgb, var(--config-highlight) 55%, transparent);
 }
 
 .config-hero {
   background:
-    radial-gradient(70% 140% at 0% 0%, color-mix(in srgb, var(--mock-highlight) 20%, transparent), transparent),
+    radial-gradient(70% 140% at 0% 0%, color-mix(in srgb, var(--config-highlight) 20%, transparent), transparent),
     radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--bs-info) 12%, transparent), transparent),
     var(--bs-tertiary-bg);
-  border: 1px solid color-mix(in srgb, var(--mock-highlight) 32%, var(--bs-border-color));
+  border: 1px solid color-mix(in srgb, var(--config-highlight) 32%, var(--bs-border-color));
 }
 
 .preset-chip {
@@ -1087,7 +1087,7 @@ onUnmounted(() => {
 }
 
 .config-preview {
-  background: color-mix(in srgb, var(--mock-highlight) 10%, transparent);
-  border: 1px dashed color-mix(in srgb, var(--mock-highlight) 38%, var(--bs-border-color));
+  background: color-mix(in srgb, var(--config-highlight) 10%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--config-highlight) 38%, var(--bs-border-color));
 }
 </style>
