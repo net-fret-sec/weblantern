@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref } from "vue"
+import { computed, onMounted, onUnmounted, ref, watch } from "vue"
 import type { ToolId, ToolState, AnalysisResult } from "../../shared/types"
 import type { UIMessage, FocusEventMessage } from "../../shared/messages"
 import type { SimPreset } from "../../tools/visual-sim/index"
@@ -306,8 +306,14 @@ async function activateFocusPath(): Promise<void> {
 
   try {
     await sendToContent("ACTIVATE_TOOL", "focus-path")
+    focusEvents.value = []
     focusPathActive.value = true
     toolActionError.value = null
+
+    void sendToContent("UPDATE_TOOL", "focus-path", {
+      highlightColor: mockConfigState.highlightColor,
+      showKeyboardTabInFocusMarkers: mockConfigState.showKeyboardTabInFocusMarkers,
+    }).catch(() => undefined)
 
     void handoffFocusToPage().catch(() => undefined)
     window.setTimeout(() => {
@@ -427,6 +433,17 @@ onMounted(() => {
   void syncToolStatesFromActiveTab()
   void hydrateMockConfig()
 })
+
+watch(
+  () => [mockConfigState.highlightColor, mockConfigState.showKeyboardTabInFocusMarkers],
+  ([color, showKeyboardTabInFocusMarkers]) => {
+    if (!focusPathActive.value) return
+    void sendToContent("UPDATE_TOOL", "focus-path", {
+      highlightColor: color,
+      showKeyboardTabInFocusMarkers,
+    }).catch(() => undefined)
+  },
+)
 
 onUnmounted(() => {
   browser.runtime.onMessage.removeListener(onRuntimeMessage)
@@ -806,6 +823,18 @@ onUnmounted(() => {
                 | Densite: {{ mockConfigState.density }}
                 | Couleur: {{ mockConfigState.highlightColor }}
               </div>
+            </div>
+
+            <div class="form-check form-switch mt-3 mb-0">
+              <input
+                id="config-focus-tab-icon"
+                v-model="mockConfigState.showKeyboardTabInFocusMarkers"
+                class="form-check-input"
+                type="checkbox"
+              />
+              <label class="form-check-label small" for="config-focus-tab-icon">
+                Afficher la tabulation clavier dans les pastilles
+              </label>
             </div>
           </div>
         </section>

@@ -6,6 +6,7 @@ export type MockPanelDensity = "compact" | "comfortable" | "large"
 export interface ExtensionConfigMockState {
   language: MockInterfaceLanguage
   highlightColor: string
+  showKeyboardTabInFocusMarkers: boolean
   density: MockPanelDensity
   autosave: boolean
   cloudSync: boolean
@@ -15,6 +16,7 @@ export interface ExtensionConfigMockState {
 interface PersistedExtensionConfig {
   language: MockInterfaceLanguage
   highlightColor: string
+  showKeyboardTabInFocusMarkers: boolean
   density: MockPanelDensity
   autosave: boolean
   cloudSync: boolean
@@ -32,6 +34,7 @@ const STORAGE_KEY = "a11yBuddy.uiConfig.v1"
 const initialConfigState: ExtensionConfigMockState = {
   language: "auto",
   highlightColor: "#ffbf47",
+  showKeyboardTabInFocusMarkers: false,
   density: "comfortable",
   autosave: true,
   cloudSync: false,
@@ -73,6 +76,7 @@ function toPersistedConfig(): PersistedExtensionConfig {
   return {
     language: mockConfigState.language,
     highlightColor: mockConfigState.highlightColor,
+    showKeyboardTabInFocusMarkers: mockConfigState.showKeyboardTabInFocusMarkers,
     density: mockConfigState.density,
     autosave: mockConfigState.autosave,
     cloudSync: mockConfigState.cloudSync,
@@ -82,6 +86,7 @@ function toPersistedConfig(): PersistedExtensionConfig {
 function applyPersistedConfig(config: PersistedExtensionConfig): void {
   mockConfigState.language = config.language
   mockConfigState.highlightColor = config.highlightColor
+  mockConfigState.showKeyboardTabInFocusMarkers = config.showKeyboardTabInFocusMarkers
   mockConfigState.density = config.density
   mockConfigState.autosave = config.autosave
   mockConfigState.cloudSync = config.cloudSync
@@ -92,17 +97,29 @@ function parsePersistedConfig(raw: unknown): PersistedExtensionConfig | null {
 
   const language = isAllowedLanguage(raw.language) ? raw.language : null
   const highlightColor = normalizeHighlightColor(raw.highlightColor)
+  const showKeyboardTabInFocusMarkers =
+    typeof raw.showKeyboardTabInFocusMarkers === "boolean"
+      ? raw.showKeyboardTabInFocusMarkers
+      : null
   const density = isAllowedDensity(raw.density) ? raw.density : null
   const autosave = typeof raw.autosave === "boolean" ? raw.autosave : null
   const cloudSync = typeof raw.cloudSync === "boolean" ? raw.cloudSync : null
 
-  if (!language || !highlightColor || !density || autosave == null || cloudSync == null) {
+  if (
+    !language ||
+    !highlightColor ||
+    showKeyboardTabInFocusMarkers == null ||
+    !density ||
+    autosave == null ||
+    cloudSync == null
+  ) {
     return null
   }
 
   return {
     language,
     highlightColor,
+    showKeyboardTabInFocusMarkers,
     density,
     autosave,
     cloudSync,
@@ -192,6 +209,7 @@ function resetMockConfig(): void {
   applyPersistedConfig({
     language: initialConfigState.language,
     highlightColor: initialConfigState.highlightColor,
+    showKeyboardTabInFocusMarkers: initialConfigState.showKeyboardTabInFocusMarkers,
     density: initialConfigState.density,
     autosave: initialConfigState.autosave,
     cloudSync: initialConfigState.cloudSync,
@@ -202,7 +220,7 @@ function resetMockConfig(): void {
 }
 
 watch(
-  () => `${mockConfigState.language}|${mockConfigState.highlightColor}|${mockConfigState.density}|${mockConfigState.autosave}|${mockConfigState.cloudSync}`,
+  () => `${mockConfigState.language}|${mockConfigState.highlightColor}|${mockConfigState.showKeyboardTabInFocusMarkers}|${mockConfigState.density}|${mockConfigState.autosave}|${mockConfigState.cloudSync}`,
   () => {
     schedulePersist()
   },

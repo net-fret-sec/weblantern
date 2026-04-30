@@ -119,15 +119,15 @@ function hideFocusPathOverlayForCapture(): () => void {
   const overlay = document.getElementById(FOCUS_PATH_OVERLAY_ID) as HTMLElement | null
   if (!overlay) return () => {}
 
-  const previousVisibility = overlay.style.visibility
-  overlay.style.visibility = 'hidden'
+  const previousDisplay = overlay.style.display
+  overlay.style.display = 'none'
 
   return () => {
-    if (previousVisibility) {
-      overlay.style.visibility = previousVisibility
+    if (previousDisplay) {
+      overlay.style.display = previousDisplay
       return
     }
-    overlay.style.removeProperty('visibility')
+    overlay.style.removeProperty('display')
   }
 }
 

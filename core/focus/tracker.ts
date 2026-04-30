@@ -8,7 +8,10 @@ export interface FocusRecord {
   timestamp: number
   isVisible: boolean
   isInViewport: boolean
+  inputSource: FocusInputSource
 }
+
+export type FocusInputSource = 'tab' | 'pointer' | 'keyboard-other' | 'programmatic'
 
 export type FocusRecordListener = (record: FocusRecord) => void
 
@@ -17,6 +20,34 @@ let active = false
 const history: FocusRecord[] = []
 const listeners = new Set<FocusRecordListener>()
 const TRAP_DETECTION_WINDOW = 5
+const INPUT_SOURCE_WINDOW_MS = 700
+let lastInputSource: Exclude<FocusInputSource, 'programmatic'> | null = null
+let lastInputAt = 0
+
+function markInputSource(source: Exclude<FocusInputSource, 'programmatic'>): void {
+  lastInputSource = source
+  lastInputAt = Date.now()
+}
+
+function inferInputSource(): FocusInputSource {
+  if (!lastInputSource) return 'programmatic'
+  if (Date.now() - lastInputAt > INPUT_SOURCE_WINDOW_MS) return 'programmatic'
+  return lastInputSource
+}
+
+function onKeyDown(event: KeyboardEvent): void {
+  if (!active) return
+  if (event.key === 'Tab') {
+    markInputSource('tab')
+    return
+  }
+  markInputSource('keyboard-other')
+}
+
+function onPointerDown(): void {
+  if (!active) return
+  markInputSource('pointer')
+}
 
 function onFocusIn(event: FocusEvent): void {
   if (!active || !(event.target instanceof Element)) return
@@ -28,6 +59,7 @@ function onFocusIn(event: FocusEvent): void {
     timestamp: Date.now(),
     isVisible: hasFocusIndicator(el),
     isInViewport: isInViewport(el),
+    inputSource: inferInputSource(),
   }
 
   history.push(record)
@@ -67,6 +99,8 @@ export function getHistory(): FocusRecord[] {
 export function clearHistory(): void {
   history.length = 0
   sequence = 0
+  lastInputSource = null
+  lastInputAt = 0
 }
 
 export function onFocusRecord(listener: FocusRecordListener): () => void {
@@ -80,9 +114,17 @@ export function startTracking(): void {
   if (active) return
   active = true
   document.addEventListener('focusin', onFocusIn, true)
+  document.addEventListener('keydown', onKeyDown, true)
+  document.addEventListener('pointerdown', onPointerDown, true)
+  document.addEventListener('mousedown', onPointerDown, true)
+  document.addEventListener('touchstart', onPointerDown, true)
 }
 
 export function stopTracking(): void {
   active = false
   document.removeEventListener('focusin', onFocusIn, true)
+  document.removeEventListener('keydown', onKeyDown, true)
+  document.removeEventListener('pointerdown', onPointerDown, true)
+  document.removeEventListener('mousedown', onPointerDown, true)
+  document.removeEventListener('touchstart', onPointerDown, true)
 }
