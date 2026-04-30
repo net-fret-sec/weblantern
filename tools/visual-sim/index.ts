@@ -8,8 +8,8 @@ export type SimPreset =
   | 'grayscale'
   | 'low-contrast'
   | 'blur'
-  | 'tunnel-vision'
   | 'tunnel-vision-mouse'
+  | 'peripheral-blur-mouse'
   | 'glare'
   | 'floaters'
   | 'protanopia'
@@ -39,8 +39,8 @@ interface ResolvedVisualSimOptions {
 const STYLE_ID = 'a11y-visual-sim-style'
 const SVG_FILTER_ID = 'a11y-visual-sim-filters'
 const FLOATER_STYLE_ID = 'a11y-floater-style'
-const TUNNEL_OVERLAY_ID = 'a11y-tunnel-overlay'
 const TUNNEL_MOUSE_OVERLAY_ID = 'a11y-tunnel-mouse-overlay'
+const PERIPHERAL_BLUR_MOUSE_OVERLAY_ID = 'a11y-peripheral-blur-mouse-overlay'
 const GLARE_OVERLAY_ID = 'a11y-glare-overlay'
 const FLOATERS_OVERLAY_ID = 'a11y-floaters-overlay'
 
@@ -103,8 +103,9 @@ function clamp01(value: number | undefined, fallback: number): number {
 }
 
 function normalizeOptions(options: VisualSimOptions): ResolvedVisualSimOptions {
+  const preset = options.preset === 'tunnel-vision' ? 'tunnel-vision-mouse' : options.preset
   return {
-    preset: options.preset,
+    preset,
     intensity: clamp01(options.intensity, 1),
     tunnelRadius: clamp01(options.tunnelRadius, 0.5),
     glareStrength: clamp01(options.glareStrength, 0.65),
@@ -123,8 +124,8 @@ function buildCSSFilter(preset: SimPreset, intensity: number): string {
       return `contrast(${0.3 + 0.7 * (1 - i)}) brightness(${1 + 0.2 * i})`
     case 'blur':
       return `blur(${i * 3}px)`
-    case 'tunnel-vision':
     case 'tunnel-vision-mouse':
+    case 'peripheral-blur-mouse':
     case 'glare':
     case 'floaters':
       // Le tunnel est géré via un overlay séparé, pas filter CSS
@@ -146,25 +147,6 @@ function computeTunnelRadiusPercent(intensity: number, tunnelRadius: number): nu
   return Math.min(65, Math.max(8, 50 - intensityFactor + userBias))
 }
 
-function applyTunnelVision(intensity: number, tunnelRadius: number): void {
-  const overlay = document.createElement('div')
-  overlay.id = TUNNEL_OVERLAY_ID
-  overlay.setAttribute('aria-hidden', 'true')
-  const radius = computeTunnelRadiusPercent(intensity, tunnelRadius)
-  overlay.style.cssText = `
-    position: fixed;
-    inset: 0;
-    z-index: ${MAX_OVERLAY_Z};
-    pointer-events: none;
-    background: radial-gradient(
-      circle at center,
-      transparent ${radius}%,
-      rgba(0,0,0,.95) ${radius + 20}%
-    );
-  `
-  document.body.appendChild(overlay)
-}
-
 function renderMouseTunnelFrame(intensity: number, tunnelRadius: number): void {
   const overlay = document.getElementById(TUNNEL_MOUSE_OVERLAY_ID)
   if (!overlay) return
@@ -178,6 +160,34 @@ function renderMouseTunnelFrame(intensity: number, tunnelRadius: number): void {
       circle at ${tunnelMouseX}px ${tunnelMouseY}px,
       transparent ${radius}%,
       rgba(0, 0, 0, 0.95) ${radius + 20}%
+    );
+  `)
+}
+
+function renderMousePeripheralBlurFrame(intensity: number, tunnelRadius: number): void {
+  const overlay = document.getElementById(PERIPHERAL_BLUR_MOUSE_OVERLAY_ID)
+  if (!overlay) return
+  const clearRadius = computeTunnelRadiusPercent(intensity, tunnelRadius)
+  const feather = 14 + (1 - intensity) * 10
+  const blurPx = Math.round(4 + intensity * 12)
+
+  overlay.setAttribute('style', `
+    position: fixed;
+    inset: 0;
+    z-index: ${MAX_OVERLAY_Z};
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.01);
+    backdrop-filter: blur(${blurPx}px);
+    -webkit-backdrop-filter: blur(${blurPx}px);
+    mask-image: radial-gradient(
+      circle at ${tunnelMouseX}px ${tunnelMouseY}px,
+      transparent ${clearRadius}%,
+      black ${clearRadius + feather}%
+    );
+    -webkit-mask-image: radial-gradient(
+      circle at ${tunnelMouseX}px ${tunnelMouseY}px,
+      transparent ${clearRadius}%,
+      black ${clearRadius + feather}%
     );
   `)
 }
@@ -215,6 +225,30 @@ function applyTunnelVisionMouse(intensity: number, tunnelRadius: number): void {
 
   document.body.appendChild(overlay)
   renderMouseTunnelFrame(intensity, tunnelRadius)
+}
+
+function applyPeripheralBlurMouse(intensity: number, tunnelRadius: number): void {
+  const overlay = document.createElement('div')
+  overlay.id = PERIPHERAL_BLUR_MOUSE_OVERLAY_ID
+  overlay.setAttribute('aria-hidden', 'true')
+
+  tunnelMouseX = Math.round(window.innerWidth / 2)
+  tunnelMouseY = Math.round(window.innerHeight / 2)
+  renderMousePeripheralBlurFrame(intensity, tunnelRadius)
+
+  tunnelMouseMoveListener = (event: MouseEvent) => {
+    tunnelMouseX = event.clientX
+    tunnelMouseY = event.clientY
+    if (tunnelMouseRAF) return
+    tunnelMouseRAF = requestAnimationFrame(() => {
+      tunnelMouseRAF = 0
+      renderMousePeripheralBlurFrame(intensity, tunnelRadius)
+    })
+  }
+  document.addEventListener('mousemove', tunnelMouseMoveListener)
+
+  document.body.appendChild(overlay)
+  renderMousePeripheralBlurFrame(intensity, tunnelRadius)
 }
 
 function applyGlare(intensity: number, glareStrength: number): void {
@@ -372,8 +406,8 @@ function applyFloaters(
 }
 
 function removeTunnelVision(): void {
-  document.getElementById(TUNNEL_OVERLAY_ID)?.remove()
   document.getElementById(TUNNEL_MOUSE_OVERLAY_ID)?.remove()
+  document.getElementById(PERIPHERAL_BLUR_MOUSE_OVERLAY_ID)?.remove()
   stopMouseTunnelTracking()
 }
 
@@ -402,13 +436,13 @@ function applyPreset(options: ResolvedVisualSimOptions): void {
     injectSVGFilters()
   }
 
-  if (preset === 'tunnel-vision') {
-    applyTunnelVision(intensity, tunnelRadius)
+  if (preset === 'tunnel-vision-mouse') {
+    applyTunnelVisionMouse(intensity, tunnelRadius)
     return
   }
 
-  if (preset === 'tunnel-vision-mouse') {
-    applyTunnelVisionMouse(intensity, tunnelRadius)
+  if (preset === 'peripheral-blur-mouse') {
+    applyPeripheralBlurMouse(intensity, tunnelRadius)
     return
   }
 

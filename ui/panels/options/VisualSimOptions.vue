@@ -46,14 +46,14 @@ const presets: { value: SimPreset; label: string }[] = [
   { value: "tritanopia", label: "Tritanopie (bleu-jaune)" },
   { value: "low-contrast", label: "Faible contraste" },
   { value: "blur", label: "Flou (cataracte légère)" },
-  { value: "tunnel-vision", label: "Vision tunnel" },
-  { value: "tunnel-vision-mouse", label: "Vision tunnel (suivi souris)" },
+  { value: "tunnel-vision-mouse", label: "Vision tunnel" },
+  { value: "peripheral-blur-mouse", label: "Flou périphérique (suivi souris)" },
   { value: "glare", label: "Éblouissement" },
   { value: "floaters", label: "Floaters (liquide oculaire)" },
 ]
 
-const isTunnelPreset = computed(
-  () => preset.value === "tunnel-vision" || preset.value === "tunnel-vision-mouse",
+const isMouseCenterPreset = computed(
+  () => preset.value === "tunnel-vision-mouse" || preset.value === "peripheral-blur-mouse",
 )
 const isGlarePreset = computed(() => preset.value === "glare")
 const isFloatersPreset = computed(() => preset.value === "floaters")
@@ -136,9 +136,9 @@ watch(
       class="form-range"
     />
 
-    <template v-if="isTunnelPreset">
+    <template v-if="isMouseCenterPreset">
       <label for="sim-tunnel-radius" class="form-label small mb-1">
-        Ouverture du tunnel : {{ Math.round(tunnelRadius * 100) }}%
+        Rayon net central : {{ Math.round(tunnelRadius * 100) }}%
       </label>
       <input
         id="sim-tunnel-radius"

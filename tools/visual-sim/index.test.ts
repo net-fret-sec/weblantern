@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { visualSimTool } from './index'
 
 const OVERLAY_IDS = [
-  'a11y-tunnel-overlay',
   'a11y-tunnel-mouse-overlay',
+  'a11y-peripheral-blur-mouse-overlay',
   'a11y-glare-overlay',
   'a11y-floaters-overlay',
 ]
@@ -69,6 +69,23 @@ describe('visualSimTool complex presets', () => {
 
     expect(document.getElementById('a11y-tunnel-mouse-overlay')).toBeNull()
     expect(document.getElementById('a11y-glare-overlay')).not.toBeNull()
+  })
+
+  it('applique un flou peripherique qui suit la souris', async () => {
+    await updateTool({
+      preset: 'peripheral-blur-mouse',
+      intensity: 0.75,
+      tunnelRadius: 0.4,
+    })
+
+    const overlay = document.getElementById('a11y-peripheral-blur-mouse-overlay')
+    expect(overlay).not.toBeNull()
+    expect(overlay?.getAttribute('style')).toContain('backdrop-filter: blur(')
+
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 120, clientY: 60 }))
+    await Promise.resolve()
+
+    expect(overlay?.getAttribute('style')).toContain('circle at 120px 60px')
   })
 
   it('genere des floaters avec style d animation', async () => {
