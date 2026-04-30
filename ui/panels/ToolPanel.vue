@@ -482,13 +482,6 @@ onUnmounted(() => {
           @click="activeTab = 'contrast-inspector'"
         >
           Contrastes
-          <span
-            v-if="contrastResults.length > 0"
-            class="badge rounded-pill bg-primary"
-            style="font-size: 0.6rem"
-          >
-            {{ contrastResults.length }}
-          </span>
         </button>
       </li>
       <li class="nav-item" role="presentation">
