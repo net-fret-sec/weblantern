@@ -24,11 +24,12 @@ const HIGHLIGHT_STYLE_ID = 'a11y-contrast-highlight'
 const CURSOR_STYLE_ID = 'a11y-contrast-cursor'
 const TEXT_MASK_STYLE_ID = 'a11y-contrast-text-mask'
 const TEXT_MASK_ATTR = 'data-a11y-contrast-text-mask-root'
+const TEXT_MASK_NODE_ATTR = 'data-a11y-contrast-text-mask-node'
 const INTERACTIVE_MASK_STYLE_ID = 'a11y-contrast-interactive-mask'
 const INTERACTIVE_MASK_ATTR = 'data-a11y-contrast-interactive-mask-root'
 const FOCUS_PATH_OVERLAY_ID = 'a11y-focus-path-overlay'
 const PREVIEW_PADDING_PX = 12
-const EXTRACTION_INSET_CSS_PX = 1
+const EXTRACTION_INSET_CSS_PX = 0
 const PREVIEW_MAX_WIDTH = 520
 const PREVIEW_MAX_HEIGHT = 320
 const PRE_QUANT_STEP = 8
@@ -40,7 +41,11 @@ const SIMPLE_ERROR_TOLERANCE = 0.006
 const MIN_MEANINGFUL_IMPROVEMENT = 0.008
 const MAX_MINOR_COLOR_SHARE = 12
 const TEXT_MASK_DIFF_THRESHOLD = 14
+const DEFAULT_HIGHLIGHT_COLOR = '##5c5c5c'
+const DEFAULT_DIRECT_TEXT_ONLY = true
 let isContrastInspectorActive = false
+let highlightColor = DEFAULT_HIGHLIGHT_COLOR
+let directTextOnly = DEFAULT_DIRECT_TEXT_ONLY
 
 interface CaptureVisibleTabResponse {
   dataUrl?: string
@@ -52,6 +57,14 @@ interface CapturedPreviewData {
   maskedAnalysisPreview?: ElementPreview
   renderedPalette?: RenderedPaletteMeta
   localMatchCandidates?: string[]
+  textSampling?: TextSamplingMeta
+}
+
+interface TextSamplingMeta {
+  directTextOnly: boolean
+  hasAnyText: boolean
+  hasDirectText: boolean
+  usedTextMaskCapture: boolean
 }
 
 interface PalettePoint {
@@ -85,7 +98,7 @@ function highlightElement(el: Element): void {
   style.id = HIGHLIGHT_STYLE_ID
   style.textContent = `
     .a11y-contrast-target {
-      outline: 3px solid #f5a623 !important;
+      outline: 3px solid ${highlightColor} !important;
       outline-offset: 2px !important;
     }
   `
@@ -103,8 +116,41 @@ function removeHighlight(): void {
   document.getElementById(HIGHLIGHT_STYLE_ID)?.remove()
 }
 
-function hasTextContent(el: HTMLElement): boolean {
-  return (el.innerText || el.textContent || '').trim().length > 0
+function hasVisibleText(value: string | null | undefined): boolean {
+  return Boolean((value ?? '').replace(/\s+/g, '').length > 0)
+}
+
+function hasAnyTextContent(el: HTMLElement): boolean {
+  return hasVisibleText(el.innerText || el.textContent)
+}
+
+function collectDirectTextNodes(root: HTMLElement): Text[] {
+  const directTextNodes: Text[] = []
+
+  for (const node of [...root.childNodes]) {
+    if (node.nodeType !== Node.TEXT_NODE) continue
+    const textNode = node as Text
+    if (!hasVisibleText(textNode.nodeValue)) continue
+    directTextNodes.push(textNode)
+  }
+
+  return directTextNodes
+}
+
+function hasDirectTextContent(el: HTMLElement): boolean {
+  return collectDirectTextNodes(el).length > 0
+}
+
+function getTextSamplingMeta(el: HTMLElement): TextSamplingMeta {
+  const hasAnyText = hasAnyTextContent(el)
+  const hasDirectText = hasDirectTextContent(el)
+
+  return {
+    directTextOnly,
+    hasAnyText,
+    hasDirectText,
+    usedTextMaskCapture: false,
+  }
 }
 
 function waitForPaint(): Promise<void> {
@@ -133,13 +179,35 @@ function hideFocusPathOverlayForCapture(): () => void {
 
 function applyTextMask(root: HTMLElement): () => void {
   document.getElementById(TEXT_MASK_STYLE_ID)?.remove()
-  root.setAttribute(TEXT_MASK_ATTR, 'true')
+  const wrappedNodes: Array<{ span: HTMLSpanElement; text: string }> = []
+  const mode = directTextOnly ? 'direct' : 'all'
+
+  root.setAttribute(TEXT_MASK_ATTR, mode)
+
+  if (mode === 'direct') {
+    const directTextNodes = collectDirectTextNodes(root)
+
+    for (const textNode of directTextNodes) {
+      const span = document.createElement('span')
+      span.setAttribute(TEXT_MASK_NODE_ATTR, 'true')
+      span.textContent = textNode.nodeValue ?? ''
+      textNode.replaceWith(span)
+      wrappedNodes.push({ span, text: textNode.nodeValue ?? '' })
+    }
+  }
 
   const style = document.createElement('style')
   style.id = TEXT_MASK_STYLE_ID
   style.textContent = `
-    [${TEXT_MASK_ATTR}],
-    [${TEXT_MASK_ATTR}] * {
+    [${TEXT_MASK_ATTR}='all'],
+    [${TEXT_MASK_ATTR}='all'] * {
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important;
+      caret-color: transparent !important;
+    }
+
+    [${TEXT_MASK_ATTR}='direct'] [${TEXT_MASK_NODE_ATTR}] {
       color: transparent !important;
       -webkit-text-fill-color: transparent !important;
       text-shadow: none !important;
@@ -149,9 +217,24 @@ function applyTextMask(root: HTMLElement): () => void {
   document.head.appendChild(style)
 
   return () => {
+    for (const { span, text } of wrappedNodes) {
+      span.replaceWith(document.createTextNode(text))
+    }
     root.removeAttribute(TEXT_MASK_ATTR)
     style.remove()
   }
+}
+
+function normalizeHighlightColor(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!/^#[0-9a-fA-F]{6}$/.test(trimmed)) return null
+  return trimmed.toLowerCase()
+}
+
+function normalizeDirectTextOnly(value: unknown): boolean | null {
+  if (typeof value !== 'boolean') return null
+  return value
 }
 
 function applyInteractiveMask(root: HTMLElement): () => void {
@@ -802,6 +885,8 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
     return {}
   }
 
+  const textSampling = getTextSamplingMeta(el)
+
   const cleanupInteractiveMask = applyInteractiveMask(el)
   await waitForPaint()
 
@@ -810,11 +895,18 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
     if (!image) return {}
 
     let maskedImage: HTMLImageElement | null = null
-    if (hasTextContent(el)) {
+    const canUseTextMaskCapture = directTextOnly
+      ? textSampling.hasDirectText
+      : textSampling.hasAnyText
+
+    if (canUseTextMaskCapture) {
       const cleanup = applyTextMask(el)
       try {
         await waitForPaint()
         maskedImage = await captureVisibleTabImage()
+        if (maskedImage) {
+          textSampling.usedTextMaskCapture = true
+        }
       } finally {
         cleanup()
         await waitForPaint()
@@ -903,6 +995,7 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
         maskedAnalysisPreview,
         renderedPalette,
         localMatchCandidates,
+        textSampling,
       }
     }
 
@@ -915,7 +1008,13 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
     )
 
     if (!previewSourceCanvas) {
-      return { analysisPreview, maskedAnalysisPreview, renderedPalette }
+      return {
+        analysisPreview,
+        maskedAnalysisPreview,
+        renderedPalette,
+        localMatchCandidates,
+        textSampling,
+      }
     }
 
     const preview = canvasToPreview(
@@ -930,6 +1029,7 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
       maskedAnalysisPreview,
       renderedPalette,
       localMatchCandidates,
+      textSampling,
     }
   } finally {
     cleanupInteractiveMask()
@@ -945,6 +1045,7 @@ async function inspectElement(el: Element): Promise<void> {
   let maskedAnalysisPreview: ElementPreview | undefined
   let renderedPalette: RenderedPaletteMeta | undefined
   let localMatchCandidates: string[] | undefined
+  let textSampling: TextSamplingMeta | undefined
 
   try {
     ;({
@@ -953,6 +1054,7 @@ async function inspectElement(el: Element): Promise<void> {
       maskedAnalysisPreview,
       renderedPalette,
       localMatchCandidates,
+      textSampling,
     } = await captureElementPreview(el))
   } finally {
     restoreFocusPathOverlay()
@@ -964,12 +1066,26 @@ async function inspectElement(el: Element): Promise<void> {
     getComputedColors(el)
 
   const results: AnalysisResult[] = []
+  const textSamplingNote =
+    textSampling && !textSampling.usedTextMaskCapture
+      ? textSampling.directTextOnly
+        ? textSampling.hasAnyText
+          ? "Note: aucun texte direct detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore."
+          : "Note: aucun texte detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore."
+        : "Note: aucun texte detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore."
+      : undefined
+
+  const withTextSamplingNote = (message: string): string => {
+    if (!textSamplingNote) return message
+    return `${message} ${textSamplingNote}`
+  }
 
   if (backgroundIsTransparent) {
     results.push({
       type: 'unknown',
-      message:
+      message: withTextSamplingNote(
         "Arrière-plan transparent jusqu'à la racine — impossible de calculer le contraste automatiquement (fond peut être une image ou un canvas).",
+      ),
       element: serializeElement(el),
       preview,
       analysisPreview,
@@ -979,7 +1095,7 @@ async function inspectElement(el: Element): Promise<void> {
   } else if (!background) {
     results.push({
       type: 'unknown',
-      message: "Couleur d'arrière-plan non détectable.",
+      message: withTextSamplingNote("Couleur d'arrière-plan non détectable."),
       element: serializeElement(el),
       preview,
       analysisPreview,
@@ -995,7 +1111,9 @@ async function inspectElement(el: Element): Promise<void> {
     if (ratio === null) {
       results.push({
         type: 'unknown',
-        message: `Couleur non parsable — premier plan: "${foreground}", arrière-plan: "${background}".`,
+        message: withTextSamplingNote(
+          `Couleur non parsable — premier plan: "${foreground}", arrière-plan: "${background}".`,
+        ),
         element: serializeElement(el),
         preview,
         analysisPreview,
@@ -1065,10 +1183,12 @@ async function inspectElement(el: Element): Promise<void> {
 
       results.push({
         type: level === 'Fail' ? 'error' : 'info',
-        message: usesEstimatedRenderedRatio
-          ? `Ratio rendu estimé: ${ratioStr}:1 — Niveau: ${level} — Couleur: ${foreground} sur ${background}` +
-            (rawRatioStr ? ` (brut: ${rawRatioStr}:1)` : '')
-          : `Ratio: ${ratioStr}:1 — Niveau: ${level} — Couleur: ${foreground} sur ${background}`,
+        message: withTextSamplingNote(
+          usesEstimatedRenderedRatio
+            ? `Ratio rendu estimé: ${ratioStr}:1 — Niveau: ${level} — Couleur: ${foreground} sur ${background}` +
+              (rawRatioStr ? ` (brut: ${rawRatioStr}:1)` : '')
+            : `Ratio: ${ratioStr}:1 — Niveau: ${level} — Couleur: ${foreground} sur ${background}`,
+        ),
         contrast: {
           ratio,
           ratioRaw: rawRatio ?? undefined,
@@ -1173,5 +1293,31 @@ export const contrastInspectorTool: AuditTool = {
 
   async deactivate(): Promise<void> {
     await deactivateContrastInspector(false)
+  },
+
+  async update(options: unknown): Promise<void> {
+    if (typeof options !== 'object' || options === null) return
+    const raw = options as Record<string, unknown>
+
+    const nextHighlightColor = normalizeHighlightColor(raw.highlightColor)
+    if (nextHighlightColor) {
+      highlightColor = nextHighlightColor
+      const currentTarget = document.querySelector('.a11y-contrast-target')
+      if (currentTarget instanceof Element) {
+        highlightElement(currentTarget)
+      }
+    }
+
+    const nextDirectTextOnly = normalizeDirectTextOnly(raw.directTextOnly)
+    if (nextDirectTextOnly !== null) {
+      directTextOnly = nextDirectTextOnly
+    }
+  },
+
+  getState(): Record<string, unknown> {
+    return {
+      highlightColor,
+      directTextOnly,
+    }
   },
 }

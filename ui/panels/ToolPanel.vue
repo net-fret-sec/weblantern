@@ -32,6 +32,10 @@ interface VisualSimPanelOptions {
   floaterOpacity: number
 }
 
+interface ContrastInspectorPanelOptions {
+  directTextOnly: boolean
+}
+
 const DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
   grayscale: 0.7,
   "low-contrast": 0.55,
@@ -138,6 +142,9 @@ const visualSimOptions = ref<VisualSimPanelOptions>({
   floaterSpeed: 0.45,
   floaterOpacity: 0.5,
 })
+const contrastInspectorOptions = ref<ContrastInspectorPanelOptions>({
+  directTextOnly: true,
+})
 const toolActionError = ref<string | null>(null)
 const {
   mockConfigState,
@@ -238,6 +245,7 @@ async function sendToContent(
 function applyToolStates(states: ToolState[]): void {
   const statesById = new Map(states.map((state) => [state.id, state.active]))
   const visualSimState = states.find((state) => state.id === "visual-sim")
+  const contrastInspectorState = states.find((state) => state.id === "contrast-inspector")
   focusPathActive.value = statesById.get("focus-path") ?? false
 
   if (visualSimState?.options) {
@@ -245,6 +253,13 @@ function applyToolStates(states: ToolState[]): void {
     if (normalized) {
       visualSimOptions.value = normalized
     }
+  }
+
+  if (
+    contrastInspectorState?.options &&
+    typeof contrastInspectorState.options.directTextOnly === "boolean"
+  ) {
+    contrastInspectorOptions.value.directTextOnly = contrastInspectorState.options.directTextOnly
   }
 
   for (const tool of tools.value) {
@@ -329,6 +344,13 @@ async function handleToggle(id: ToolId, active: boolean): Promise<void> {
 
     if (id === "visual-sim" && active) {
       await handleUpdate("visual-sim", visualSimOptions.value)
+    }
+
+    if (id === "contrast-inspector" && active) {
+      await handleUpdate("contrast-inspector", {
+        directTextOnly: contrastInspectorOptions.value.directTextOnly,
+        highlightColor: mockConfigState.highlightColor,
+      })
     }
 
     toolActionError.value = null
@@ -520,6 +542,17 @@ watch(
 )
 
 watch(
+  () => [mockConfigState.highlightColor, contrastInspectorOptions.value.directTextOnly],
+  ([color, directTextOnly]) => {
+    if (!isToolActive("contrast-inspector")) return
+    void sendToContent("UPDATE_TOOL", "contrast-inspector", {
+      highlightColor: color,
+      directTextOnly,
+    }).catch(() => undefined)
+  },
+)
+
+watch(
   () => mockConfigState.visualSimIntensityByPreset,
   () => {
     applyVisualSimDefaultsFromConfig()
@@ -700,6 +733,21 @@ onUnmounted(() => {
             {{ isToolActive("contrast-inspector") ? "Desactiver" : "Activer" }}
           </button>
         </div>
+
+        <div class="form-check form-switch mb-2">
+          <input
+            id="contrast-direct-text-only"
+            v-model="contrastInspectorOptions.directTextOnly"
+            class="form-check-input"
+            type="checkbox"
+          />
+          <label class="form-check-label small" for="contrast-direct-text-only">
+            Limiter l'analyse texte a l'element cible (texte direct uniquement)
+          </label>
+        </div>
+        <p class="small text-body-secondary mt-n1 mb-2">
+          Desactivez cette option pour prendre en compte le texte des descendants.
+        </p>
 
         <div class="d-flex justify-content-end mb-2">
           <button
