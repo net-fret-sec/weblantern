@@ -74,6 +74,33 @@ export interface ContrastResultMeta {
   foregroundAlpha: number
   backgroundAlpha: number
   usesAlphaCompositing?: boolean
+  declaredColors?: {
+    foreground: string
+    backgroundLayers: string[]
+  }
+  expectedColors?: {
+    foreground: string
+    background: string
+  }
+  matchedColors?: {
+    palette?: {
+      foreground: string
+      background: string
+      ratio?: number
+      distance?: number
+    }
+    local?: {
+      foreground: string
+      background: string
+      ratio?: number
+      distance?: number
+    }
+  }
+  matchConfidence?: {
+    score: number
+    label: 'faible' | 'moyenne' | 'elevee'
+    ratioDelta?: number
+  }
 }
 
 // Représentation sérialisable d'un élément DOM (pour les messages)

@@ -59,17 +59,85 @@ function contrastRatioFromRgba(foreground: Rgba, background: Rgba): number {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
-export function getColorAlpha(color: string): number {
-  const rgba = parseRgba(color)
-  if (!rgba) return 1
-  return rgba.a
+function rgbaToCss(color: Rgba): string {
+  const r = Math.round(clamp01(color.r) * 255)
+  const g = Math.round(clamp01(color.g) * 255)
+  const b = Math.round(clamp01(color.b) * 255)
+  const a = clamp01(color.a)
+
+  if (a >= 0.999) {
+    return `rgb(${r}, ${g}, ${b})`
+  }
+
+  return `rgba(${r}, ${g}, ${b}, ${Number(a.toFixed(3))})`
 }
 
-export function contrastRatioWithAlpha(
+function perceptualDistance(a: Rgba, b: Rgba): number {
+  const dr = a.r - b.r
+  const dg = a.g - b.g
+  const db = a.b - b.b
+  const rgbDistance = Math.sqrt((dr * dr + dg * dg + db * db) / 3)
+
+  const l1 = wcagLuminance(toOpaqueRgb(a))
+  const l2 = wcagLuminance(toOpaqueRgb(b))
+  const luminanceDistance = Math.abs(l1 - l2)
+
+  return clamp01(rgbDistance * 0.8 + luminanceDistance * 0.2)
+}
+
+function collectParsedColors(colors: string[]): Array<{ raw: string; rgba: Rgba }> {
+  const parsed: Array<{ raw: string; rgba: Rgba }> = []
+  for (const color of colors) {
+    const rgba = parseRgba(color)
+    if (!rgba) continue
+    parsed.push({ raw: color, rgba })
+  }
+  return parsed
+}
+
+export interface EffectiveContrastColors {
+  foreground: string
+  background: string
+}
+
+export interface ContrastRatioWithAlphaDetails {
+  ratio: number
+  effectiveColors: EffectiveContrastColors
+}
+
+export interface ColorPairMatchResult {
+  foreground: string
+  background: string
+  ratio: number
+  distance: number
+}
+
+export interface MatchConfidenceResult {
+  score: number
+  label: 'faible' | 'moyenne' | 'elevee'
+  ratioDelta: number
+}
+
+export function getEffectiveColorsWithAlpha(
   foreground: string,
   backgroundLayers: string[],
   fallbackBackground = 'rgb(255, 255, 255)',
-): number | null {
+): EffectiveContrastColors | null {
+  const details = contrastRatioWithAlphaDetails(
+    foreground,
+    backgroundLayers,
+    fallbackBackground,
+  )
+
+  if (!details) return null
+  return details.effectiveColors
+}
+
+export function contrastRatioWithAlphaDetails(
+  foreground: string,
+  backgroundLayers: string[],
+  fallbackBackground = 'rgb(255, 255, 255)',
+): ContrastRatioWithAlphaDetails | null {
   const fg = parseRgba(foreground)
   const fallback = parseRgba(fallbackBackground)
   if (!fg || !fallback) return null
@@ -83,7 +151,95 @@ export function contrastRatioWithAlpha(
   }
 
   const effectiveText = compositeSourceOver(fg, effectiveBackground)
-  return contrastRatioFromRgba(effectiveText, effectiveBackground)
+
+  return {
+    ratio: contrastRatioFromRgba(effectiveText, effectiveBackground),
+    effectiveColors: {
+      foreground: rgbaToCss(effectiveText),
+      background: rgbaToCss(effectiveBackground),
+    },
+  }
+}
+
+export function findBestColorPairMatch(
+  expectedForeground: string,
+  expectedBackground: string,
+  candidates: string[],
+): ColorPairMatchResult | null {
+  const expectedFg = parseRgba(expectedForeground)
+  const expectedBg = parseRgba(expectedBackground)
+  if (!expectedFg || !expectedBg) return null
+
+  const parsedCandidates = collectParsedColors(candidates)
+  if (parsedCandidates.length < 2) return null
+
+  let best: ColorPairMatchResult | null = null
+  let bestScore = Number.POSITIVE_INFINITY
+
+  for (let i = 0; i < parsedCandidates.length; i += 1) {
+    for (let j = 0; j < parsedCandidates.length; j += 1) {
+      if (i === j) continue
+
+      const fg = parsedCandidates[i]
+      const bg = parsedCandidates[j]
+      const fgDistance = perceptualDistance(expectedFg, fg.rgba)
+      const bgDistance = perceptualDistance(expectedBg, bg.rgba)
+      const contrast = contrastRatioFromRgba(fg.rgba, bg.rgba)
+      const normalizedContrast = clamp01((contrast - 1) / 20)
+
+      // Preferer les paires les plus contrastees en cas d'ambiguite.
+      const score = fgDistance + bgDistance - normalizedContrast * 0.12
+      if (score >= bestScore) continue
+
+      bestScore = score
+      best = {
+        foreground: fg.raw,
+        background: bg.raw,
+        ratio: contrast,
+        distance: clamp01((fgDistance + bgDistance) / 2),
+      }
+    }
+  }
+
+  return best
+}
+
+export function buildMatchConfidence(
+  distance: number,
+  expectedRatio: number,
+  matchedRatio: number,
+): MatchConfidenceResult {
+  const ratioDelta = Math.abs(expectedRatio - matchedRatio)
+  const ratioPenalty = clamp01(ratioDelta / 4)
+  const score = clamp01(1 - (distance * 0.7 + ratioPenalty * 0.3))
+
+  let label: 'faible' | 'moyenne' | 'elevee' = 'faible'
+  if (score >= 0.8) label = 'elevee'
+  else if (score >= 0.55) label = 'moyenne'
+
+  return {
+    score,
+    label,
+    ratioDelta,
+  }
+}
+
+export function getColorAlpha(color: string): number {
+  const rgba = parseRgba(color)
+  if (!rgba) return 1
+  return rgba.a
+}
+
+export function contrastRatioWithAlpha(
+  foreground: string,
+  backgroundLayers: string[],
+  fallbackBackground = 'rgb(255, 255, 255)',
+): number | null {
+  return contrastRatioWithAlphaDetails(
+    foreground,
+    backgroundLayers,
+    fallbackBackground,
+  )?.ratio ?? null
 }
 
 /**

@@ -99,6 +99,38 @@ function debugLine(result: AnalysisResult): string {
   if (!debug) return 'debug indisponible'
   return `err2=${debug.twoColorError.toFixed(3)} errK=${debug.selectedError.toFixed(3)} gain=${debug.improvement.toFixed(3)} bruit=${debug.minorColorShare.toFixed(1)}% force2=${debug.forcedSimplified ? 'oui' : 'non'} masque=${debug.usedTextMask ? 'oui' : 'non'} cov=${debug.maskCoverage?.toFixed(1) ?? '0.0'}%`
 }
+
+function hasMatchingDetails(result: AnalysisResult): boolean {
+  if (!result.contrast) return false
+  return Boolean(
+    result.contrast.declaredColors ||
+    result.contrast.expectedColors ||
+    result.contrast.matchedColors?.palette ||
+    result.contrast.matchedColors?.local ||
+    result.contrast.matchConfidence,
+  )
+}
+
+function formatConfidence(score: number): string {
+  return `${Math.round(score * 100)}%`
+}
+
+function confidenceBadgeClass(label: 'faible' | 'moyenne' | 'elevee'): string {
+  if (label === 'elevee') return 'text-bg-success'
+  if (label === 'moyenne') return 'text-bg-warning'
+  return 'text-bg-secondary'
+}
+
+function confidenceLabel(label: 'faible' | 'moyenne' | 'elevee'): string {
+  if (label === 'elevee') return 'Élevée'
+  if (label === 'moyenne') return 'Moyenne'
+  return 'Faible'
+}
+
+function formatDistance(distance: number | undefined): string {
+  if (typeof distance !== 'number') return 'n/a'
+  return `${Math.round(distance * 100)}%`
+}
 </script>
 
 <template>
@@ -278,6 +310,105 @@ function debugLine(result: AnalysisResult): string {
             Ratio brut (sans composition alpha): {{ formatRatio(result.contrast.ratioRaw) }}:1
           </div>
         </div>
+
+        <div
+          v-if="result.contrast.matchConfidence"
+          class="w-100 mt-1 d-flex align-items-center gap-2 flex-wrap"
+        >
+          <span
+            class="badge rounded-pill"
+            :class="confidenceBadgeClass(result.contrast.matchConfidence.label)"
+          >
+            Confiance {{ confidenceLabel(result.contrast.matchConfidence.label) }}
+            ({{ formatConfidence(result.contrast.matchConfidence.score) }})
+          </span>
+
+          <span
+            v-if="typeof result.contrast.matchConfidence.ratioDelta === 'number'"
+            class="text-body-secondary"
+            style="font-size: 0.68rem"
+          >
+            Ecart ratio attendu/matche: {{ formatRatio(result.contrast.matchConfidence.ratioDelta) }}
+          </span>
+        </div>
+
+        <details
+          v-if="hasMatchingDetails(result)"
+          class="match-details w-100 mt-1"
+        >
+          <summary>Détails du matching couleur</summary>
+          <div class="match-grid mt-1">
+            <div>
+              <div class="match-title">Déclarées DOM</div>
+              <div class="d-flex align-items-center gap-1">
+                <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.declaredColors?.foreground ?? result.contrast.foreground }" />
+                <span>{{ result.contrast.declaredColors?.foreground ?? result.contrast.foreground }}</span>
+              </div>
+              <div
+                v-for="(layer, layerIndex) in (result.contrast.declaredColors?.backgroundLayers ?? [])"
+                :key="`${i}-declared-layer-${layerIndex}`"
+                class="d-flex align-items-center gap-1 text-body-secondary"
+              >
+                <span class="contrast-swatch" :style="{ backgroundColor: layer }" />
+                <span>Fond {{ layerIndex + 1 }}: {{ layer }}</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="match-title">Prévues (alpha)</div>
+              <div class="d-flex align-items-center gap-1">
+                <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.expectedColors?.foreground ?? result.contrast.foreground }" />
+                <span>Texte: {{ result.contrast.expectedColors?.foreground ?? result.contrast.foreground }}</span>
+              </div>
+              <div class="d-flex align-items-center gap-1 text-body-secondary">
+                <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.expectedColors?.background ?? result.contrast.background }" />
+                <span>Fond: {{ result.contrast.expectedColors?.background ?? result.contrast.background }}</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="match-title">Match palette</div>
+              <div v-if="result.contrast.matchedColors?.palette" class="d-flex flex-column gap-1">
+                <div class="d-flex align-items-center gap-1">
+                  <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.palette.foreground }" />
+                  <span>Texte: {{ result.contrast.matchedColors.palette.foreground }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-1 text-body-secondary">
+                  <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.palette.background }" />
+                  <span>Fond: {{ result.contrast.matchedColors.palette.background }}</span>
+                </div>
+                <div class="text-body-secondary" style="font-size: 0.66rem">
+                  Distance: {{ formatDistance(result.contrast.matchedColors.palette.distance) }}
+                  <span v-if="typeof result.contrast.matchedColors.palette.ratio === 'number'">
+                    | Ratio: {{ formatRatio(result.contrast.matchedColors.palette.ratio) }}:1
+                  </span>
+                </div>
+              </div>
+              <div v-else class="text-body-secondary" style="font-size: 0.66rem">Aucun match palette</div>
+            </div>
+
+            <div>
+              <div class="match-title">Match local</div>
+              <div v-if="result.contrast.matchedColors?.local" class="d-flex flex-column gap-1">
+                <div class="d-flex align-items-center gap-1">
+                  <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.local.foreground }" />
+                  <span>Texte: {{ result.contrast.matchedColors.local.foreground }}</span>
+                </div>
+                <div class="d-flex align-items-center gap-1 text-body-secondary">
+                  <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.local.background }" />
+                  <span>Fond: {{ result.contrast.matchedColors.local.background }}</span>
+                </div>
+                <div class="text-body-secondary" style="font-size: 0.66rem">
+                  Distance: {{ formatDistance(result.contrast.matchedColors.local.distance) }}
+                  <span v-if="typeof result.contrast.matchedColors.local.ratio === 'number'">
+                    | Ratio: {{ formatRatio(result.contrast.matchedColors.local.ratio) }}:1
+                  </span>
+                </div>
+              </div>
+              <div v-else class="text-body-secondary" style="font-size: 0.66rem">Aucun match local</div>
+            </div>
+          </div>
+        </details>
       </div>
 
       <div
@@ -475,5 +606,31 @@ function debugLine(result: AnalysisResult): string {
 .rendered-debug-line {
   font-size: 0.62rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.match-details {
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 0.35rem;
+  padding: 0.2rem 0.4rem 0.35rem;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.match-details summary {
+  cursor: pointer;
+  font-size: 0.72rem;
+  color: rgba(20, 20, 20, 0.8);
+}
+
+.match-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.5rem;
+}
+
+.match-title {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(20, 20, 20, 0.78);
+  margin-bottom: 0.2rem;
 }
 </style>

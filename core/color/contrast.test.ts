@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { contrastRatio, contrastRatioWithAlpha, getColorAlpha, wcagLevel } from './contrast'
+import {
+  contrastRatio,
+  contrastRatioWithAlpha,
+  contrastRatioWithAlphaDetails,
+  findBestColorPairMatch,
+  buildMatchConfidence,
+  getColorAlpha,
+  wcagLevel,
+} from './contrast'
 
 describe('contrastRatio', () => {
   it('noir sur blanc → ratio ~21', () => {
@@ -56,6 +64,45 @@ describe('contrastRatioWithAlpha', () => {
     expect(ratio).not.toBeNull()
     expect(ratio!).toBeGreaterThan(1)
     expect(ratio!).toBeLessThan(21)
+  })
+
+  it('retourne les couleurs effectives detaillees', () => {
+    const details = contrastRatioWithAlphaDetails('rgba(0, 0, 0, 0.5)', [
+      'rgb(255, 255, 255)',
+    ])
+    expect(details).not.toBeNull()
+    expect(details?.effectiveColors.foreground).toContain('rgb')
+    expect(details?.effectiveColors.background).toContain('rgb')
+    expect(details?.ratio).toBeGreaterThan(1)
+  })
+})
+
+describe('findBestColorPairMatch', () => {
+  it('associe correctement une paire proche dans la palette', () => {
+    const match = findBestColorPairMatch(
+      'rgb(20, 20, 20)',
+      'rgb(245, 245, 245)',
+      ['rgb(10, 10, 10)', 'rgb(250, 250, 250)', 'rgb(120, 120, 120)'],
+    )
+
+    expect(match).not.toBeNull()
+    expect(match?.foreground).toBe('rgb(10, 10, 10)')
+    expect(match?.background).toBe('rgb(250, 250, 250)')
+    expect(match?.ratio).toBeGreaterThan(10)
+  })
+})
+
+describe('buildMatchConfidence', () => {
+  it('donne une confiance elevee quand distance et delta ratio sont faibles', () => {
+    const confidence = buildMatchConfidence(0.08, 12, 11.8)
+    expect(confidence.label).toBe('elevee')
+    expect(confidence.score).toBeGreaterThan(0.8)
+  })
+
+  it('penalise une forte distance et un fort delta de ratio', () => {
+    const confidence = buildMatchConfidence(0.6, 10, 3)
+    expect(confidence.label).toBe('faible')
+    expect(confidence.score).toBeLessThan(0.5)
   })
 })
 

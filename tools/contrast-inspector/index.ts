@@ -9,6 +9,9 @@ import { setActive } from '../registry'
 import {
   contrastRatio,
   contrastRatioWithAlpha,
+  contrastRatioWithAlphaDetails,
+  findBestColorPairMatch,
+  buildMatchConfidence,
   wcagLevel,
   getComputedColors,
   getColorAlpha,
@@ -48,6 +51,7 @@ interface CapturedPreviewData {
   analysisPreview?: ElementPreview
   maskedAnalysisPreview?: ElementPreview
   renderedPalette?: RenderedPaletteMeta
+  localMatchCandidates?: string[]
 }
 
 interface PalettePoint {
@@ -494,6 +498,83 @@ function parseRgbSample(sample: RenderedColorSample): { r: number; g: number; b:
   }
 }
 
+function rgbToCss(rgb: { r: number; g: number; b: number }): string {
+  return `rgb(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)})`
+}
+
+function collectLocalMatchCandidates(
+  sourceCanvas: HTMLCanvasElement,
+  maskedCanvas: HTMLCanvasElement,
+): string[] {
+  if (
+    sourceCanvas.width !== maskedCanvas.width ||
+    sourceCanvas.height !== maskedCanvas.height
+  ) {
+    return []
+  }
+
+  const sourceContext = sourceCanvas.getContext('2d', { willReadFrequently: true })
+  const maskedContext = maskedCanvas.getContext('2d', { willReadFrequently: true })
+  if (!sourceContext || !maskedContext) return []
+
+  const { width, height } = sourceCanvas
+  const sourceData = sourceContext.getImageData(0, 0, width, height).data
+  const maskedData = maskedContext.getImageData(0, 0, width, height).data
+  const totalPixels = width * height
+  const samplingStep = Math.max(1, Math.ceil(Math.sqrt(totalPixels / MAX_COLOR_SAMPLES)))
+  const thresholdSq = TEXT_MASK_DIFF_THRESHOLD * TEXT_MASK_DIFF_THRESHOLD * 3
+
+  let bgR = 0
+  let bgG = 0
+  let bgB = 0
+  let bgCount = 0
+  let fgR = 0
+  let fgG = 0
+  let fgB = 0
+  let fgCount = 0
+
+  for (let y = 0; y < height; y += samplingStep) {
+    for (let x = 0; x < width; x += samplingStep) {
+      const i = (y * width + x) * 4
+      if (maskedData[i + 3] < 10) continue
+
+      bgR += maskedData[i]
+      bgG += maskedData[i + 1]
+      bgB += maskedData[i + 2]
+      bgCount += 1
+
+      const diff =
+        (sourceData[i] - maskedData[i]) * (sourceData[i] - maskedData[i]) +
+        (sourceData[i + 1] - maskedData[i + 1]) * (sourceData[i + 1] - maskedData[i + 1]) +
+        (sourceData[i + 2] - maskedData[i + 2]) * (sourceData[i + 2] - maskedData[i + 2])
+
+      if (diff < thresholdSq) continue
+
+      fgR += sourceData[i]
+      fgG += sourceData[i + 1]
+      fgB += sourceData[i + 2]
+      fgCount += 1
+    }
+  }
+
+  if (bgCount === 0 || fgCount === 0) return []
+
+  return [
+    rgbToCss({ r: fgR / fgCount, g: fgG / fgCount, b: fgB / fgCount }),
+    rgbToCss({ r: bgR / bgCount, g: bgG / bgCount, b: bgB / bgCount }),
+  ]
+}
+
+function paletteCandidates(meta: RenderedPaletteMeta | undefined): string[] {
+  if (!meta) return []
+
+  const primary = meta.complexity === 'complex' ? meta.adaptive : meta.simplified
+  const selected = (primary.length > 0 ? primary : meta.adaptive)
+    .map((sample) => sample.rgb)
+
+  return [...new Set(selected)]
+}
+
 function buildMaskedTextPalette(
   sourceCanvas: HTMLCanvasElement,
   maskedCanvas: HTMLCanvasElement,
@@ -784,6 +865,7 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
     const palettePoints = extractPalettePoints(extractCanvas)
     let maskedAnalysisPreview: ElementPreview | undefined
     let renderedPalette: RenderedPaletteMeta | undefined
+    let localMatchCandidates: string[] | undefined
 
     if (maskedImage) {
       const maskedExtractCanvas = cropImageToCanvas(
@@ -801,6 +883,13 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
           PREVIEW_MAX_HEIGHT,
         )
         renderedPalette = buildMaskedTextPalette(extractCanvas, maskedExtractCanvas)
+        const localCandidates = collectLocalMatchCandidates(
+          extractCanvas,
+          maskedExtractCanvas,
+        )
+        if (localCandidates.length >= 2) {
+          localMatchCandidates = localCandidates
+        }
       }
     }
 
@@ -809,7 +898,12 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
     }
 
     if (previewSrcWidth === 0 || previewSrcHeight === 0) {
-      return { analysisPreview, maskedAnalysisPreview, renderedPalette }
+      return {
+        analysisPreview,
+        maskedAnalysisPreview,
+        renderedPalette,
+        localMatchCandidates,
+      }
     }
 
     const previewSourceCanvas = cropImageToCanvas(
@@ -835,6 +929,7 @@ async function captureElementPreview(el: Element): Promise<CapturedPreviewData> 
       analysisPreview,
       maskedAnalysisPreview,
       renderedPalette,
+      localMatchCandidates,
     }
   } finally {
     cleanupInteractiveMask()
@@ -849,6 +944,7 @@ async function inspectElement(el: Element): Promise<void> {
   let analysisPreview: ElementPreview | undefined
   let maskedAnalysisPreview: ElementPreview | undefined
   let renderedPalette: RenderedPaletteMeta | undefined
+  let localMatchCandidates: string[] | undefined
 
   try {
     ;({
@@ -856,6 +952,7 @@ async function inspectElement(el: Element): Promise<void> {
       analysisPreview,
       maskedAnalysisPreview,
       renderedPalette,
+      localMatchCandidates,
     } = await captureElementPreview(el))
   } finally {
     restoreFocusPathOverlay()
@@ -891,7 +988,8 @@ async function inspectElement(el: Element): Promise<void> {
     })
   } else {
     const rawRatio = contrastRatio(foreground, background)
-    const renderedRatio = contrastRatioWithAlpha(foreground, backgroundLayers)
+    const alphaDetails = contrastRatioWithAlphaDetails(foreground, backgroundLayers)
+    const renderedRatio = alphaDetails?.ratio ?? contrastRatioWithAlpha(foreground, backgroundLayers)
     const ratio = renderedRatio ?? rawRatio
 
     if (ratio === null) {
@@ -914,6 +1012,56 @@ async function inspectElement(el: Element): Promise<void> {
       const hasAnyTransparency =
         foregroundAlpha < 1 || backgroundLayers.some((layer) => getColorAlpha(layer) < 1)
       const usesEstimatedRenderedRatio = renderedRatio !== null && hasAnyTransparency
+      const expectedColors = alphaDetails?.effectiveColors
+      const declaredColors = {
+        foreground,
+        backgroundLayers,
+      }
+
+      const paletteMatch = expectedColors
+        ? findBestColorPairMatch(
+            expectedColors.foreground,
+            expectedColors.background,
+            paletteCandidates(renderedPalette),
+          )
+        : null
+
+      const localMatch =
+        expectedColors && localMatchCandidates && localMatchCandidates.length >= 2
+          ? findBestColorPairMatch(
+              expectedColors.foreground,
+              expectedColors.background,
+              localMatchCandidates,
+            )
+          : null
+
+      let matchConfidence: {
+        score: number
+        label: 'faible' | 'moyenne' | 'elevee'
+        ratioDelta?: number
+      } | undefined
+
+      const bestMatch = [paletteMatch, localMatch]
+        .filter((candidate): candidate is NonNullable<typeof candidate> => candidate !== null)
+        .sort((a, b) => a.distance - b.distance)[0]
+
+      if (bestMatch) {
+        const confidence = buildMatchConfidence(
+          bestMatch.distance,
+          ratio,
+          bestMatch.ratio,
+        )
+
+        const transparencyPenalty = hasAnyTransparency ? 0.08 : 0
+        const score = Math.max(0, Math.min(1, confidence.score - transparencyPenalty))
+        const label = score >= 0.8 ? 'elevee' : score >= 0.55 ? 'moyenne' : 'faible'
+
+        matchConfidence = {
+          score,
+          label,
+          ratioDelta: confidence.ratioDelta,
+        }
+      }
 
       results.push({
         type: level === 'Fail' ? 'error' : 'info',
@@ -930,6 +1078,27 @@ async function inspectElement(el: Element): Promise<void> {
           foregroundAlpha,
           backgroundAlpha,
           usesAlphaCompositing: usesEstimatedRenderedRatio,
+          declaredColors,
+          expectedColors,
+          matchedColors: {
+            palette: paletteMatch
+              ? {
+                  foreground: paletteMatch.foreground,
+                  background: paletteMatch.background,
+                  ratio: paletteMatch.ratio,
+                  distance: paletteMatch.distance,
+                }
+              : undefined,
+            local: localMatch
+              ? {
+                  foreground: localMatch.foreground,
+                  background: localMatch.background,
+                  ratio: localMatch.ratio,
+                  distance: localMatch.distance,
+                }
+              : undefined,
+          },
+          matchConfidence,
         },
         element: serializeElement(el),
         preview,
