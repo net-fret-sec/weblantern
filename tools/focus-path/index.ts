@@ -2,6 +2,12 @@ import type { AuditTool } from '../../shared/types'
 import { setActive } from '../registry'
 import { sendToUI } from '../../shared/messages'
 import {
+  hydrateRuntimeLocaleFromStorage,
+  setRuntimeLocale,
+  tRuntime,
+  type AppLocale,
+} from '../../shared/i18n/runtime'
+import {
   startTracking,
   stopTracking,
   clearHistory,
@@ -403,7 +409,7 @@ function buildMarkerContent(
     icons.appendChild(
       createWarningIcon(
         'pointer',
-        'Focus declenche par clic/touch',
+        tRuntime('tools.focusPath.pointerTriggered'),
         'M1,1 L8.2,7 L5.7,7.2 L7.5,11 L5.9,11.7 L4,7.7 L2.4,9.4 Z',
       ),
     )
@@ -412,7 +418,7 @@ function buildMarkerContent(
     icons.appendChild(
       createWarningIcon(
         'tab',
-        'Focus declenche par Tab',
+        tRuntime('tools.focusPath.tabTriggered'),
         'M1,2 L1,10 L2.4,10 L2.4,7.2 L7.6,7.2 L6.1,8.8 L7.1,9.8 L10.3,6.6 L7.1,3.4 L6.1,4.4 L7.6,6 L2.4,6 L2.4,2 Z M11,2 L11,10 L9.8,10 L9.8,2 Z',
       ),
     )
@@ -423,7 +429,7 @@ function buildMarkerContent(
     icons.appendChild(
       createWarningIcon(
         'invisible',
-        'Focus invisible',
+        tRuntime('tools.focusPath.focusInvisible'),
         'M1,6 C2.2,3.7 4,2.5 6,2.5 C8,2.5 9.8,3.7 11,6 C9.8,8.3 8,9.5 6,9.5 C4,9.5 2.2,8.3 1,6 Z M6,4.2 A1.8,1.8 0 1 0 6,7.8 A1.8,1.8 0 1 0 6,4.2 Z M1.2,1.2 L10.8,10.8 L9.9,11.7 L0.3,2.1 Z',
       ),
     )
@@ -434,7 +440,7 @@ function buildMarkerContent(
     icons.appendChild(
       createWarningIcon(
         'viewport',
-        'Hors viewport',
+        tRuntime('tools.focusPath.outOfViewport'),
         'M1,5 L1,1 L5,1 L3.7,2.3 L5,3.6 L3.6,5 L2.3,3.7 Z M11,5 L11,1 L7,1 L8.3,2.3 L7,3.6 L8.4,5 L9.7,3.7 Z M1,7 L1,11 L5,11 L3.7,9.7 L5,8.4 L3.6,7 L2.3,8.3 Z M11,7 L11,11 L7,11 L8.3,9.7 L7,8.4 L8.4,7 L9.7,8.3 Z',
       ),
     )
@@ -445,7 +451,7 @@ function buildMarkerContent(
     icons.appendChild(
       createWarningIcon(
         'trap',
-        'Piege clavier probable',
+        tRuntime('tools.focusPath.keyboardTrapLikely'),
         'M6,1.2 A4.8,4.8 0 1 0 10.6,7.2 L10.6,5.2 L12,6.6 L10.6,8 L10.6,6.6 A3.6,3.6 0 1 1 6,2.4 Z',
       ),
     )
@@ -636,11 +642,11 @@ function onEscapeKeyDown(event: KeyboardEvent): void {
 
 export const focusPathTool: AuditTool = {
   id: 'focus-path',
-  label: 'Parcours du focus',
-  description:
-    "Enregistre et visualise le chemin de l'indicateur de focus lors de la navigation au clavier. Détecte les focus invisibles, hors-viewport et les pièges clavier.",
+  label: tRuntime('tools.focusPath.label'),
+  description: tRuntime('tools.focusPath.description'),
 
   async activate(): Promise<void> {
+    await hydrateRuntimeLocaleFromStorage()
     unsubscribeFocusRecord?.()
     unsubscribeFocusRecord = null
     isFocusPathActive = true
@@ -672,6 +678,11 @@ export const focusPathTool: AuditTool = {
 
   async update(options: unknown): Promise<void> {
     if (typeof options !== 'object' || options === null) return
+
+    const uiLocale = (options as Record<string, unknown>).uiLocale
+    if (uiLocale === 'fr' || uiLocale === 'en') {
+      setRuntimeLocale(uiLocale as AppLocale)
+    }
 
     if (
       'highlightColor' in options &&

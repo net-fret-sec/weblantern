@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import type { ToolId } from '../../shared/types'
 
 const props = defineProps<{
@@ -11,6 +12,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   toggle: [id: ToolId, active: boolean]
 }>()
+
+const { t } = useI18n()
 
 function handleToggle(): void {
   emit('toggle', props.id, !props.active)
@@ -37,13 +40,12 @@ function handleToggle(): void {
             type="checkbox"
             role="switch"
             :checked="active"
-            :aria-label="`Activer ${label}`"
+            :aria-label="t('toolCard.activateLabel', { label })"
             @change="handleToggle"
           />
         </div>
       </div>
 
-      <!-- Slot pour les options de l'outil quand il est actif -->
       <div v-if="active" class="mt-2">
         <slot />
       </div>

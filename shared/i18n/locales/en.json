@@ -1,0 +1,272 @@
+{
+  "app": {
+    "name": "Accessibility Buddy",
+    "status": "Ready"
+  },
+  "common": {
+    "actions": {
+      "reset": "Reset",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "clear": "Clear"
+    },
+    "words": {
+      "yes": "yes",
+      "no": "no"
+    }
+  },
+  "toolPanel": {
+    "tabs": {
+      "home": "Home",
+      "focus": "Focus path",
+      "contrast": "Contrast",
+      "typography": "Text",
+      "visualSim": "Visualization",
+      "config": "Configuration"
+    },
+    "messages": {
+      "importFailedWithReason": "Import failed: {reason}",
+      "importFailedUnknown": "Import failed: unknown error."
+    },
+    "errors": {
+      "blockedUrl": "This page does not allow tool injection (chrome://, extension page, DevTools, etc.). Open a regular web page (http/https).",
+      "noActiveTab": "No active tab detected to run the tool.",
+      "activateFailed": "Unable to activate the tool on the current tab. Load a standard web page and try again.",
+      "deactivateFailed": "Unable to deactivate the tool on the current tab.",
+      "updateFailed": "Tool update is not available on this page."
+    },
+    "home": {
+      "title": "Welcome to A11y Buddy",
+      "description1": "Launch a tool to quickly inspect the accessibility of the active page.",
+      "description2": "Use tabs to test contrast, typography, visual simulations, and focus path."
+    },
+    "focus": {
+      "helpPrefix": "Use",
+      "helpOr": "or",
+      "helpSuffix": "to test the focus path, then",
+      "helpEnd": "to stop tracking.",
+      "startTracking": "Start tracking",
+      "stopTracking": "Stop tracking",
+      "trackingActive": "Tracking active",
+      "trackingInactive": "Tracking inactive",
+      "empty": "Enable tracking, then navigate through the page with the keyboard."
+    },
+    "contrast": {
+      "title": "Contrast inspector",
+      "description": "Click an element to analyze its text/background ratio.",
+      "directTextOnlyLabel": "Limit text analysis to target element only (direct text only)",
+      "directTextOnlyHelp": "Disable this option to include descendant text.",
+      "empty": "Enable the tool, then click elements on the page."
+    },
+    "typography": {
+      "title": "Typography stress test",
+      "description": "Tests layout robustness with spacing presets.",
+      "empty": "Enable the tool and apply a preset to view results."
+    },
+    "visualSim": {
+      "title": "Visual simulation",
+      "description": "Simulates visual deficits (color blindness, blur, tunnel vision, peripheral blur, glare).",
+      "empty": "Enable the tool to apply a visual simulation to the active page."
+    },
+    "config": {
+      "title": "Extension configuration",
+      "description": "Visual prototype to prepare global settings and team workflows.",
+      "interfaceTitle": "Interface",
+      "interfaceDescription": "Customize panel display and application language.",
+      "mockup": "Mock-up",
+      "languageLabel": "Interface language",
+      "languageAuto": "Auto-detect (browser)",
+      "languageFr": "French",
+      "languageEn": "English",
+      "languageEsSoon": "Spanish (soon)",
+      "languageDeSoon": "German (soon)",
+      "densityLabel": "Panel density",
+      "densityAria": "Interface density",
+      "densityCompact": "Compact",
+      "densityComfort": "Comfort",
+      "densityLarge": "Large",
+      "highlightsTitle": "Highlights",
+      "highlightsDescription": "Define the primary color used by interactive tool highlights.",
+      "pickColor": "Choose a color",
+      "highlightColorAria": "Highlight color",
+      "hexColorAria": "Hex color code",
+      "colorAmber": "Amber",
+      "colorTurquoise": "Turquoise",
+      "colorOcean": "Ocean",
+      "colorCoral": "Coral",
+      "previewTitle": "Quick preview",
+      "previewLine": "Language: {language} | Density: {density} | Color: {color}",
+      "showKeyboardTab": "Show keyboard tab marker in focus chips",
+      "fileTitle": "Configuration file",
+      "fileDescription": "Export your preferences to share them or load an existing profile.",
+      "exportConfig": "Export config",
+      "loadFile": "Load file",
+      "advancedTitle": "Advanced options (idea)",
+      "autosave": "Autosave local changes",
+      "cloudSync": "Team cloud sync (future)",
+      "colorGray": "Gray",
+      "colorPink": "Pink"
+    },
+    "tools": {
+      "contrast": {
+        "label": "Contrast inspector",
+        "description": "Click an element to analyze its text/background contrast ratio."
+      },
+      "typography": {
+        "label": "Typography stress test",
+        "description": "Tests layout robustness with spacing presets."
+      },
+      "visualSim": {
+        "label": "Visual simulation",
+        "description": "Simulates visual impairments (color blindness, blur, tunnel vision with mouse tracking...)."
+      }
+    }
+  },
+  "toolCard": {
+    "activateLabel": "Activate {label}"
+  },
+  "typographyOptions": {
+    "analyzeNow": "Analyze overflows now",
+    "presets": {
+      "wcagSpacing": "WCAG 1.4.12 spacing",
+      "readableFont": "Readable font (Atkinson)",
+      "enlargedText": "Enlarged text x1.25",
+      "limitedWidth": "Limited width (65ch)",
+      "noJustify": "No justification"
+    }
+  },
+  "focusPathResults": {
+    "title": "Focus path ({count})",
+    "exportJson": "Export JSON",
+    "focusInvisible": "Invisible focus",
+    "outOfViewport": "Out of viewport"
+  },
+  "typographyResults": {
+    "title": "Typography stress test ({count})"
+  },
+  "contrastResults": {
+    "title": "Contrast inspector",
+    "na": "n/a",
+    "errorShort": "error",
+    "twoColorReference": "2-color reference",
+    "renderedColor": "Rendered color {rgb}",
+    "text": "Text",
+    "background": "Background",
+    "textColor": "Text color",
+    "backgroundColor": "Background color",
+    "largeText": "Large text",
+    "alphaLessThanOne": "Alpha < 1 (text {foreground}, background {background})",
+    "estimatedRatio": "Estimated rendered ratio (composited alpha)",
+    "scaleAria": "Contrast scale. Ratio {ratio}. AA threshold {aa} and AAA {aaa}.",
+    "ratio": "Ratio",
+    "rawRatio": "Raw ratio (without alpha compositing)",
+    "expectedMatchedDelta": "Expected/matched ratio delta",
+    "matchingDetails": "Color matching details",
+    "backgroundLayer": "Background {index}",
+    "distance": "Distance",
+    "noPaletteMatch": "No palette match",
+    "noLocalMatch": "No local match",
+    "debugUnavailable": "debug unavailable",
+    "debugLine": "err2={err2} errK={errK} gain={gain} noise={noise}% force2={force2} mask={mask} cov={coverage}%",
+    "analysisImage": "Color analysis image (strict crop)",
+    "backgroundOnlyImage": "Background-only analysis image (text masked)",
+    "alt": {
+      "elementPreview": "Captured preview of element {selector}",
+      "analysisZone": "Area analyzed for color extraction {selector}",
+      "maskedAnalysisZone": "Area analyzed with masked text {selector}"
+    },
+    "type": {
+      "info": "OK",
+      "warning": "Warning",
+      "error": "Failure",
+      "unknown": "?"
+    },
+    "palette": {
+      "adaptive": "Adaptive palette ({count} colors)",
+      "simplified": "Simplified palette (2 colors)"
+    },
+    "confidence": {
+      "label": "Confidence",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "sections": {
+      "declaredDom": "Declared DOM",
+      "expectedAlpha": "Expected (alpha)",
+      "paletteMatch": "Palette match",
+      "localMatch": "Local match"
+    }
+  },
+  "extensionConfig": {
+    "status": {
+      "noLocalSaveYet": "No local save yet.",
+      "savedLocally": "Configuration saved locally.",
+      "saveError": "Error while saving local configuration.",
+      "loadedLocally": "Local configuration loaded.",
+      "readError": "Unable to read local configuration.",
+      "importedAndSaved": "Configuration imported and saved locally.",
+      "fileExported": "File exported: {fileName}",
+      "resetAndSaved": "Configuration reset and saved locally.",
+      "resetButSaveFailed": "Configuration reset, but local save failed."
+    },
+    "errors": {
+      "invalidJson": "The file is not valid JSON.",
+      "invalidSchema": "The file schema is invalid for this version."
+    }
+  },
+  "tools": {
+    "typography": {
+      "label": "Typography stress test",
+      "description": "Applies spacing, font, and size presets to test layout robustness. Detects clipped or overflowing content.",
+      "overflowDetected": "Overflowing content detected (scrollWidth/Height > clientWidth/Height)",
+      "noOverflowDetected": "No content overflow detected with active presets."
+    },
+    "focusPath": {
+      "label": "Focus path",
+      "description": "Records and visualizes focus indicator path during keyboard navigation. Detects invisible focus, off-viewport focus and likely keyboard traps.",
+      "pointerTriggered": "Focus triggered by click/touch",
+      "tabTriggered": "Focus triggered by Tab",
+      "focusInvisible": "Invisible focus",
+      "outOfViewport": "Out of viewport",
+      "keyboardTrapLikely": "Likely keyboard trap"
+    },
+    "contrastInspector": {
+      "label": "Contrast inspector",
+      "description": "Click an element to analyze text/background contrast. Uses computed CSS colors. Background images and canvas are not handled.",
+      "noteNoDirectText": "Note: no direct text detected in target element; text/background comparison capture could not be produced and local matching is ignored.",
+      "noteNoText": "Note: no text detected in target element; text/background comparison capture could not be produced and local matching is ignored.",
+      "transparentBackground": "Transparent background up to root — unable to compute contrast automatically (background may be an image or canvas).",
+      "backgroundUndetectable": "Background color is not detectable.",
+      "unparsableColors": "Unparseable color — foreground: \"{foreground}\", background: \"{background}\".",
+      "estimatedRatioMessage": "Estimated rendered ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}{raw}",
+      "ratioMessage": "Ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}",
+      "rawLabel": "raw"
+    }
+  },
+  "visualSim": {
+    "warningApproximation": "Approximate simulations — educational use only.",
+    "nonAdjustableIntensity": "Intensity cannot be adjusted for this simulation.",
+    "fields": {
+      "simulationType": "Simulation type",
+      "intensity": "Intensity: {percent}%",
+      "tunnelRadius": "Central clear radius: {percent}%",
+      "glareStrength": "Glare strength: {percent}%",
+      "floaterDensity": "Floater density: {percent}%",
+      "floaterSpeed": "Floater speed: {percent}%",
+      "floaterOpacity": "Floater opacity: {percent}%"
+    },
+    "presets": {
+      "grayscale": "Grayscale",
+      "protanopia": "Protanopia (red-green)",
+      "deuteranopia": "Deuteranopia (green-red)",
+      "tritanopia": "Tritanopia (blue-yellow)",
+      "lowContrast": "Low contrast",
+      "blur": "Blur (mild cataract)",
+      "tunnelVisionMouse": "Tunnel vision",
+      "peripheralBlurMouse": "Peripheral blur (mouse tracking)",
+      "glare": "Glare",
+      "floaters": "Floaters (vitreous opacity)"
+    }
+  }
+}

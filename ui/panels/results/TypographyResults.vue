@@ -1,12 +1,14 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import type { AnalysisResult } from '../../../shared/types'
 
 defineProps<{ results: AnalysisResult[] }>()
+const { t } = useI18n()
 </script>
 
 <template>
   <section class="mb-3">
-    <h6 class="small fw-semibold mb-1">Stress-test typographique ({{ results.length }})</h6>
+    <h6 class="small fw-semibold mb-1">{{ t("typographyResults.title", { count: results.length }) }}</h6>
 
     <div
       v-for="(result, i) in results"

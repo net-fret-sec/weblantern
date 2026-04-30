@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, onMounted, onUnmounted, ref, watch } from "vue"
+import { useI18n } from "vue-i18n"
 import type { ToolId, ToolState, AnalysisResult } from "../../shared/types"
 import type { UIMessage, FocusEventMessage } from "../../shared/messages"
 import type {
@@ -13,6 +14,8 @@ import FocusPathResults from "./results/FocusPathResults.vue"
 import ContrastResults from "./results/ContrastResults.vue"
 import TypographyResults from "./results/TypographyResults.vue"
 import { useExtensionConfig } from "../state/extensionConfig"
+import { applyInterfaceLanguage } from "../../shared/i18n"
+import { resolveLocaleFromPreference } from "../../shared/i18n/runtime"
 
 interface ToolEntry {
   id: ToolId
@@ -35,6 +38,8 @@ interface VisualSimPanelOptions {
 interface ContrastInspectorPanelOptions {
   directTextOnly: boolean
 }
+
+const { t } = useI18n()
 
 const DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
   grayscale: 0.7,
@@ -107,20 +112,20 @@ function normalizeVisualSimOptions(options: Record<string, unknown>): VisualSimP
 const tools = ref<ToolEntry[]>([
   {
     id: "contrast-inspector",
-    label: "Inspecteur de contraste",
-    description: "Cliquez sur un element pour analyser son ratio de contraste texte/fond.",
+    label: t("toolPanel.tools.contrast.label"),
+    description: t("toolPanel.tools.contrast.description"),
     active: false,
   },
   {
     id: "typography",
-    label: "Stress-test typographique",
-    description: "Teste la robustesse de la mise en page avec des presets d'espacement.",
+    label: t("toolPanel.tools.typography.label"),
+    description: t("toolPanel.tools.typography.description"),
     active: false,
   },
   {
     id: "visual-sim",
-    label: "Simulation visuelle",
-    description: "Simule des deficiences visuelles (daltonisme, flou, vision tunnel suivi souris...).",
+    label: t("toolPanel.tools.visualSim.label"),
+    description: t("toolPanel.tools.visualSim.description"),
     active: false,
   },
 ])
@@ -192,8 +197,8 @@ async function onConfigFileSelected(event: Event): Promise<void> {
   } catch (error) {
     extensionConfigState.statusMessage =
       error instanceof Error
-        ? `Import impossible: ${error.message}`
-        : "Import impossible: erreur inconnue."
+        ? t("toolPanel.messages.importFailedWithReason", { reason: error.message })
+        : t("toolPanel.messages.importFailedUnknown")
   }
 }
 
@@ -359,17 +364,16 @@ async function handleToggle(id: ToolId, active: boolean): Promise<void> {
 
     if (err instanceof Error && err.message === "BLOCKED_URL") {
       toolActionError.value =
-        "Cette page ne permet pas l'injection des outils (chrome://, page d'extension, DevTools, etc.). Ouvrez une page web classique (http/https)."
+        t("toolPanel.errors.blockedUrl")
       return
     }
 
     if (err instanceof Error && err.message === "NO_ACTIVE_TAB") {
-      toolActionError.value = "Aucun onglet actif detecte pour lancer l'outil."
+      toolActionError.value = t("toolPanel.errors.noActiveTab")
       return
     }
 
-    toolActionError.value =
-      "Impossible d'activer l'outil sur l'onglet courant. Chargez une page web standard puis reessayez."
+    toolActionError.value = t("toolPanel.errors.activateFailed")
   }
 }
 
@@ -403,17 +407,16 @@ async function activateFocusPath(): Promise<void> {
 
     if (err instanceof Error && err.message === "BLOCKED_URL") {
       toolActionError.value =
-        "Cette page ne permet pas l'injection des outils (chrome://, page d'extension, DevTools, etc.). Ouvrez une page web classique (http/https)."
+        t("toolPanel.errors.blockedUrl")
       return
     }
 
     if (err instanceof Error && err.message === "NO_ACTIVE_TAB") {
-      toolActionError.value = "Aucun onglet actif detecte pour lancer l'outil."
+      toolActionError.value = t("toolPanel.errors.noActiveTab")
       return
     }
 
-    toolActionError.value =
-      "Impossible d'activer l'outil sur l'onglet courant. Chargez une page web standard puis reessayez."
+    toolActionError.value = t("toolPanel.errors.activateFailed")
   }
 }
 
@@ -425,7 +428,7 @@ async function deactivateFocusPath(): Promise<void> {
     focusPathActive.value = false
     toolActionError.value = null
   } catch {
-    toolActionError.value = "Impossible de desactiver l'outil sur l'onglet courant."
+    toolActionError.value = t("toolPanel.errors.deactivateFailed")
   }
 }
 
@@ -460,7 +463,7 @@ async function handleUpdate(
     toolActionError.value = null
   } catch (err) {
     console.warn("[a11y-buddy] Impossible d'envoyer UPDATE_TOOL", err)
-    toolActionError.value = "Mise a jour de l'outil impossible sur cette page."
+    toolActionError.value = t("toolPanel.errors.updateFailed")
   }
 }
 
@@ -526,9 +529,46 @@ onMounted(() => {
   void syncToolStatesFromActiveTab()
   void (async () => {
     await hydrateExtensionConfig()
+    applyInterfaceLanguage(extensionConfigState.language)
     applyVisualSimDefaultsFromConfig()
   })()
 })
+
+watch(
+  () => extensionConfigState.language,
+  (language) => {
+    const locale = applyInterfaceLanguage(language)
+
+    if (focusPathActive.value) {
+      void sendToContent("UPDATE_TOOL", "focus-path", {
+        highlightColor: extensionConfigState.highlightColor,
+        showKeyboardTabInFocusMarkers: extensionConfigState.showKeyboardTabInFocusMarkers,
+        uiLocale: locale,
+      }).catch(() => undefined)
+    }
+
+    if (isToolActive("contrast-inspector")) {
+      void sendToContent("UPDATE_TOOL", "contrast-inspector", {
+        highlightColor: extensionConfigState.highlightColor,
+        directTextOnly: contrastInspectorOptions.value.directTextOnly,
+        uiLocale: locale,
+      }).catch(() => undefined)
+    }
+
+    if (isToolActive("typography")) {
+      void sendToContent("UPDATE_TOOL", "typography", {
+        uiLocale: locale,
+      }).catch(() => undefined)
+    }
+
+    if (isToolActive("visual-sim")) {
+      void sendToContent("UPDATE_TOOL", "visual-sim", {
+        ...visualSimOptions.value,
+        uiLocale: locale,
+      }).catch(() => undefined)
+    }
+  },
+)
 
 watch(
   () => [extensionConfigState.highlightColor, extensionConfigState.showKeyboardTabInFocusMarkers],
@@ -537,6 +577,7 @@ watch(
     void sendToContent("UPDATE_TOOL", "focus-path", {
       highlightColor: color,
       showKeyboardTabInFocusMarkers,
+      uiLocale: resolveLocaleFromPreference(extensionConfigState.language),
     }).catch(() => undefined)
   },
 )
@@ -548,6 +589,7 @@ watch(
     void sendToContent("UPDATE_TOOL", "contrast-inspector", {
       highlightColor: color,
       directTextOnly,
+      uiLocale: resolveLocaleFromPreference(extensionConfigState.language),
     }).catch(() => undefined)
   },
 )
@@ -571,7 +613,7 @@ onUnmounted(() => {
 <template>
   <div class="tool-panel d-flex flex-column h-100" :style="configPanelStyle">
     <header  class="visually-hidden">
-      <h1>A11y Buddy</h1>
+      <h1>{{ t("app.name") }}</h1>
     </header>
 
     <ul class="nav nav-tabs px-3 pt-2 flex-nowrap w-100" role="tablist">
@@ -580,7 +622,7 @@ onUnmounted(() => {
           class="nav-link py-1 px-2"
           :class="{ active: activeTab === 'home' }"
           role="tab"
-          :aria-label="'Accueil'"
+          :aria-label="t('toolPanel.tabs.home')"
           :aria-selected="activeTab === 'home'"
           @click="activeTab = 'home'"
         >
@@ -595,7 +637,7 @@ onUnmounted(() => {
           :aria-selected="activeTab === 'focus'"
           @click="openFocusTab"
         >
-          Parcours du focus
+          {{ t("toolPanel.tabs.focus") }}
           <span
             v-if="focusEvents.length > 0"
             class="badge rounded-pill bg-primary"
@@ -613,7 +655,7 @@ onUnmounted(() => {
           :aria-selected="activeTab === 'contrast-inspector'"
           @click="activeTab = 'contrast-inspector'"
         >
-          Contrastes
+          {{ t("toolPanel.tabs.contrast") }}
         </button>
       </li>
       <li class="nav-item" role="presentation">
@@ -624,7 +666,7 @@ onUnmounted(() => {
           :aria-selected="activeTab === 'typography'"
           @click="activeTab = 'typography'"
         >
-          Texte
+          {{ t("toolPanel.tabs.typography") }}
           <span
             v-if="typographyResults.length > 0"
             class="badge rounded-pill bg-primary"
@@ -642,7 +684,7 @@ onUnmounted(() => {
           :aria-selected="activeTab === 'visual-sim'"
           @click="activeTab = 'visual-sim'"
         >
-          Visualisation
+          {{ t("toolPanel.tabs.visualSim") }}
         </button>
       </li>
       <li class="nav-item ms-auto" role="presentation">
@@ -650,7 +692,7 @@ onUnmounted(() => {
           class="nav-link py-1 px-2"
           :class="{ active: activeTab === 'config' }"
           role="tab"
-          :aria-label="'Configuration'"
+          :aria-label="t('toolPanel.tabs.config')"
           :aria-selected="activeTab === 'config'"
           @click="activeTab = 'config'"
         >
@@ -665,19 +707,20 @@ onUnmounted(() => {
       </div>
 
       <div v-if="activeTab === 'home'">
-        <h2 class="fs-6 fw-semibold mb-2">Bienvenue dans A11y Buddy</h2>
+        <h2 class="fs-6 fw-semibold mb-2">{{ t("toolPanel.home.title") }}</h2>
         <p class="small text-body-secondary mb-2">
-          Lancez un outil pour inspecter rapidement l'accessibilite de la page active.
+          {{ t("toolPanel.home.description1") }}
         </p>
         <p class="small text-body-secondary mb-0">
-          Utilisez les onglets pour tester le contraste, la typographie, les simulations visuelles et le parcours focus.
+          {{ t("toolPanel.home.description2") }}
         </p>
       </div>
 
       <div v-else-if="activeTab === 'focus'">
         <div v-if="focusPathActive" class="alert alert-info py-2 px-2 mb-2 small" role="status">
-          Utilisez <kbd>Tab</kbd> ou <kbd>Shift</kbd>+<kbd>Tab</kbd> pour
-          tester le parcours du focus, puis <kbd>Esc</kbd> pour arreter le suivi.
+          {{ t("toolPanel.focus.helpPrefix") }} <kbd>Tab</kbd> {{ t("toolPanel.focus.helpOr") }}
+          <kbd>Shift</kbd>+<kbd>Tab</kbd> {{ t("toolPanel.focus.helpSuffix") }} <kbd>Esc</kbd>
+          {{ t("toolPanel.focus.helpEnd") }}
         </div>
 
         <div class="d-flex align-items-center gap-2 mb-2">
@@ -686,24 +729,24 @@ onUnmounted(() => {
             class="btn btn-sm btn-primary"
             @click="activateFocusPath"
           >
-            Demarrer le suivi
+            {{ t("toolPanel.focus.startTracking") }}
           </button>
           <button
             v-else
             class="btn btn-sm btn-outline-secondary"
             @click="deactivateFocusPath"
           >
-            Arreter le suivi
+            {{ t("toolPanel.focus.stopTracking") }}
           </button>
           <button
             class="btn btn-sm btn-outline-secondary"
             :disabled="focusEvents.length === 0"
             @click="clearFocusEvents"
           >
-            Effacer
+            {{ t("common.actions.clear") }}
           </button>
           <span class="text-body-secondary small">
-            {{ focusPathActive ? "Suivi actif" : "Suivi inactif" }}
+            {{ focusPathActive ? t("toolPanel.focus.trackingActive") : t("toolPanel.focus.trackingInactive") }}
           </span>
         </div>
 
@@ -711,7 +754,7 @@ onUnmounted(() => {
           v-if="focusEvents.length === 0"
           class="text-body-secondary text-center py-4 small"
         >
-          Activez le suivi puis naviguez au clavier dans la page.
+          {{ t("toolPanel.focus.empty") }}
         </div>
 
         <FocusPathResults v-else :events="focusEvents" />
@@ -720,9 +763,9 @@ onUnmounted(() => {
       <div v-else-if="activeTab === 'contrast-inspector'">
         <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
           <div>
-            <h2 class="fs-6 fw-semibold mb-1">Inspecteur de contraste</h2>
+            <h2 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.contrast.title") }}</h2>
             <p class="small text-body-secondary mb-0">
-              Cliquez sur un element pour analyser son ratio texte/fond.
+              {{ t("toolPanel.contrast.description") }}
             </p>
           </div>
           <button
@@ -730,7 +773,7 @@ onUnmounted(() => {
             :class="isToolActive('contrast-inspector') ? 'btn-outline-secondary' : 'btn-primary'"
             @click="handleToggle('contrast-inspector', !isToolActive('contrast-inspector'))"
           >
-            {{ isToolActive("contrast-inspector") ? "Desactiver" : "Activer" }}
+            {{ isToolActive("contrast-inspector") ? t("common.actions.deactivate") : t("common.actions.activate") }}
           </button>
         </div>
 
@@ -742,11 +785,11 @@ onUnmounted(() => {
             type="checkbox"
           />
           <label class="form-check-label small" for="contrast-direct-text-only">
-            Limiter l'analyse texte a l'element cible (texte direct uniquement)
+            {{ t("toolPanel.contrast.directTextOnlyLabel") }}
           </label>
         </div>
         <p class="small text-body-secondary mt-n1 mb-2">
-          Desactivez cette option pour prendre en compte le texte des descendants.
+          {{ t("toolPanel.contrast.directTextOnlyHelp") }}
         </p>
 
         <div class="d-flex justify-content-end mb-2">
@@ -755,7 +798,7 @@ onUnmounted(() => {
             :disabled="contrastResults.length === 0"
             @click="clearContrastResults"
           >
-            Effacer
+            {{ t("common.actions.clear") }}
           </button>
         </div>
 
@@ -763,7 +806,7 @@ onUnmounted(() => {
           v-if="contrastResults.length === 0"
           class="text-body-secondary text-center py-4 small"
         >
-          Activez l'outil puis cliquez sur des elements de la page.
+          {{ t("toolPanel.contrast.empty") }}
         </div>
 
         <ContrastResults v-else :results="contrastResults" />
@@ -772,9 +815,9 @@ onUnmounted(() => {
       <div v-else-if="activeTab === 'typography'">
         <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
           <div>
-            <h2 class="fs-6 fw-semibold mb-1">Stress-test typographique</h2>
+            <h2 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.typography.title") }}</h2>
             <p class="small text-body-secondary mb-0">
-              Teste la robustesse de la mise en page avec des presets d'espacement.
+              {{ t("toolPanel.typography.description") }}
             </p>
           </div>
           <button
@@ -782,7 +825,7 @@ onUnmounted(() => {
             :class="isToolActive('typography') ? 'btn-outline-secondary' : 'btn-primary'"
             @click="handleToggle('typography', !isToolActive('typography'))"
           >
-            {{ isToolActive("typography") ? "Desactiver" : "Activer" }}
+            {{ isToolActive("typography") ? t("common.actions.deactivate") : t("common.actions.activate") }}
           </button>
         </div>
 
@@ -797,7 +840,7 @@ onUnmounted(() => {
             :disabled="typographyResults.length === 0"
             @click="clearTypographyResults"
           >
-            Effacer
+            {{ t("common.actions.clear") }}
           </button>
         </div>
 
@@ -805,7 +848,7 @@ onUnmounted(() => {
           v-if="typographyResults.length === 0"
           class="text-body-secondary text-center py-4 small"
         >
-          Activez l'outil et appliquez un preset pour voir les resultats.
+          {{ t("toolPanel.typography.empty") }}
         </div>
 
         <TypographyResults v-else :results="typographyResults" />
@@ -820,42 +863,33 @@ onUnmounted(() => {
           @change="onConfigFileSelected"
         />
         <div class="config-hero mb-3 p-3 rounded-3">
-          <h2 class="fs-6 fw-semibold mb-1">Configuration de l'extension</h2>
+          <h2 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.config.title") }}</h2>
           <p class="small mb-0 text-body-secondary">
-            Prototype visuel pour preparer les parametres globaux et les workflows d'equipe.
+            {{ t("toolPanel.config.interfaceDescription") }}
           </p>
         </div>
 
         <section class="card border-0 shadow-sm mb-3">
           <div class="card-body py-3 px-3">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-              <div>
-                <h3 class="fs-6 fw-semibold mb-1">Interface</h3>
-                <p class="small text-body-secondary mb-0">
-                  Personnalisez l'affichage du panneau et la langue de l'application.
-                </p>
-              </div>
-              <span class="badge text-bg-light border">Mock-up</span>
-            </div>
 
             <div class="mb-3">
               <label class="form-label small fw-semibold mb-1" for="config-language">
-                Langue de l'interface
+                {{ t("toolPanel.config.languageLabel") }}
               </label>
               <select id="config-language" v-model="extensionConfigState.language" class="form-select form-select-sm">
-                <option value="auto">Detecter automatiquement (navigateur)</option>
-                <option value="fr">Francais</option>
-                <option value="en">English</option>
-                <option value="es" disabled>Espanol (bientot)</option>
-                <option value="de" disabled>Deutsch (bientot)</option>
+                <option value="auto">{{ t("toolPanel.config.languageAuto") }}</option>
+                <option value="fr">{{ t("toolPanel.config.languageFr") }}</option>
+                <option value="en">{{ t("toolPanel.config.languageEn") }}</option>
+                <option value="es" disabled>{{ t("toolPanel.config.languageEsSoon") }}</option>
+                <option value="de" disabled>{{ t("toolPanel.config.languageDeSoon") }}</option>
               </select>
             </div>
 
             <div class="mb-0">
               <label class="form-label small fw-semibold mb-1" for="config-density">
-                Densite du panneau
+                {{ t("toolPanel.config.densityLabel") }}
               </label>
-              <div class="btn-group w-100" role="group" aria-label="Densite d'interface">
+              <div class="btn-group w-100" role="group" :aria-label="t('toolPanel.config.densityAria')">
                 <input
                   id="density-compact"
                   v-model="extensionConfigState.density"
@@ -864,7 +898,7 @@ onUnmounted(() => {
                   value="compact"
                   name="density"
                 />
-                <label class="btn btn-outline-secondary btn-sm" for="density-compact">Compact</label>
+                <label class="btn btn-outline-secondary btn-sm" for="density-compact">{{ t("toolPanel.config.densityCompact") }}</label>
 
                 <input
                   id="density-comfortable"
@@ -875,7 +909,7 @@ onUnmounted(() => {
                   name="density"
                 />
                 <label class="btn btn-outline-secondary btn-sm" for="density-comfortable">
-                  Confort
+                  {{ t("toolPanel.config.densityComfort") }}
                 </label>
 
                 <input
@@ -886,7 +920,7 @@ onUnmounted(() => {
                   value="large"
                   name="density"
                 />
-                <label class="btn btn-outline-secondary btn-sm" for="density-large">Large</label>
+                <label class="btn btn-outline-secondary btn-sm" for="density-large">{{ t("toolPanel.config.densityLarge") }}</label>
               </div>
             </div>
           </div>
@@ -894,9 +928,9 @@ onUnmounted(() => {
 
         <section class="card border-0 shadow-sm mb-3">
           <div class="card-body py-3 px-3">
-            <h3 class="fs-6 fw-semibold mb-1">Highlights</h3>
+            <h3 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.config.highlightsTitle") }}</h3>
             <p class="small text-body-secondary mb-3">
-              Definissez la couleur principale pour les surlignages des outils interactifs.
+              {{ t("toolPanel.config.highlightsDescription") }}
             </p>
 
             <div class="d-flex align-items-center gap-2 mb-2">
@@ -904,54 +938,70 @@ onUnmounted(() => {
                 v-model="extensionConfigState.highlightColor"
                 class="form-control form-control-color"
                 type="color"
-                title="Choisir une couleur"
-                aria-label="Couleur de highlight"
+                :title="t('toolPanel.config.pickColor')"
+                :aria-label="t('toolPanel.config.highlightColorAria')"
               />
               <input
                 v-model="extensionConfigState.highlightColor"
                 type="text"
                 class="form-control form-control-sm font-monospace"
-                aria-label="Code hex de la couleur"
+                :aria-label="t('toolPanel.config.hexColorAria')"
               />
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <button
                 class="btn btn-sm preset-chip"
-                style="--chip: #ffbf47"
-                @click="extensionConfigState.highlightColor = '#ffbf47'"
+                style="--chip: #5c5c5c"
+                @click="extensionConfigState.highlightColor = '#5c5c5c'"
               >
-                Ambre
+                {{ t("toolPanel.config.colorGray") }}
+              </button>
+              <button
+                class="btn btn-sm preset-chip"
+                style="--chip: #fb18f4"
+                @click="extensionConfigState.highlightColor = '#fb18f4'"
+              >
+                {{ t("toolPanel.config.colorPink") }}
+              </button>
+              <button
+                class="btn btn-sm preset-chip"
+                style="--chip: #f5bf47"
+                @click="extensionConfigState.highlightColor = '#f5bf47'"
+              >
+                {{ t("toolPanel.config.colorAmber") }}
               </button>
               <button
                 class="btn btn-sm preset-chip"
                 style="--chip: #00a88e"
                 @click="extensionConfigState.highlightColor = '#00a88e'"
               >
-                Turquoise
+                {{ t("toolPanel.config.colorTurquoise") }}
               </button>
               <button
                 class="btn btn-sm preset-chip"
                 style="--chip: #2f80ed"
                 @click="extensionConfigState.highlightColor = '#2f80ed'"
               >
-                Ocean
+                {{ t("toolPanel.config.colorOcean") }}
               </button>
               <button
                 class="btn btn-sm preset-chip"
                 style="--chip: #d64550"
                 @click="extensionConfigState.highlightColor = '#d64550'"
               >
-                Corail
+                {{ t("toolPanel.config.colorCoral") }}
               </button>
             </div>
 
             <div class="mt-3 p-2 rounded-2 config-preview">
-              <div class="small fw-semibold mb-1">Apercu rapide</div>
+              <div class="small fw-semibold mb-1">{{ t("toolPanel.config.previewTitle") }}</div>
               <div class="small text-body-secondary">
-                Langue: {{ extensionConfigState.language }}
-                | Densite: {{ extensionConfigState.density }}
-                | Couleur: {{ extensionConfigState.highlightColor }}
+                {{ t("toolPanel.config.previewLine", {
+                  language: extensionConfigState.language,
+                  density: extensionConfigState.density,
+                  color: extensionConfigState.highlightColor,
+                }) }}
               </div>
             </div>
 
@@ -963,7 +1013,7 @@ onUnmounted(() => {
                 type="checkbox"
               />
               <label class="form-check-label small" for="config-focus-tab-icon">
-                Afficher la tabulation clavier dans les pastilles
+                {{ t("toolPanel.config.showKeyboardTab") }}
               </label>
             </div>
           </div>
@@ -971,20 +1021,20 @@ onUnmounted(() => {
 
         <section class="card border-0 shadow-sm mb-3">
           <div class="card-body py-3 px-3">
-            <h3 class="fs-6 fw-semibold mb-1">Fichier de configuration</h3>
+            <h3 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.config.fileTitle") }}</h3>
             <p class="small text-body-secondary mb-3">
-              Exportez vos preferences pour les partager ou chargez un profil existant.
+              {{ t("toolPanel.config.fileDescription") }}
             </p>
 
             <div class="d-flex gap-2 flex-wrap mb-2">
               <button class="btn btn-sm btn-primary" @click="exportConfigFile">
-                Exporter la config
+                {{ t("toolPanel.config.exportConfig") }}
               </button>
               <button class="btn btn-sm btn-outline-secondary" @click="triggerConfigImport">
-                Charger un fichier
+                {{ t("toolPanel.config.loadFile") }}
               </button>
               <button class="btn btn-sm btn-outline-danger" @click="resetExtensionConfig">
-                Reinitialiser
+                {{ t("common.actions.reset") }}
               </button>
             </div>
 
@@ -994,7 +1044,7 @@ onUnmounted(() => {
 
         <section class="card border-0 shadow-sm mb-3">
           <div class="card-body py-3 px-3">
-            <h3 class="fs-6 fw-semibold mb-2">Options avancees (idee)</h3>
+            <h3 class="fs-6 fw-semibold mb-2">{{ t("toolPanel.config.advancedTitle") }}</h3>
             <div class="form-check form-switch mb-2">
               <input
                 id="config-autosave"
@@ -1003,7 +1053,7 @@ onUnmounted(() => {
                 type="checkbox"
               />
               <label class="form-check-label small" for="config-autosave">
-                Sauvegarde automatique des changements locaux
+                {{ t("toolPanel.config.autosave") }}
               </label>
             </div>
             <div class="form-check form-switch mb-0">
@@ -1014,7 +1064,7 @@ onUnmounted(() => {
                 type="checkbox"
               />
               <label class="form-check-label small" for="config-cloud">
-                Synchronisation cloud d'equipe (futur)
+                {{ t("toolPanel.config.cloudSync") }}
               </label>
             </div>
           </div>
@@ -1024,9 +1074,9 @@ onUnmounted(() => {
       <div v-else>
         <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
           <div>
-            <h2 class="fs-6 fw-semibold mb-1">Simulation visuelle</h2>
+            <h2 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.visualSim.title") }}</h2>
             <p class="small text-body-secondary mb-0">
-              Simule des deficits visuels (daltonisme, flou, vision tunnel, flou peripherique, glare).
+              {{ t("toolPanel.visualSim.description") }}
             </p>
           </div>
           <button
@@ -1034,7 +1084,7 @@ onUnmounted(() => {
             :class="isToolActive('visual-sim') ? 'btn-outline-secondary' : 'btn-primary'"
             @click="handleToggle('visual-sim', !isToolActive('visual-sim'))"
           >
-            {{ isToolActive("visual-sim") ? "Desactiver" : "Activer" }}
+            {{ isToolActive("visual-sim") ? t("common.actions.deactivate") : t("common.actions.activate") }}
           </button>
         </div>
 
@@ -1045,7 +1095,7 @@ onUnmounted(() => {
         />
 
         <div v-else class="text-body-secondary text-center py-4 small">
-          Activez l'outil pour appliquer une simulation visuelle a la page active.
+          {{ t("toolPanel.visualSim.empty") }}
         </div>
       </div>
     </div>

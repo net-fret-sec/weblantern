@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from "vue"
+import { useI18n } from "vue-i18n"
 import type {
   SimPreset,
   VisualSimIntensityByPreset,
@@ -36,6 +37,8 @@ const emit = defineEmits<{
   ]
 }>()
 
+const { t } = useI18n()
+
 const preset = ref<SimPreset>("grayscale")
 const intensity = ref(1)
 const tunnelRadius = ref(0.5)
@@ -54,18 +57,28 @@ const intensityByPreset = ref<VisualSimIntensityByPreset>({
 })
 const isHydrating = ref(false)
 
-const presets: { value: SimPreset; label: string }[] = [
-  { value: "grayscale", label: "Niveaux de gris" },
-  { value: "protanopia", label: "Protanopie (rouge-vert)" },
-  { value: "deuteranopia", label: "Deutéranopie (vert-rouge)" },
-  { value: "tritanopia", label: "Tritanopie (bleu-jaune)" },
-  { value: "low-contrast", label: "Faible contraste" },
-  { value: "blur", label: "Flou (cataracte légère)" },
-  { value: "tunnel-vision-mouse", label: "Vision tunnel" },
-  { value: "peripheral-blur-mouse", label: "Flou périphérique (suivi souris)" },
-  { value: "glare", label: "Éblouissement" },
-  { value: "floaters", label: "Floaters (liquide oculaire)" },
+const presetItems: { value: SimPreset; labelKey: string }[] = [
+  { value: "grayscale", labelKey: "visualSim.presets.grayscale" },
+  { value: "protanopia", labelKey: "visualSim.presets.protanopia" },
+  { value: "deuteranopia", labelKey: "visualSim.presets.deuteranopia" },
+  { value: "tritanopia", labelKey: "visualSim.presets.tritanopia" },
+  { value: "low-contrast", labelKey: "visualSim.presets.lowContrast" },
+  { value: "blur", labelKey: "visualSim.presets.blur" },
+  { value: "tunnel-vision-mouse", labelKey: "visualSim.presets.tunnelVisionMouse" },
+  {
+    value: "peripheral-blur-mouse",
+    labelKey: "visualSim.presets.peripheralBlurMouse",
+  },
+  { value: "glare", labelKey: "visualSim.presets.glare" },
+  { value: "floaters", labelKey: "visualSim.presets.floaters" },
 ]
+
+const presets = computed(() =>
+  presetItems.map((item) => ({
+    value: item.value,
+    label: t(item.labelKey),
+  })),
+)
 
 const isMouseCenterPreset = computed(
   () => preset.value === "tunnel-vision-mouse" || preset.value === "peripheral-blur-mouse",
@@ -217,11 +230,11 @@ watch(
     <p
       class="text-warning-emphasis bg-warning-subtle rounded px-2 py-1 small mb-2"
     >
-      Simulations approximatives — usage pédagogique uniquement.
+      {{ t("visualSim.warningApproximation") }}
     </p>
 
     <label for="sim-preset" class="form-label small mb-1"
-      >Type de simulation</label
+      >{{ t("visualSim.fields.simulationType") }}</label
     >
     <select
       id="sim-preset"
@@ -236,14 +249,14 @@ watch(
     <template v-if="isIntensityAdjustable">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
         <label for="sim-intensity" class="form-label small mb-0">
-          Intensité : {{ Math.round(intensity * 100) }}%
+          {{ t("visualSim.fields.intensity", { percent: Math.round(intensity * 100) }) }}
         </label>
         <button
           type="button"
           class="btn btn-link btn-sm p-0"
           @click="resetField('intensity')"
         >
-          Réinitialiser
+          {{ t("common.actions.reset") }}
         </button>
       </div>
       <input
@@ -258,20 +271,20 @@ watch(
     </template>
 
     <p v-else class="small text-body-secondary mb-2">
-      Intensité non paramétrable pour cette simulation.
+      {{ t("visualSim.nonAdjustableIntensity") }}
     </p>
 
     <template v-if="isMouseCenterPreset">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
         <label for="sim-tunnel-radius" class="form-label small mb-0">
-          Rayon net central : {{ Math.round(tunnelRadius * 100) }}%
+          {{ t("visualSim.fields.tunnelRadius", { percent: Math.round(tunnelRadius * 100) }) }}
         </label>
         <button
           type="button"
           class="btn btn-link btn-sm p-0"
           @click="resetField('tunnelRadius')"
         >
-          Réinitialiser
+          {{ t("common.actions.reset") }}
         </button>
       </div>
       <input
@@ -288,14 +301,14 @@ watch(
     <template v-if="isGlarePreset">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
         <label for="sim-glare-strength" class="form-label small mb-0">
-          Force de l'éblouissement : {{ Math.round(glareStrength * 100) }}%
+          {{ t("visualSim.fields.glareStrength", { percent: Math.round(glareStrength * 100) }) }}
         </label>
         <button
           type="button"
           class="btn btn-link btn-sm p-0"
           @click="resetField('glareStrength')"
         >
-          Réinitialiser
+          {{ t("common.actions.reset") }}
         </button>
       </div>
       <input
@@ -312,14 +325,14 @@ watch(
     <template v-if="isFloatersPreset">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
         <label for="sim-floater-density" class="form-label small mb-0">
-          Densité des floaters : {{ Math.round(floaterDensity * 100) }}%
+          {{ t("visualSim.fields.floaterDensity", { percent: Math.round(floaterDensity * 100) }) }}
         </label>
         <button
           type="button"
           class="btn btn-link btn-sm p-0"
           @click="resetField('floaterDensity')"
         >
-          Réinitialiser
+          {{ t("common.actions.reset") }}
         </button>
       </div>
       <input
@@ -334,14 +347,14 @@ watch(
 
       <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
         <label for="sim-floater-speed" class="form-label small mb-0">
-          Vitesse des floaters : {{ Math.round(floaterSpeed * 100) }}%
+          {{ t("visualSim.fields.floaterSpeed", { percent: Math.round(floaterSpeed * 100) }) }}
         </label>
         <button
           type="button"
           class="btn btn-link btn-sm p-0"
           @click="resetField('floaterSpeed')"
         >
-          Réinitialiser
+          {{ t("common.actions.reset") }}
         </button>
       </div>
       <input
@@ -356,14 +369,14 @@ watch(
 
       <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
         <label for="sim-floater-opacity" class="form-label small mb-0">
-          Opacité des floaters : {{ Math.round(floaterOpacity * 100) }}%
+          {{ t("visualSim.fields.floaterOpacity", { percent: Math.round(floaterOpacity * 100) }) }}
         </label>
         <button
           type="button"
           class="btn btn-link btn-sm p-0"
           @click="resetField('floaterOpacity')"
         >
-          Réinitialiser
+          {{ t("common.actions.reset") }}
         </button>
       </div>
       <input

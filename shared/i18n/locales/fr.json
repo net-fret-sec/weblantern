@@ -1,0 +1,273 @@
+{
+  "app": {
+    "name": "Accessibility Buddy",
+    "status": "Prêt"
+  },
+  "tritanopie-bleu": "Tritanopie (bleu-jaune)",
+  "common": {
+    "actions": {
+      "reset": "Réinitialiser",
+      "activate": "Activer",
+      "deactivate": "Desactiver",
+      "clear": "Effacer"
+    },
+    "words": {
+      "yes": "oui",
+      "no": "non"
+    }
+  },
+  "toolPanel": {
+    "tabs": {
+      "home": "Accueil",
+      "focus": "Parcours du focus",
+      "contrast": "Contrastes",
+      "typography": "Texte",
+      "visualSim": "Visualisation",
+      "config": "Configuration"
+    },
+    "messages": {
+      "importFailedWithReason": "Import impossible: {reason}",
+      "importFailedUnknown": "Import impossible: erreur inconnue."
+    },
+    "errors": {
+      "blockedUrl": "Cette page ne permet pas l'injection des outils (chrome://, page d'extension, DevTools, etc.). Ouvrez une page web classique (http/https).",
+      "noActiveTab": "Aucun onglet actif detecte pour lancer l'outil.",
+      "activateFailed": "Impossible d'activer l'outil sur l'onglet courant. Chargez une page web standard puis reessayez.",
+      "deactivateFailed": "Impossible de desactiver l'outil sur l'onglet courant.",
+      "updateFailed": "Mise a jour de l'outil impossible sur cette page."
+    },
+    "home": {
+      "title": "Bienvenue dans A11y Buddy",
+      "description1": "Lancez un outil pour inspecter rapidement l'accessibilite de la page active.",
+      "description2": "Utilisez les onglets pour tester le contraste, la typographie, les simulations visuelles et le parcours focus."
+    },
+    "focus": {
+      "helpPrefix": "Utilisez",
+      "helpOr": "ou",
+      "helpSuffix": "pour tester le parcours du focus, puis",
+      "helpEnd": "pour arreter le suivi.",
+      "startTracking": "Demarrer le suivi",
+      "stopTracking": "Arreter le suivi",
+      "trackingActive": "Suivi actif",
+      "trackingInactive": "Suivi inactif",
+      "empty": "Activez le suivi puis naviguez au clavier dans la page."
+    },
+    "contrast": {
+      "title": "Inspecteur de contraste",
+      "description": "Cliquez sur un element pour analyser son ratio texte/fond.",
+      "directTextOnlyLabel": "Limiter l'analyse texte a l'element cible (texte direct uniquement)",
+      "directTextOnlyHelp": "Desactivez cette option pour prendre en compte le texte des descendants.",
+      "empty": "Activez l'outil puis cliquez sur des elements de la page."
+    },
+    "typography": {
+      "title": "Stress-test typographique",
+      "description": "Teste la robustesse de la mise en page avec des presets d'espacement.",
+      "empty": "Activez l'outil et appliquez un preset pour voir les resultats."
+    },
+    "visualSim": {
+      "title": "Simulation visuelle",
+      "description": "Simule des deficits visuels (daltonisme, flou, vision tunnel, flou peripherique, glare).",
+      "empty": "Activez l'outil pour appliquer une simulation visuelle a la page active."
+    },
+    "config": {
+      "title": "Configuration de l'extension",
+      "description": "Prototype visuel pour preparer les parametres globaux et les workflows d'equipe.",
+      "interfaceTitle": "Interface",
+      "interfaceDescription": "Personnalisez l'affichage du panneau et la langue de l'application.",
+      "mockup": "Mock-up",
+      "languageLabel": "Langue de l'interface",
+      "languageAuto": "Detecter automatiquement (navigateur)",
+      "languageFr": "Francais",
+      "languageEn": "Anglais",
+      "languageEsSoon": "Espanol (bientot)",
+      "languageDeSoon": "Deutsch (bientot)",
+      "densityLabel": "Densite du panneau",
+      "densityAria": "Densite d'interface",
+      "densityCompact": "Compact",
+      "densityComfort": "Confort",
+      "densityLarge": "Large",
+      "highlightsTitle": "Highlights",
+      "highlightsDescription": "Definissez la couleur principale pour les surlignages des outils interactifs.",
+      "pickColor": "Choisir une couleur",
+      "highlightColorAria": "Couleur de highlight",
+      "hexColorAria": "Code hex de la couleur",
+      "colorAmber": "Ambre",
+      "colorTurquoise": "Turquoise",
+      "colorOcean": "Ocean",
+      "colorCoral": "Corail",
+      "previewTitle": "Apercu rapide",
+      "previewLine": "Langue: {language} | Densite: {density} | Couleur: {color}",
+      "showKeyboardTab": "Afficher la tabulation clavier dans les pastilles",
+      "fileTitle": "Fichier de configuration",
+      "fileDescription": "Exportez vos preferences pour les partager ou chargez un profil existant.",
+      "exportConfig": "Exporter la config",
+      "loadFile": "Charger un fichier",
+      "advancedTitle": "Options avancees (idee)",
+      "autosave": "Sauvegarde automatique des changements locaux",
+      "cloudSync": "Synchronisation cloud d'equipe (futur)",
+      "colorGray": "Gris",
+      "colorPink": "Rose"
+    },
+    "tools": {
+      "contrast": {
+        "label": "Inspecteur de contraste",
+        "description": "Cliquez sur un element pour analyser son ratio de contraste texte/fond."
+      },
+      "typography": {
+        "label": "Stress-test typographique",
+        "description": "Teste la robustesse de la mise en page avec des presets d'espacement."
+      },
+      "visualSim": {
+        "label": "Simulation visuelle",
+        "description": "Simule des deficiences visuelles (daltonisme, flou, vision tunnel suivi souris...)."
+      }
+    }
+  },
+  "toolCard": {
+    "activateLabel": "Activer {label}"
+  },
+  "typographyOptions": {
+    "analyzeNow": "Analyser les debordements maintenant",
+    "presets": {
+      "wcagSpacing": "Espacement WCAG 1.4.12",
+      "readableFont": "Police lisible (Atkinson)",
+      "enlargedText": "Texte agrandi x1.25",
+      "limitedWidth": "Largeur limitee (65ch)",
+      "noJustify": "Sans justification"
+    }
+  },
+  "focusPathResults": {
+    "title": "Parcours du focus ({count})",
+    "exportJson": "Exporter JSON",
+    "focusInvisible": "Focus invisible",
+    "outOfViewport": "Hors viewport"
+  },
+  "typographyResults": {
+    "title": "Stress-test typographique ({count})"
+  },
+  "contrastResults": {
+    "title": "Inspecteur de contraste",
+    "na": "n/a",
+    "errorShort": "erreur",
+    "twoColorReference": "Reference 2 couleurs",
+    "renderedColor": "Couleur rendue {rgb}",
+    "text": "Texte",
+    "background": "Fond",
+    "textColor": "Couleur du texte",
+    "backgroundColor": "Couleur de fond",
+    "largeText": "Texte grand",
+    "alphaLessThanOne": "Alpha < 1 (texte {foreground}, fond {background})",
+    "estimatedRatio": "Ratio rendu estime (alpha composite)",
+    "scaleAria": "Echelle de contraste. Ratio {ratio}. Seuil AA {aa} et AAA {aaa}.",
+    "ratio": "Ratio",
+    "rawRatio": "Ratio brut (sans composition alpha)",
+    "expectedMatchedDelta": "Ecart ratio attendu/matche",
+    "matchingDetails": "Details du matching couleur",
+    "backgroundLayer": "Fond {index}",
+    "distance": "Distance",
+    "noPaletteMatch": "Aucun match palette",
+    "noLocalMatch": "Aucun match local",
+    "debugUnavailable": "debug indisponible",
+    "debugLine": "err2={err2} errK={errK} gain={gain} bruit={noise}% force2={force2} masque={mask} cov={coverage}%",
+    "analysisImage": "Image d'analyse couleurs (crop strict)",
+    "backgroundOnlyImage": "Image d'analyse fond seul (texte masque)",
+    "alt": {
+      "elementPreview": "Apercu capture de l'element {selector}",
+      "analysisZone": "Zone analysee pour extraction couleurs {selector}",
+      "maskedAnalysisZone": "Zone analysee avec texte masque {selector}"
+    },
+    "type": {
+      "info": "OK",
+      "warning": "Attention",
+      "error": "Echec",
+      "unknown": "?"
+    },
+    "palette": {
+      "adaptive": "Palette adaptative ({count} couleurs)",
+      "simplified": "Palette simplifiee (2 couleurs)"
+    },
+    "confidence": {
+      "label": "Confiance",
+      "high": "Elevee",
+      "medium": "Moyenne",
+      "low": "Faible"
+    },
+    "sections": {
+      "declaredDom": "Declarees DOM",
+      "expectedAlpha": "Prevues (alpha)",
+      "paletteMatch": "Match palette",
+      "localMatch": "Match local"
+    }
+  },
+  "extensionConfig": {
+    "status": {
+      "noLocalSaveYet": "Aucune sauvegarde locale pour le moment.",
+      "savedLocally": "Configuration locale sauvegardee.",
+      "saveError": "Erreur lors de la sauvegarde locale.",
+      "loadedLocally": "Configuration locale chargee.",
+      "readError": "Impossible de lire la configuration locale.",
+      "importedAndSaved": "Configuration importee et sauvegardee localement.",
+      "fileExported": "Fichier exporte: {fileName}",
+      "resetAndSaved": "Configuration reinitialisee et sauvegardee localement.",
+      "resetButSaveFailed": "Configuration reinitialisee, mais la sauvegarde locale a echoue."
+    },
+    "errors": {
+      "invalidJson": "Le fichier n'est pas un JSON valide.",
+      "invalidSchema": "Le schema du fichier est invalide pour cette version."
+    }
+  },
+  "tools": {
+    "typography": {
+      "label": "Stress-test typographique",
+      "description": "Applique des presets d'espacement, de police et de taille pour tester la robustesse de la mise en page. Detecte les contenus tronques ou debordants.",
+      "overflowDetected": "Contenu debordant detecte (scrollWidth/Height > clientWidth/Height)",
+      "noOverflowDetected": "Aucun debordement de contenu detecte avec les presets actifs."
+    },
+    "focusPath": {
+      "label": "Parcours du focus",
+      "description": "Enregistre et visualise le chemin de l'indicateur de focus lors de la navigation au clavier. Detecte les focus invisibles, hors-viewport et les pieges clavier.",
+      "pointerTriggered": "Focus declenche par clic/touch",
+      "tabTriggered": "Focus declenche par Tab",
+      "focusInvisible": "Focus invisible",
+      "outOfViewport": "Hors viewport",
+      "keyboardTrapLikely": "Piege clavier probable"
+    },
+    "contrastInspector": {
+      "label": "Inspecteur de contraste",
+      "description": "Cliquez sur un element pour analyser son contraste texte/fond. Utilise les couleurs calculees (CSS computed styles). Ne gere pas les images de fond ou les canvas.",
+      "noteNoDirectText": "Note: aucun texte direct detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore.",
+      "noteNoText": "Note: aucun texte detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore.",
+      "transparentBackground": "Arriere-plan transparent jusqu'a la racine — impossible de calculer le contraste automatiquement (fond peut etre une image ou un canvas).",
+      "backgroundUndetectable": "Couleur d'arriere-plan non detectable.",
+      "unparsableColors": "Couleur non parsable — premier plan: \"{foreground}\", arriere-plan: \"{background}\".",
+      "estimatedRatioMessage": "Ratio rendu estime: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}{raw}",
+      "ratioMessage": "Ratio: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}",
+      "rawLabel": "brut"
+    }
+  },
+  "visualSim": {
+    "warningApproximation": "Simulations approximatives — usage pédagogique uniquement.",
+    "nonAdjustableIntensity": "Intensité non paramétrable pour cette simulation.",
+    "fields": {
+      "simulationType": "Type de simulation",
+      "intensity": "Intensité : {percent}%",
+      "tunnelRadius": "Rayon net central : {percent}%",
+      "glareStrength": "Force de l'éblouissement : {percent}%",
+      "floaterDensity": "Densité des floaters : {percent}%",
+      "floaterSpeed": "Vitesse des floaters : {percent}%",
+      "floaterOpacity": "Opacité des floaters : {percent}%"
+    },
+    "presets": {
+      "grayscale": "Niveaux de gris",
+      "protanopia": "Protanopie (rouge-vert)",
+      "deuteranopia": "Deutéranopie (vert-rouge)",
+      "tritanopia": "Tritanopie (bleu-jaune)",
+      "lowContrast": "Faible contraste",
+      "blur": "Flou (cataracte légère)",
+      "tunnelVisionMouse": "Vision tunnel",
+      "peripheralBlurMouse": "Flou périphérique (suivi souris)",
+      "glare": "Éblouissement",
+      "floaters": "Floaters (liquide oculaire)"
+    }
+  }
+}

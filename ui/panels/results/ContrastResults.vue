@@ -1,8 +1,10 @@
 <script lang="ts" setup>
+import { useI18n } from "vue-i18n"
 import type { AnalysisResult } from "../../../shared/types"
 
 defineProps<{ results: AnalysisResult[] }>()
 const showDebug = import.meta.env.DEV
+const { t } = useI18n()
 
 const typeClass: Record<string, string> = {
   info: "text-success",
@@ -11,11 +13,11 @@ const typeClass: Record<string, string> = {
   unknown: "text-body-secondary",
 }
 
-const typeLabel: Record<string, string> = {
-  info: "OK",
-  warning: "Attention",
-  error: "Échec",
-  unknown: "?",
+function typeLabel(type: string): string {
+  if (type === "info") return t("contrastResults.type.info")
+  if (type === "warning") return t("contrastResults.type.warning")
+  if (type === "error") return t("contrastResults.type.error")
+  return t("contrastResults.type.unknown")
 }
 
 function formatAlpha(alpha: number): string {
@@ -83,8 +85,8 @@ function isComplex(result: AnalysisResult): boolean {
 function paletteHeading(result: AnalysisResult): string {
   if (!result.renderedPalette) return ''
   return isComplex(result)
-    ? `Palette adaptative (${result.renderedPalette.selectedCount} couleurs)`
-    : 'Palette simplifiée (2 couleurs)'
+    ? t('contrastResults.palette.adaptive', { count: result.renderedPalette.selectedCount })
+    : t('contrastResults.palette.simplified')
 }
 
 function activePalette(result: AnalysisResult) {
@@ -96,8 +98,16 @@ function activePalette(result: AnalysisResult) {
 
 function debugLine(result: AnalysisResult): string {
   const debug = result.renderedPalette?.debug
-  if (!debug) return 'debug indisponible'
-  return `err2=${debug.twoColorError.toFixed(3)} errK=${debug.selectedError.toFixed(3)} gain=${debug.improvement.toFixed(3)} bruit=${debug.minorColorShare.toFixed(1)}% force2=${debug.forcedSimplified ? 'oui' : 'non'} masque=${debug.usedTextMask ? 'oui' : 'non'} cov=${debug.maskCoverage?.toFixed(1) ?? '0.0'}%`
+  if (!debug) return t('contrastResults.debugUnavailable')
+  return t('contrastResults.debugLine', {
+    err2: debug.twoColorError.toFixed(3),
+    errK: debug.selectedError.toFixed(3),
+    gain: debug.improvement.toFixed(3),
+    noise: debug.minorColorShare.toFixed(1),
+    force2: debug.forcedSimplified ? t('common.words.yes') : t('common.words.no'),
+    mask: debug.usedTextMask ? t('common.words.yes') : t('common.words.no'),
+    coverage: debug.maskCoverage?.toFixed(1) ?? '0.0',
+  })
 }
 
 function hasMatchingDetails(result: AnalysisResult): boolean {
@@ -122,20 +132,20 @@ function confidenceBadgeClass(label: 'faible' | 'moyenne' | 'elevee'): string {
 }
 
 function confidenceLabel(label: 'faible' | 'moyenne' | 'elevee'): string {
-  if (label === 'elevee') return 'Élevée'
-  if (label === 'moyenne') return 'Moyenne'
-  return 'Faible'
+  if (label === 'elevee') return t('contrastResults.confidence.high')
+  if (label === 'moyenne') return t('contrastResults.confidence.medium')
+  return t('contrastResults.confidence.low')
 }
 
 function formatDistance(distance: number | undefined): string {
-  if (typeof distance !== 'number') return 'n/a'
+  if (typeof distance !== 'number') return t('contrastResults.na')
   return `${Math.round(distance * 100)}%`
 }
 </script>
 
 <template>
   <section class="mb-3">
-    <h6 class="small fw-semibold mb-1">Inspecteur de contraste</h6>
+    <h6 class="small fw-semibold mb-1">{{ t("contrastResults.title") }}</h6>
 
     <div
       v-for="(result, i) in results"
@@ -146,33 +156,33 @@ function formatDistance(distance: number | undefined): string {
         <img
           class="contrast-preview"
           :src="result.preview.dataUrl"
-          :alt="`Aperçu capturé de l'élément ${result.element?.selector ?? ''}`"
+          :alt="t('contrastResults.alt.elementPreview', { selector: result.element?.selector ?? '' })"
           loading="lazy"
         />
       </div>
 
       <div v-if="result.analysisPreview?.dataUrl" class="mt-1">
-        <div class="text-body-secondary" style="font-size: 0.66rem">Image d'analyse couleurs (crop strict)</div>
+        <div class="text-body-secondary" style="font-size: 0.66rem">{{ t("contrastResults.analysisImage") }}</div>
         <img
           class="contrast-preview"
           :src="result.analysisPreview.dataUrl"
-          :alt="`Zone analysée pour extraction couleurs ${result.element?.selector ?? ''}`"
+          :alt="t('contrastResults.alt.analysisZone', { selector: result.element?.selector ?? '' })"
           loading="lazy"
         />
       </div>
 
       <div v-if="result.maskedAnalysisPreview?.dataUrl" class="mt-1">
-        <div class="text-body-secondary" style="font-size: 0.66rem">Image d'analyse fond seul (texte masqué)</div>
+        <div class="text-body-secondary" style="font-size: 0.66rem">{{ t("contrastResults.backgroundOnlyImage") }}</div>
         <img
           class="contrast-preview"
           :src="result.maskedAnalysisPreview.dataUrl"
-          :alt="`Zone analysée avec texte masqué ${result.element?.selector ?? ''}`"
+          :alt="t('contrastResults.alt.maskedAnalysisZone', { selector: result.element?.selector ?? '' })"
           loading="lazy"
         />
       </div>
 
       <span :class="typeClass[result.type]" class="fw-semibold me-1">
-        [{{ typeLabel[result.type] }}]
+        [{{ typeLabel(result.type) }}]
       </span>
       {{ result.message }}
 
@@ -180,7 +190,7 @@ function formatDistance(distance: number | undefined): string {
         <div class="text-body-secondary mb-1" style="font-size: 0.68rem">
           {{ paletteHeading(result) }}
           <span class="ms-1 rendered-palette-meta">
-            erreur {{ result.renderedPalette.normalizedError.toFixed(3) }}
+            {{ t("contrastResults.errorShort") }} {{ result.renderedPalette.normalizedError.toFixed(3) }}
           </span>
         </div>
 
@@ -189,7 +199,7 @@ function formatDistance(distance: number | undefined): string {
           class="text-body-secondary mb-1"
           style="font-size: 0.66rem"
         >
-          Référence 2 couleurs: {{ result.renderedPalette.simplified.map((sample) => sample.hex).join(' / ') }}
+          {{ t("contrastResults.twoColorReference") }}: {{ result.renderedPalette.simplified.map((sample) => sample.hex).join(' / ') }}
         </div>
 
         <div
@@ -209,7 +219,7 @@ function formatDistance(distance: number | undefined): string {
               class="rendered-swatch"
               :style="{ backgroundColor: sample.rgb }"
               :title="`${sample.rgb} ${formatShare(sample.percentage)}`"
-              :aria-label="`Couleur rendue ${sample.rgb}`"
+              :aria-label="t('contrastResults.renderedColor', { rgb: sample.rgb })"
             />
             <span class="rendered-color-code">{{ sample.hex }}</span>
             <div class="rendered-histogram-track" aria-hidden="true">
@@ -228,45 +238,52 @@ function formatDistance(distance: number | undefined): string {
           <span
             class="contrast-swatch"
             :style="{ backgroundColor: result.contrast.foreground }"
-            title="Couleur du texte"
-            aria-label="Couleur du texte"
+            :title="t('contrastResults.textColor')"
+            :aria-label="t('contrastResults.textColor')"
           />
-          <span class="text-body-secondary">Texte</span>
+          <span class="text-body-secondary">{{ t("contrastResults.text") }}</span>
         </div>
 
         <div class="d-flex align-items-center gap-1">
           <span
             class="contrast-swatch"
             :style="{ backgroundColor: result.contrast.background }"
-            title="Couleur de fond"
-            aria-label="Couleur de fond"
+            :title="t('contrastResults.backgroundColor')"
+            :aria-label="t('contrastResults.backgroundColor')"
           />
-          <span class="text-body-secondary">Fond</span>
+          <span class="text-body-secondary">{{ t("contrastResults.background") }}</span>
         </div>
 
         <span
           v-if="result.contrast.isLargeText"
           class="badge rounded-pill text-bg-info"
         >
-          Texte grand
+          {{ t("contrastResults.largeText") }}
         </span>
 
         <span
           v-if="hasTransparency(result)"
           class="badge rounded-pill text-bg-warning"
         >
-          Alpha &lt; 1 (texte {{ formatAlpha(result.contrast.foregroundAlpha) }}, fond {{ formatAlpha(result.contrast.backgroundAlpha) }})
+          {{ t("contrastResults.alphaLessThanOne", {
+            foreground: formatAlpha(result.contrast.foregroundAlpha),
+            background: formatAlpha(result.contrast.backgroundAlpha),
+          }) }}
         </span>
 
         <span
           v-if="usesEstimatedRatio(result)"
           class="badge rounded-pill text-bg-secondary"
         >
-          Ratio rendu estimé (alpha composité)
+          {{ t("contrastResults.estimatedRatio") }}
         </span>
 
         <div class="contrast-scale-wrap w-100 mt-1">
-          <div class="contrast-scale" role="img" :aria-label="`Échelle de contraste. Ratio ${formatRatio(result.contrast.ratio)}. Seuil AA ${aaThreshold(result)} et AAA ${aaaThreshold()}.`">
+          <div class="contrast-scale" role="img" :aria-label="t('contrastResults.scaleAria', {
+            ratio: formatRatio(result.contrast.ratio),
+            aa: aaThreshold(result),
+            aaa: aaaThreshold(),
+          })">
             <div
               class="contrast-segment contrast-segment-fail"
               :style="segmentStyle(0, scalePosition(aaThreshold(result)))"
@@ -300,14 +317,14 @@ function formatDistance(distance: number | undefined): string {
           <div class="contrast-scale-legend text-body-secondary mt-1">
             <span>AA {{ aaThreshold(result) }}:1</span>
             <span>AAA {{ aaaThreshold() }}:1</span>
-            <span>Ratio {{ formatRatio(result.contrast.ratio) }}:1</span>
+            <span>{{ t("contrastResults.ratio") }} {{ formatRatio(result.contrast.ratio) }}:1</span>
           </div>
           <div
             v-if="typeof result.contrast.ratioRaw === 'number'"
             class="text-body-secondary mt-1"
             style="font-size: 0.68rem"
           >
-            Ratio brut (sans composition alpha): {{ formatRatio(result.contrast.ratioRaw) }}:1
+            {{ t("contrastResults.rawRatio") }}: {{ formatRatio(result.contrast.ratioRaw) }}:1
           </div>
         </div>
 
@@ -319,7 +336,7 @@ function formatDistance(distance: number | undefined): string {
             class="badge rounded-pill"
             :class="confidenceBadgeClass(result.contrast.matchConfidence.label)"
           >
-            Confiance {{ confidenceLabel(result.contrast.matchConfidence.label) }}
+            {{ t("contrastResults.confidence.label") }} {{ confidenceLabel(result.contrast.matchConfidence.label) }}
             ({{ formatConfidence(result.contrast.matchConfidence.score) }})
           </span>
 
@@ -328,7 +345,7 @@ function formatDistance(distance: number | undefined): string {
             class="text-body-secondary"
             style="font-size: 0.68rem"
           >
-            Ecart ratio attendu/matche: {{ formatRatio(result.contrast.matchConfidence.ratioDelta) }}
+            {{ t("contrastResults.expectedMatchedDelta") }}: {{ formatRatio(result.contrast.matchConfidence.ratioDelta) }}
           </span>
         </div>
 
@@ -336,10 +353,10 @@ function formatDistance(distance: number | undefined): string {
           v-if="hasMatchingDetails(result)"
           class="match-details w-100 mt-1"
         >
-          <summary>Détails du matching couleur</summary>
+          <summary>{{ t("contrastResults.matchingDetails") }}</summary>
           <div class="match-grid mt-1">
             <div>
-              <div class="match-title">Déclarées DOM</div>
+              <div class="match-title">{{ t("contrastResults.sections.declaredDom") }}</div>
               <div class="d-flex align-items-center gap-1">
                 <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.declaredColors?.foreground ?? result.contrast.foreground }" />
                 <span>{{ result.contrast.declaredColors?.foreground ?? result.contrast.foreground }}</span>
@@ -350,62 +367,62 @@ function formatDistance(distance: number | undefined): string {
                 class="d-flex align-items-center gap-1 text-body-secondary"
               >
                 <span class="contrast-swatch" :style="{ backgroundColor: layer }" />
-                <span>Fond {{ layerIndex + 1 }}: {{ layer }}</span>
+                <span>{{ t("contrastResults.backgroundLayer", { index: layerIndex + 1 }) }}: {{ layer }}</span>
               </div>
             </div>
 
             <div>
-              <div class="match-title">Prévues (alpha)</div>
+              <div class="match-title">{{ t("contrastResults.sections.expectedAlpha") }}</div>
               <div class="d-flex align-items-center gap-1">
                 <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.expectedColors?.foreground ?? result.contrast.foreground }" />
-                <span>Texte: {{ result.contrast.expectedColors?.foreground ?? result.contrast.foreground }}</span>
+                <span>{{ t("contrastResults.text") }}: {{ result.contrast.expectedColors?.foreground ?? result.contrast.foreground }}</span>
               </div>
               <div class="d-flex align-items-center gap-1 text-body-secondary">
                 <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.expectedColors?.background ?? result.contrast.background }" />
-                <span>Fond: {{ result.contrast.expectedColors?.background ?? result.contrast.background }}</span>
+                <span>{{ t("contrastResults.background") }}: {{ result.contrast.expectedColors?.background ?? result.contrast.background }}</span>
               </div>
             </div>
 
             <div>
-              <div class="match-title">Match palette</div>
+              <div class="match-title">{{ t("contrastResults.sections.paletteMatch") }}</div>
               <div v-if="result.contrast.matchedColors?.palette" class="d-flex flex-column gap-1">
                 <div class="d-flex align-items-center gap-1">
                   <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.palette.foreground }" />
-                  <span>Texte: {{ result.contrast.matchedColors.palette.foreground }}</span>
+                  <span>{{ t("contrastResults.text") }}: {{ result.contrast.matchedColors.palette.foreground }}</span>
                 </div>
                 <div class="d-flex align-items-center gap-1 text-body-secondary">
                   <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.palette.background }" />
-                  <span>Fond: {{ result.contrast.matchedColors.palette.background }}</span>
+                  <span>{{ t("contrastResults.background") }}: {{ result.contrast.matchedColors.palette.background }}</span>
                 </div>
                 <div class="text-body-secondary" style="font-size: 0.66rem">
-                  Distance: {{ formatDistance(result.contrast.matchedColors.palette.distance) }}
+                  {{ t("contrastResults.distance") }}: {{ formatDistance(result.contrast.matchedColors.palette.distance) }}
                   <span v-if="typeof result.contrast.matchedColors.palette.ratio === 'number'">
-                    | Ratio: {{ formatRatio(result.contrast.matchedColors.palette.ratio) }}:1
+                    | {{ t("contrastResults.ratio") }}: {{ formatRatio(result.contrast.matchedColors.palette.ratio) }}:1
                   </span>
                 </div>
               </div>
-              <div v-else class="text-body-secondary" style="font-size: 0.66rem">Aucun match palette</div>
+              <div v-else class="text-body-secondary" style="font-size: 0.66rem">{{ t("contrastResults.noPaletteMatch") }}</div>
             </div>
 
             <div>
-              <div class="match-title">Match local</div>
+              <div class="match-title">{{ t("contrastResults.sections.localMatch") }}</div>
               <div v-if="result.contrast.matchedColors?.local" class="d-flex flex-column gap-1">
                 <div class="d-flex align-items-center gap-1">
                   <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.local.foreground }" />
-                  <span>Texte: {{ result.contrast.matchedColors.local.foreground }}</span>
+                  <span>{{ t("contrastResults.text") }}: {{ result.contrast.matchedColors.local.foreground }}</span>
                 </div>
                 <div class="d-flex align-items-center gap-1 text-body-secondary">
                   <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.local.background }" />
-                  <span>Fond: {{ result.contrast.matchedColors.local.background }}</span>
+                  <span>{{ t("contrastResults.background") }}: {{ result.contrast.matchedColors.local.background }}</span>
                 </div>
                 <div class="text-body-secondary" style="font-size: 0.66rem">
-                  Distance: {{ formatDistance(result.contrast.matchedColors.local.distance) }}
+                  {{ t("contrastResults.distance") }}: {{ formatDistance(result.contrast.matchedColors.local.distance) }}
                   <span v-if="typeof result.contrast.matchedColors.local.ratio === 'number'">
-                    | Ratio: {{ formatRatio(result.contrast.matchedColors.local.ratio) }}:1
+                    | {{ t("contrastResults.ratio") }}: {{ formatRatio(result.contrast.matchedColors.local.ratio) }}:1
                   </span>
                 </div>
               </div>
-              <div v-else class="text-body-secondary" style="font-size: 0.66rem">Aucun match local</div>
+              <div v-else class="text-body-secondary" style="font-size: 0.66rem">{{ t("contrastResults.noLocalMatch") }}</div>
             </div>
           </div>
         </details>

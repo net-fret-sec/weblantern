@@ -1,9 +1,12 @@
 <script lang="ts" setup>
+import { useI18n } from "vue-i18n"
 import type { FocusEventMessage } from "../../../shared/messages"
 
 const props = defineProps<{
   events: FocusEventMessage[]
 }>()
+
+const { t } = useI18n()
 
 function exportJSON(): void {
   const blob = new Blob([JSON.stringify(props.events, null, 2)], {
@@ -22,10 +25,10 @@ function exportJSON(): void {
   <section class="mb-3">
     <div class="d-flex align-items-center justify-content-between mb-1">
       <h6 class="mb-0 small fw-semibold">
-        Parcours du focus ({{ events.length }})
+        {{ t("focusPathResults.title", { count: events.length }) }}
       </h6>
       <button class="btn btn-outline-secondary btn-sm py-0" @click="exportJSON">
-        Exporter JSON
+        {{ t("focusPathResults.exportJson") }}
       </button>
     </div>
 
@@ -52,13 +55,13 @@ function exportJSON(): void {
           v-if="!ev.isVisible"
           class="badge bg-danger ms-1 text-white"
           style="font-size: 0.6rem"
-          >Focus invisible</span
+          >{{ t("focusPathResults.focusInvisible") }}</span
         >
         <span
           v-if="!ev.isInViewport"
           class="badge bg-warning ms-1"
           style="font-size: 0.6rem"
-          >Hors viewport</span
+          >{{ t("focusPathResults.outOfViewport") }}</span
         >
       </li>
     </ol>

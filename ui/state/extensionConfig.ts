@@ -1,5 +1,6 @@
 import { reactive, watch } from "vue"
 import type { IntensityAdjustableSimPreset, VisualSimIntensityByPreset } from "../../tools/visual-sim/index"
+import { i18n } from "../../shared/i18n"
 
 export type ExtensionInterfaceLanguage = "auto" | "fr" | "en" | "es" | "de"
 export type ExtensionPanelDensity = "compact" | "comfortable" | "large"
@@ -52,7 +53,7 @@ const initialConfigState: ExtensionConfigState = {
   density: "comfortable",
   autosave: true,
   cloudSync: false,
-  statusMessage: "Aucune sauvegarde locale pour le moment.",
+  statusMessage: i18n.global.t("extensionConfig.status.noLocalSaveYet"),
 }
 
 const extensionConfigState = reactive<ExtensionConfigState>({
@@ -84,6 +85,10 @@ function normalizeHighlightColor(value: unknown): string | null {
 
 function setStatus(message: string): void {
   extensionConfigState.statusMessage = message
+}
+
+function t(key: string, params?: Record<string, unknown>): string {
+  return params ? i18n.global.t(key, params) : i18n.global.t(key)
 }
 
 function normalizeVisualSimIntensityByPreset(value: unknown): VisualSimIntensityByPreset {
@@ -174,8 +179,8 @@ function schedulePersist(): void {
   }
 
   persistTimer = setTimeout(() => {
-    void persistNow("Configuration locale sauvegardee.").catch(() => {
-      setStatus("Erreur lors de la sauvegarde locale.")
+    void persistNow(t("extensionConfig.status.savedLocally")).catch(() => {
+      setStatus(t("extensionConfig.status.saveError"))
     })
   }, 180)
 }
@@ -191,10 +196,10 @@ export async function hydrateExtensionConfig(): Promise<void> {
 
       if (parsed) {
         applyPersistedConfig(parsed)
-        setStatus("Configuration locale chargee.")
+        setStatus(t("extensionConfig.status.loadedLocally"))
       }
     } catch {
-      setStatus("Impossible de lire la configuration locale.")
+      setStatus(t("extensionConfig.status.readError"))
     } finally {
       hydrated = true
     }
@@ -219,22 +224,22 @@ export async function importConfigFromJsonString(content: string): Promise<void>
   try {
     raw = JSON.parse(content)
   } catch {
-    throw new Error("Le fichier n'est pas un JSON valide.")
+    throw new Error(t("extensionConfig.errors.invalidJson"))
   }
 
   const candidate = isObject(raw) && "config" in raw ? (raw as Record<string, unknown>).config : raw
   const parsed = parsePersistedConfig(candidate)
 
   if (!parsed) {
-    throw new Error("Le schema du fichier est invalide pour cette version.")
+    throw new Error(t("extensionConfig.errors.invalidSchema"))
   }
 
   applyPersistedConfig(parsed)
-  await persistNow("Configuration importee et sauvegardee localement.")
+  await persistNow(t("extensionConfig.status.importedAndSaved"))
 }
 
 function markExportDone(fileName: string): void {
-  setStatus(`Fichier exporte: ${fileName}`)
+  setStatus(t("extensionConfig.status.fileExported", { fileName }))
 }
 
 function resetExtensionConfig(): void {
@@ -247,8 +252,8 @@ function resetExtensionConfig(): void {
     autosave: initialConfigState.autosave,
     cloudSync: initialConfigState.cloudSync,
   })
-  void persistNow("Configuration reinitialisee et sauvegardee localement.").catch(() => {
-    setStatus("Configuration reinitialisee, mais la sauvegarde locale a echoue.")
+  void persistNow(t("extensionConfig.status.resetAndSaved")).catch(() => {
+    setStatus(t("extensionConfig.status.resetButSaveFailed"))
   })
 }
 

@@ -2,6 +2,12 @@ import type { AuditTool, AnalysisResult } from '../../shared/types'
 import { setActive } from '../registry'
 import { findOverflowingElements, serializeElement } from '../../core/dom/utils'
 import { sendToUI } from '../../shared/messages'
+import {
+  hydrateRuntimeLocaleFromStorage,
+  setRuntimeLocale,
+  tRuntime,
+  type AppLocale,
+} from '../../shared/i18n/runtime'
 
 // ─── Presets typographiques ───────────────────────────────────────────────────
 
@@ -75,14 +81,14 @@ async function reportOverflows(): Promise<void> {
   const overflowing = findOverflowingElements(document.body)
   const results: AnalysisResult[] = overflowing.map((el) => ({
     type: 'warning',
-    message: `Contenu débordant détecté (scrollWidth/Height > clientWidth/Height)`,
+    message: tRuntime('tools.typography.overflowDetected'),
     element: serializeElement(el),
   }))
 
   if (results.length === 0) {
     results.push({
       type: 'info',
-      message: 'Aucun débordement de contenu détecté avec les presets actifs.',
+      message: tRuntime('tools.typography.noOverflowDetected'),
     })
   }
 
@@ -104,11 +110,11 @@ const activePresets = new Set<TypoPreset>()
 
 export const typographyTool: AuditTool = {
   id: 'typography',
-  label: 'Stress-test typographique',
-  description:
-    "Applique des presets d'espacement, de police et de taille pour tester la robustesse de la mise en page. Détecte les contenus tronqués ou débordants.",
+  label: tRuntime('tools.typography.label'),
+  description: tRuntime('tools.typography.description'),
 
   async activate(): Promise<void> {
+    await hydrateRuntimeLocaleFromStorage()
     setActive('typography', true)
   },
 
@@ -119,7 +125,12 @@ export const typographyTool: AuditTool = {
   },
 
   async update(options: unknown): Promise<void> {
-    const { presets, analyzeOverflows } = options as TypographyOptions
+    const raw = options as TypographyOptions & { uiLocale?: AppLocale }
+    if (raw.uiLocale === 'fr' || raw.uiLocale === 'en') {
+      setRuntimeLocale(raw.uiLocale)
+    }
+
+    const { presets = [], analyzeOverflows } = raw
     // Activer les nouveaux presets
     for (const preset of presets) {
       if (!activePresets.has(preset)) {

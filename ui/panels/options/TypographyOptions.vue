@@ -1,17 +1,20 @@
 <script lang="ts" setup>
 import { ref, watch } from "vue"
+import { useI18n } from "vue-i18n"
 import type { TypoPreset } from "../../../tools/typography/index"
 
 const emit = defineEmits<{
   update: [options: { presets: TypoPreset[]; analyzeOverflows: boolean }]
 }>()
 
-const presetDefs: { value: TypoPreset; label: string }[] = [
-  { value: "wcag-spacing", label: "Espacement WCAG 1.4.12" },
-  { value: "readable-font", label: "Police lisible (Atkinson)" },
-  { value: "enlarged-text", label: "Texte agrandi ×1.25" },
-  { value: "limited-width", label: "Largeur limitée (65ch)" },
-  { value: "no-justify", label: "Sans justification" },
+const { t } = useI18n()
+
+const presetDefs: { value: TypoPreset; labelKey: string }[] = [
+  { value: "wcag-spacing", labelKey: "typographyOptions.presets.wcagSpacing" },
+  { value: "readable-font", labelKey: "typographyOptions.presets.readableFont" },
+  { value: "enlarged-text", labelKey: "typographyOptions.presets.enlargedText" },
+  { value: "limited-width", labelKey: "typographyOptions.presets.limitedWidth" },
+  { value: "no-justify", labelKey: "typographyOptions.presets.noJustify" },
 ]
 
 const selected = ref<Set<TypoPreset>>(new Set())
@@ -44,7 +47,7 @@ watch(analyzeOverflows, emitUpdate)
         @change="toggle(p.value)"
       />
       <label :for="`typo-${p.value}`" class="form-check-label small">
-        {{ p.label }}
+        {{ t(p.labelKey) }}
       </label>
     </div>
 
@@ -58,7 +61,7 @@ watch(analyzeOverflows, emitUpdate)
         type="checkbox"
       />
       <label for="typo-analyze" class="form-check-label small">
-        Analyser les débordements maintenant
+        {{ t("typographyOptions.analyzeNow") }}
       </label>
     </div>
   </div>

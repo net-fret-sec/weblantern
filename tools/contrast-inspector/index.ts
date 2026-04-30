@@ -19,6 +19,12 @@ import {
 } from '../../core/color/contrast'
 import { serializeElement } from '../../core/dom/utils'
 import { sendToUI } from '../../shared/messages'
+import {
+  hydrateRuntimeLocaleFromStorage,
+  setRuntimeLocale,
+  tRuntime,
+  type AppLocale,
+} from '../../shared/i18n/runtime'
 
 const HIGHLIGHT_STYLE_ID = 'a11y-contrast-highlight'
 const CURSOR_STYLE_ID = 'a11y-contrast-cursor'
@@ -1070,9 +1076,9 @@ async function inspectElement(el: Element): Promise<void> {
     textSampling && !textSampling.usedTextMaskCapture
       ? textSampling.directTextOnly
         ? textSampling.hasAnyText
-          ? "Note: aucun texte direct detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore."
-          : "Note: aucun texte detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore."
-        : "Note: aucun texte detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore."
+          ? tRuntime('tools.contrastInspector.noteNoDirectText')
+          : tRuntime('tools.contrastInspector.noteNoText')
+        : tRuntime('tools.contrastInspector.noteNoText')
       : undefined
 
   const withTextSamplingNote = (message: string): string => {
@@ -1084,7 +1090,7 @@ async function inspectElement(el: Element): Promise<void> {
     results.push({
       type: 'unknown',
       message: withTextSamplingNote(
-        "Arrière-plan transparent jusqu'à la racine — impossible de calculer le contraste automatiquement (fond peut être une image ou un canvas).",
+        tRuntime('tools.contrastInspector.transparentBackground'),
       ),
       element: serializeElement(el),
       preview,
@@ -1095,7 +1101,7 @@ async function inspectElement(el: Element): Promise<void> {
   } else if (!background) {
     results.push({
       type: 'unknown',
-      message: withTextSamplingNote("Couleur d'arrière-plan non détectable."),
+      message: withTextSamplingNote(tRuntime('tools.contrastInspector.backgroundUndetectable')),
       element: serializeElement(el),
       preview,
       analysisPreview,
@@ -1112,7 +1118,10 @@ async function inspectElement(el: Element): Promise<void> {
       results.push({
         type: 'unknown',
         message: withTextSamplingNote(
-          `Couleur non parsable — premier plan: "${foreground}", arrière-plan: "${background}".`,
+          tRuntime('tools.contrastInspector.unparsableColors', {
+            foreground,
+            background,
+          }),
         ),
         element: serializeElement(el),
         preview,
@@ -1185,9 +1194,19 @@ async function inspectElement(el: Element): Promise<void> {
         type: level === 'Fail' ? 'error' : 'info',
         message: withTextSamplingNote(
           usesEstimatedRenderedRatio
-            ? `Ratio rendu estimé: ${ratioStr}:1 — Niveau: ${level} — Couleur: ${foreground} sur ${background}` +
-              (rawRatioStr ? ` (brut: ${rawRatioStr}:1)` : '')
-            : `Ratio: ${ratioStr}:1 — Niveau: ${level} — Couleur: ${foreground} sur ${background}`,
+            ? tRuntime('tools.contrastInspector.estimatedRatioMessage', {
+                ratio: ratioStr,
+                level,
+                foreground,
+                background,
+                raw: rawRatioStr ? ` (${tRuntime('tools.contrastInspector.rawLabel')}: ${rawRatioStr}:1)` : '',
+              })
+            : tRuntime('tools.contrastInspector.ratioMessage', {
+                ratio: ratioStr,
+                level,
+                foreground,
+                background,
+              }),
         ),
         contrast: {
           ratio,
@@ -1278,11 +1297,11 @@ function onEscapeKeyDown(event: KeyboardEvent): void {
 
 export const contrastInspectorTool: AuditTool = {
   id: 'contrast-inspector',
-  label: 'Inspecteur de contraste',
-  description:
-    "Cliquez sur un élément pour analyser son contraste texte/fond. Utilise les couleurs calculées (CSS computed styles). Ne gère pas les images de fond ou les canvas.",
+  label: tRuntime('tools.contrastInspector.label'),
+  description: tRuntime('tools.contrastInspector.description'),
 
   async activate(): Promise<void> {
+    await hydrateRuntimeLocaleFromStorage()
     await deactivateContrastInspector(false)
     isContrastInspectorActive = true
     setActive('contrast-inspector', true)
@@ -1298,6 +1317,10 @@ export const contrastInspectorTool: AuditTool = {
   async update(options: unknown): Promise<void> {
     if (typeof options !== 'object' || options === null) return
     const raw = options as Record<string, unknown>
+
+    if (raw.uiLocale === 'fr' || raw.uiLocale === 'en') {
+      setRuntimeLocale(raw.uiLocale as AppLocale)
+    }
 
     const nextHighlightColor = normalizeHighlightColor(raw.highlightColor)
     if (nextHighlightColor) {
