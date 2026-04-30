@@ -29,7 +29,9 @@ export interface AnalysisResult {
   element?: SerializedElement
   contrast?: ContrastResultMeta
   preview?: ElementPreview
-  renderedColors?: RenderedColorSample[]
+  analysisPreview?: ElementPreview
+  maskedAnalysisPreview?: ElementPreview
+  renderedPalette?: RenderedPaletteMeta
 }
 
 export interface ElementPreview {
@@ -42,6 +44,25 @@ export interface RenderedColorSample {
   rgb: string
   hex: string
   percentage: number
+}
+
+export interface RenderedPaletteMeta {
+  simplified: RenderedColorSample[]
+  adaptive: RenderedColorSample[]
+  selectedCount: number
+  complexity: 'simple' | 'complex'
+  normalizedError: number
+  debug?: RenderedPaletteDebugMeta
+}
+
+export interface RenderedPaletteDebugMeta {
+  twoColorError: number
+  selectedError: number
+  improvement: number
+  minorColorShare: number
+  forcedSimplified: boolean
+  usedTextMask?: boolean
+  maskCoverage?: number
 }
 
 export interface ContrastResultMeta {

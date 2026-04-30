@@ -17,7 +17,7 @@ export default defineConfig({
     },
   },
   manifest: {
-    name: 'Aide a11y',
+    name: 'A11y Buddy',
     description: "Outil d'assistance à l'évaluation humaine de l'accessibilité web",
     version: '0.1.0',
     icons: {

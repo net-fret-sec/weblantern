@@ -24,6 +24,11 @@ export interface GetToolStatesMessage {
   type: 'GET_TOOL_STATES'
 }
 
+export interface RequestPageFocusMessage {
+  type: 'REQUEST_PAGE_FOCUS'
+  toolId: ToolId
+}
+
 // ─── Messages Content → UI ───────────────────────────────────────────────────
 
 export interface ToolStatesResponse {
@@ -46,6 +51,14 @@ export interface FocusEventMessage {
   isInViewport: boolean
 }
 
+export interface FocusTrackingStoppedMessage {
+  type: 'FOCUS_TRACKING_STOPPED'
+}
+
+export interface ContrastInspectorStoppedMessage {
+  type: 'CONTRAST_INSPECTOR_STOPPED'
+}
+
 // ─── Union types ─────────────────────────────────────────────────────────────
 
 export type ContentMessage =
@@ -53,11 +66,14 @@ export type ContentMessage =
   | DeactivateToolMessage
   | UpdateToolMessage
   | GetToolStatesMessage
+  | RequestPageFocusMessage
 
 export type UIMessage =
   | ToolStatesResponse
   | ToolResultMessage
   | FocusEventMessage
+  | FocusTrackingStoppedMessage
+  | ContrastInspectorStoppedMessage
 
 // ─── Helper d'envoi typé ─────────────────────────────────────────────────────
 

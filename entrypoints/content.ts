@@ -5,6 +5,7 @@ import { typographyTool } from '../tools/typography/index'
 import { contrastInspectorTool } from '../tools/contrast-inspector/index'
 import type { ContentMessage } from '../shared/messages'
 import type { ToolId } from '../shared/types'
+import { requestFocusPathHandoff } from '../tools/focus-path/index'
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -42,6 +43,12 @@ async function handleMessage(message: ContentMessage): Promise<unknown> {
 
     case 'GET_TOOL_STATES':
       return { type: 'TOOL_STATES', states: registry.getStates() }
+
+    case 'REQUEST_PAGE_FOCUS':
+      if (message.toolId === 'focus-path') {
+        requestFocusPathHandoff()
+      }
+      return { ok: true }
 
     default:
       return { ok: false, error: 'Unknown message type' }

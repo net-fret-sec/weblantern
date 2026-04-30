@@ -2,6 +2,7 @@
 import type { AnalysisResult } from "../../../shared/types"
 
 defineProps<{ results: AnalysisResult[] }>()
+const showDebug = import.meta.env.DEV
 
 const typeClass: Record<string, string> = {
   info: "text-success",
@@ -74,6 +75,30 @@ function paletteBarStyle(percentage: number): Record<string, string> {
     width: `${Math.max(4, Math.min(100, percentage))}%`,
   }
 }
+
+function isComplex(result: AnalysisResult): boolean {
+  return result.renderedPalette?.complexity === 'complex'
+}
+
+function paletteHeading(result: AnalysisResult): string {
+  if (!result.renderedPalette) return ''
+  return isComplex(result)
+    ? `Palette adaptative (${result.renderedPalette.selectedCount} couleurs)`
+    : 'Palette simplifiée (2 couleurs)'
+}
+
+function activePalette(result: AnalysisResult) {
+  if (!result.renderedPalette) return []
+  return isComplex(result)
+    ? result.renderedPalette.adaptive
+    : result.renderedPalette.simplified
+}
+
+function debugLine(result: AnalysisResult): string {
+  const debug = result.renderedPalette?.debug
+  if (!debug) return 'debug indisponible'
+  return `err2=${debug.twoColorError.toFixed(3)} errK=${debug.selectedError.toFixed(3)} gain=${debug.improvement.toFixed(3)} bruit=${debug.minorColorShare.toFixed(1)}% force2=${debug.forcedSimplified ? 'oui' : 'non'} masque=${debug.usedTextMask ? 'oui' : 'non'} cov=${debug.maskCoverage?.toFixed(1) ?? '0.0'}%`
+}
 </script>
 
 <template>
@@ -94,19 +119,57 @@ function paletteBarStyle(percentage: number): Record<string, string> {
         />
       </div>
 
+      <div v-if="result.analysisPreview?.dataUrl" class="mt-1">
+        <div class="text-body-secondary" style="font-size: 0.66rem">Image d'analyse couleurs (crop strict)</div>
+        <img
+          class="contrast-preview"
+          :src="result.analysisPreview.dataUrl"
+          :alt="`Zone analysée pour extraction couleurs ${result.element?.selector ?? ''}`"
+          loading="lazy"
+        />
+      </div>
+
+      <div v-if="result.maskedAnalysisPreview?.dataUrl" class="mt-1">
+        <div class="text-body-secondary" style="font-size: 0.66rem">Image d'analyse fond seul (texte masqué)</div>
+        <img
+          class="contrast-preview"
+          :src="result.maskedAnalysisPreview.dataUrl"
+          :alt="`Zone analysée avec texte masqué ${result.element?.selector ?? ''}`"
+          loading="lazy"
+        />
+      </div>
+
       <span :class="typeClass[result.type]" class="fw-semibold me-1">
         [{{ typeLabel[result.type] }}]
       </span>
       {{ result.message }}
 
-      <div v-if="result.renderedColors?.length" class="rendered-palette mt-2">
+      <div v-if="result.renderedPalette && activePalette(result).length" class="rendered-palette mt-2">
         <div class="text-body-secondary mb-1" style="font-size: 0.68rem">
-          Couleurs rendues (capture)
+          {{ paletteHeading(result) }}
+          <span class="ms-1 rendered-palette-meta">
+            erreur {{ result.renderedPalette.normalizedError.toFixed(3) }}
+          </span>
+        </div>
+
+        <div
+          v-if="isComplex(result)"
+          class="text-body-secondary mb-1"
+          style="font-size: 0.66rem"
+        >
+          Référence 2 couleurs: {{ result.renderedPalette.simplified.map((sample) => sample.hex).join(' / ') }}
+        </div>
+
+        <div
+          v-if="showDebug"
+          class="text-body-secondary mb-1 rendered-debug-line"
+        >
+          {{ debugLine(result) }}
         </div>
 
         <div class="rendered-palette-list">
           <div
-            v-for="(sample, sampleIndex) in result.renderedColors"
+            v-for="(sample, sampleIndex) in activePalette(result)"
             :key="`${i}-rendered-${sampleIndex}`"
             class="rendered-palette-row"
           >
@@ -403,5 +466,14 @@ function paletteBarStyle(percentage: number): Record<string, string> {
   color: rgba(20, 20, 20, 0.75);
   min-width: 2.6rem;
   text-align: right;
+}
+
+.rendered-palette-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.rendered-debug-line {
+  font-size: 0.62rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 </style>

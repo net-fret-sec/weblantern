@@ -2,6 +2,7 @@ import type {
   AuditTool,
   AnalysisResult,
   ElementPreview,
+  RenderedPaletteMeta,
   RenderedColorSample,
 } from '../../shared/types'
 import { setActive } from '../registry'
@@ -18,12 +19,25 @@ import { sendToUI } from '../../shared/messages'
 
 const HIGHLIGHT_STYLE_ID = 'a11y-contrast-highlight'
 const CURSOR_STYLE_ID = 'a11y-contrast-cursor'
+const TEXT_MASK_STYLE_ID = 'a11y-contrast-text-mask'
+const TEXT_MASK_ATTR = 'data-a11y-contrast-text-mask-root'
+const INTERACTIVE_MASK_STYLE_ID = 'a11y-contrast-interactive-mask'
+const INTERACTIVE_MASK_ATTR = 'data-a11y-contrast-interactive-mask-root'
+const FOCUS_PATH_OVERLAY_ID = 'a11y-focus-path-overlay'
 const PREVIEW_PADDING_PX = 12
+const EXTRACTION_INSET_CSS_PX = 1
 const PREVIEW_MAX_WIDTH = 520
 const PREVIEW_MAX_HEIGHT = 320
-const COLOR_BIN_SIZE = 16
-const MAX_RENDERED_COLORS = 8
-const MAX_COLOR_SAMPLES = 12000
+const PRE_QUANT_STEP = 8
+const MAX_COLOR_SAMPLES = 14000
+const MAX_ADAPTIVE_COLORS = 8
+const TARGET_ERROR = 0.025
+const MIN_ERROR_IMPROVEMENT = 0.003
+const SIMPLE_ERROR_TOLERANCE = 0.006
+const MIN_MEANINGFUL_IMPROVEMENT = 0.008
+const MAX_MINOR_COLOR_SHARE = 12
+const TEXT_MASK_DIFF_THRESHOLD = 14
+let isContrastInspectorActive = false
 
 interface CaptureVisibleTabResponse {
   dataUrl?: string
@@ -31,7 +45,22 @@ interface CaptureVisibleTabResponse {
 
 interface CapturedPreviewData {
   preview?: ElementPreview
-  renderedColors: RenderedColorSample[]
+  analysisPreview?: ElementPreview
+  maskedAnalysisPreview?: ElementPreview
+  renderedPalette?: RenderedPaletteMeta
+}
+
+interface PalettePoint {
+  r: number
+  g: number
+  b: number
+  count: number
+}
+
+interface ClusterModel {
+  centers: Array<{ r: number; g: number; b: number }>
+  assignments: number[]
+  rmse: number
 }
 
 function setCursorStyle(): void {
@@ -70,6 +99,107 @@ function removeHighlight(): void {
   document.getElementById(HIGHLIGHT_STYLE_ID)?.remove()
 }
 
+function hasTextContent(el: HTMLElement): boolean {
+  return (el.innerText || el.textContent || '').trim().length > 0
+}
+
+function waitForPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve())
+    })
+  })
+}
+
+function hideFocusPathOverlayForCapture(): () => void {
+  const overlay = document.getElementById(FOCUS_PATH_OVERLAY_ID) as HTMLElement | null
+  if (!overlay) return () => {}
+
+  const previousVisibility = overlay.style.visibility
+  overlay.style.visibility = 'hidden'
+
+  return () => {
+    if (previousVisibility) {
+      overlay.style.visibility = previousVisibility
+      return
+    }
+    overlay.style.removeProperty('visibility')
+  }
+}
+
+function applyTextMask(root: HTMLElement): () => void {
+  document.getElementById(TEXT_MASK_STYLE_ID)?.remove()
+  root.setAttribute(TEXT_MASK_ATTR, 'true')
+
+  const style = document.createElement('style')
+  style.id = TEXT_MASK_STYLE_ID
+  style.textContent = `
+    [${TEXT_MASK_ATTR}],
+    [${TEXT_MASK_ATTR}] * {
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important;
+      caret-color: transparent !important;
+    }
+  `
+  document.head.appendChild(style)
+
+  return () => {
+    root.removeAttribute(TEXT_MASK_ATTR)
+    style.remove()
+  }
+}
+
+function applyInteractiveMask(root: HTMLElement): () => void {
+  document.getElementById(INTERACTIVE_MASK_STYLE_ID)?.remove()
+  root.setAttribute(INTERACTIVE_MASK_ATTR, 'true')
+
+  const style = document.createElement('style')
+  style.id = INTERACTIVE_MASK_STYLE_ID
+  style.textContent = `
+    [${INTERACTIVE_MASK_ATTR}] :is(
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [role="button"],
+      [role="link"],
+      [role="switch"],
+      [role="checkbox"],
+      [role="radio"],
+      [role="slider"],
+      [role="spinbutton"],
+      [role="combobox"],
+      [role="listbox"]
+    ) {
+      background: transparent !important;
+      background-image: none !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      outline: none !important;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      accent-color: transparent !important;
+    }
+
+    [${INTERACTIVE_MASK_ATTR}] :is(input, textarea, select)::placeholder {
+      color: transparent !important;
+    }
+
+    [${INTERACTIVE_MASK_ATTR}] :is(input[type="range"], progress, meter) {
+      color: transparent !important;
+    }
+  `
+  document.head.appendChild(style)
+
+  return () => {
+    root.removeAttribute(INTERACTIVE_MASK_ATTR)
+    style.remove()
+  }
+}
+
 function toSafeInt(value: number): number {
   if (!Number.isFinite(value)) return 0
   return Math.max(0, Math.round(value))
@@ -82,6 +212,15 @@ function loadImage(dataUrl: string): Promise<HTMLImageElement> {
     image.onerror = () => reject(new Error('IMAGE_LOAD_FAILED'))
     image.src = dataUrl
   })
+}
+
+async function captureVisibleTabImage(): Promise<HTMLImageElement | null> {
+  const screenshot = (await browser.runtime.sendMessage({
+    type: 'CAPTURE_VISIBLE_TAB',
+  }).catch(() => null)) as CaptureVisibleTabResponse | null
+
+  if (!screenshot?.dataUrl) return null
+  return loadImage(screenshot.dataUrl).catch(() => null)
 }
 
 function createCanvas(width: number, height: number): HTMLCanvasElement {
@@ -100,14 +239,34 @@ function getHiQualityContext(canvas: HTMLCanvasElement): CanvasRenderingContext2
 }
 
 function quantizeChannel(channel: number): number {
-  return Math.max(0, Math.min(255, Math.round(channel / COLOR_BIN_SIZE) * COLOR_BIN_SIZE))
+  return Math.max(0, Math.min(255, Math.round(channel / PRE_QUANT_STEP) * PRE_QUANT_STEP))
 }
 
 function toHex(channel: number): string {
   return channel.toString(16).padStart(2, '0')
 }
 
-function extractRenderedColors(canvas: HTMLCanvasElement): RenderedColorSample[] {
+function addPalettePoint(
+  buckets: Map<string, PalettePoint>,
+  r: number,
+  g: number,
+  b: number,
+): void {
+  const qr = quantizeChannel(r)
+  const qg = quantizeChannel(g)
+  const qb = quantizeChannel(b)
+  const key = `${qr}-${qg}-${qb}`
+  const current = buckets.get(key)
+
+  if (current) {
+    current.count += 1
+    return
+  }
+
+  buckets.set(key, { r: qr, g: qg, b: qb, count: 1 })
+}
+
+function extractPalettePoints(canvas: HTMLCanvasElement): PalettePoint[] {
   const context = canvas.getContext('2d', { willReadFrequently: true })
   if (!context) return []
 
@@ -117,8 +276,7 @@ function extractRenderedColors(canvas: HTMLCanvasElement): RenderedColorSample[]
   const imageData = context.getImageData(0, 0, width, height)
   const totalPixels = width * height
   const samplingStep = Math.max(1, Math.ceil(Math.sqrt(totalPixels / MAX_COLOR_SAMPLES)))
-  const buckets = new Map<string, { r: number; g: number; b: number; count: number }>()
-  let sampledCount = 0
+  const buckets = new Map<string, PalettePoint>()
 
   for (let y = 0; y < height; y += samplingStep) {
     for (let x = 0; x < width; x += samplingStep) {
@@ -126,35 +284,328 @@ function extractRenderedColors(canvas: HTMLCanvasElement): RenderedColorSample[]
       const alpha = imageData.data[i + 3]
       if (alpha < 10) continue
 
-      const r = quantizeChannel(imageData.data[i])
-      const g = quantizeChannel(imageData.data[i + 1])
-      const b = quantizeChannel(imageData.data[i + 2])
-      const key = `${r}-${g}-${b}`
-      const current = buckets.get(key)
-
-      if (current) {
-        current.count += 1
-      } else {
-        buckets.set(key, { r, g, b, count: 1 })
-      }
-
-      sampledCount += 1
+      addPalettePoint(
+        buckets,
+        imageData.data[i],
+        imageData.data[i + 1],
+        imageData.data[i + 2],
+      )
     }
   }
 
-  if (sampledCount === 0 || buckets.size === 0) return []
-
   return [...buckets.values()]
-    .sort((a, b) => b.count - a.count)
-    .slice(0, MAX_RENDERED_COLORS)
-    .map((entry) => {
-      const hex = `#${toHex(entry.r)}${toHex(entry.g)}${toHex(entry.b)}`
+}
+
+function squaredDistance(
+  a: { r: number; g: number; b: number },
+  b: { r: number; g: number; b: number },
+): number {
+  const dr = a.r - b.r
+  const dg = a.g - b.g
+  const db = a.b - b.b
+  return dr * dr + dg * dg + db * db
+}
+
+function initialCenters(points: PalettePoint[], k: number): Array<{ r: number; g: number; b: number }> {
+  const sorted = [...points].sort((a, b) => b.count - a.count)
+  const centers: Array<{ r: number; g: number; b: number }> = []
+
+  for (const point of sorted) {
+    if (centers.length === 0) {
+      centers.push({ r: point.r, g: point.g, b: point.b })
+    } else {
+      const isFarEnough = centers.every((center) => squaredDistance(center, point) > 144)
+      if (isFarEnough) {
+        centers.push({ r: point.r, g: point.g, b: point.b })
+      }
+    }
+    if (centers.length >= k) break
+  }
+
+  while (centers.length < k) {
+    const fallback = sorted[centers.length % sorted.length]
+    centers.push({ r: fallback.r, g: fallback.g, b: fallback.b })
+  }
+
+  return centers
+}
+
+function weightedKMeans(points: PalettePoint[], k: number): ClusterModel {
+  const maxIterations = 14
+  const centers = initialCenters(points, k)
+  const assignments = new Array<number>(points.length).fill(0)
+
+  for (let iteration = 0; iteration < maxIterations; iteration += 1) {
+    let hasChanged = false
+
+    for (let i = 0; i < points.length; i += 1) {
+      const point = points[i]
+      let bestCluster = 0
+      let bestDistance = Number.POSITIVE_INFINITY
+
+      for (let c = 0; c < centers.length; c += 1) {
+        const distance = squaredDistance(point, centers[c])
+        if (distance < bestDistance) {
+          bestDistance = distance
+          bestCluster = c
+        }
+      }
+
+      if (assignments[i] !== bestCluster) {
+        hasChanged = true
+        assignments[i] = bestCluster
+      }
+    }
+
+    const sums = centers.map(() => ({ r: 0, g: 0, b: 0, w: 0 }))
+
+    for (let i = 0; i < points.length; i += 1) {
+      const point = points[i]
+      const target = sums[assignments[i]]
+      target.r += point.r * point.count
+      target.g += point.g * point.count
+      target.b += point.b * point.count
+      target.w += point.count
+    }
+
+    for (let c = 0; c < centers.length; c += 1) {
+      const sum = sums[c]
+      if (sum.w === 0) continue
+      centers[c] = {
+        r: sum.r / sum.w,
+        g: sum.g / sum.w,
+        b: sum.b / sum.w,
+      }
+    }
+
+    if (!hasChanged) break
+  }
+
+  let weightedDistance = 0
+  let totalWeight = 0
+
+  for (let i = 0; i < points.length; i += 1) {
+    const point = points[i]
+    const center = centers[assignments[i]]
+    weightedDistance += squaredDistance(point, center) * point.count
+    totalWeight += point.count
+  }
+
+  const rmse = totalWeight > 0
+    ? Math.sqrt(weightedDistance / totalWeight) / Math.sqrt(3 * 255 * 255)
+    : 0
+
+  return { centers, assignments, rmse }
+}
+
+function samplesFromModel(points: PalettePoint[], model: ClusterModel): RenderedColorSample[] {
+  const weights = new Array<number>(model.centers.length).fill(0)
+  let total = 0
+
+  for (let i = 0; i < points.length; i += 1) {
+    const cluster = model.assignments[i]
+    weights[cluster] += points[i].count
+    total += points[i].count
+  }
+
+  if (total === 0) return []
+
+  return model.centers
+    .map((center, index) => {
+      const r = Math.round(center.r)
+      const g = Math.round(center.g)
+      const b = Math.round(center.b)
       return {
-        rgb: `rgb(${entry.r}, ${entry.g}, ${entry.b})`,
-        hex,
-        percentage: (entry.count / sampledCount) * 100,
+        rgb: `rgb(${r}, ${g}, ${b})`,
+        hex: `#${toHex(r)}${toHex(g)}${toHex(b)}`,
+        percentage: (weights[index] / total) * 100,
       }
     })
+    .filter((sample) => sample.percentage >= 0.35)
+    .sort((a, b) => b.percentage - a.percentage)
+}
+
+function buildRenderedPalette(points: PalettePoint[]): RenderedPaletteMeta | undefined {
+  if (points.length === 0) return undefined
+
+  const twoColorModel = weightedKMeans(points, 2)
+  const simplified = samplesFromModel(points, twoColorModel)
+
+  let selectedModel = twoColorModel
+  let selectedCount = 2
+  let previousRmse = twoColorModel.rmse
+
+  for (let k = 3; k <= Math.min(MAX_ADAPTIVE_COLORS, points.length); k += 1) {
+    if (selectedModel.rmse <= TARGET_ERROR) break
+
+    const model = weightedKMeans(points, k)
+    const improvement = previousRmse - model.rmse
+    selectedModel = model
+    selectedCount = k
+
+    if (model.rmse <= TARGET_ERROR || improvement <= MIN_ERROR_IMPROVEMENT) {
+      break
+    }
+
+    previousRmse = model.rmse
+  }
+
+  const adaptiveCandidate = samplesFromModel(points, selectedModel)
+  const twoColorImprovement = twoColorModel.rmse - selectedModel.rmse
+  const minorColorShare = adaptiveCandidate
+    .slice(2)
+    .reduce((sum, sample) => sum + sample.percentage, 0)
+
+  const shouldKeepSimplified =
+    selectedCount > 2 &&
+    twoColorModel.rmse <= TARGET_ERROR + SIMPLE_ERROR_TOLERANCE &&
+    (twoColorImprovement < MIN_MEANINGFUL_IMPROVEMENT || minorColorShare <= MAX_MINOR_COLOR_SHARE)
+
+  const adaptive = shouldKeepSimplified ? simplified : adaptiveCandidate
+  const normalizedError = shouldKeepSimplified ? twoColorModel.rmse : selectedModel.rmse
+  const finalSelectedCount = shouldKeepSimplified ? 2 : selectedCount
+  const complexity = finalSelectedCount <= 2 || normalizedError <= TARGET_ERROR
+    ? 'simple'
+    : 'complex'
+
+  return {
+    simplified,
+    adaptive,
+    selectedCount: finalSelectedCount,
+    complexity,
+    normalizedError: Number(normalizedError.toFixed(4)),
+    debug: {
+      twoColorError: Number(twoColorModel.rmse.toFixed(4)),
+      selectedError: Number(selectedModel.rmse.toFixed(4)),
+      improvement: Number(twoColorImprovement.toFixed(4)),
+      minorColorShare: Number(minorColorShare.toFixed(2)),
+      forcedSimplified: shouldKeepSimplified,
+    },
+  }
+}
+
+function parseRgbSample(sample: RenderedColorSample): { r: number; g: number; b: number } {
+  const match = sample.rgb.match(/rgb\((\d+), (\d+), (\d+)\)/)
+  if (!match) return { r: 0, g: 0, b: 0 }
+  return {
+    r: Number(match[1]),
+    g: Number(match[2]),
+    b: Number(match[3]),
+  }
+}
+
+function buildMaskedTextPalette(
+  sourceCanvas: HTMLCanvasElement,
+  maskedCanvas: HTMLCanvasElement,
+): RenderedPaletteMeta | undefined {
+  if (
+    sourceCanvas.width !== maskedCanvas.width ||
+    sourceCanvas.height !== maskedCanvas.height
+  ) {
+    return undefined
+  }
+
+  const sourceContext = sourceCanvas.getContext('2d', { willReadFrequently: true })
+  const maskedContext = maskedCanvas.getContext('2d', { willReadFrequently: true })
+  if (!sourceContext || !maskedContext) return undefined
+
+  const { width, height } = sourceCanvas
+  const sourceData = sourceContext.getImageData(0, 0, width, height).data
+  const maskedData = maskedContext.getImageData(0, 0, width, height).data
+  const totalPixels = width * height
+  const samplingStep = Math.max(1, Math.ceil(Math.sqrt(totalPixels / MAX_COLOR_SAMPLES)))
+  const foregroundBuckets = new Map<string, PalettePoint>()
+  const backgroundBuckets = new Map<string, PalettePoint>()
+  let sampledCount = 0
+  let changedCount = 0
+  const thresholdSq = TEXT_MASK_DIFF_THRESHOLD * TEXT_MASK_DIFF_THRESHOLD * 3
+
+  for (let y = 0; y < height; y += samplingStep) {
+    for (let x = 0; x < width; x += samplingStep) {
+      const i = (y * width + x) * 4
+      if (maskedData[i + 3] < 10) continue
+
+      sampledCount += 1
+      addPalettePoint(
+        backgroundBuckets,
+        maskedData[i],
+        maskedData[i + 1],
+        maskedData[i + 2],
+      )
+
+      const diff =
+        (sourceData[i] - maskedData[i]) * (sourceData[i] - maskedData[i]) +
+        (sourceData[i + 1] - maskedData[i + 1]) * (sourceData[i + 1] - maskedData[i + 1]) +
+        (sourceData[i + 2] - maskedData[i + 2]) * (sourceData[i + 2] - maskedData[i + 2])
+
+      if (diff < thresholdSq) continue
+
+      changedCount += 1
+      addPalettePoint(
+        foregroundBuckets,
+        sourceData[i],
+        sourceData[i + 1],
+        sourceData[i + 2],
+      )
+    }
+  }
+
+  if (sampledCount === 0 || changedCount === 0) return undefined
+
+  const maskCoverage = (changedCount / sampledCount) * 100
+  if (maskCoverage < 0.4) return undefined
+
+  const backgroundPalette = buildRenderedPalette([...backgroundBuckets.values()])
+  const foregroundPalette = buildRenderedPalette([...foregroundBuckets.values()])
+  if (!backgroundPalette || !foregroundPalette) return undefined
+
+  const backgroundPrimary = backgroundPalette.simplified[0] ?? backgroundPalette.adaptive[0]
+  if (!backgroundPrimary) return undefined
+
+  const backgroundRgb = parseRgbSample(backgroundPrimary)
+  const foregroundPrimary = [...foregroundPalette.adaptive, ...foregroundPalette.simplified]
+    .sort((a, b) => {
+      const aDistance = squaredDistance(parseRgbSample(a), backgroundRgb)
+      const bDistance = squaredDistance(parseRgbSample(b), backgroundRgb)
+      return bDistance - aDistance
+    })[0]
+
+  if (!foregroundPrimary) return undefined
+
+  const textShare = (changedCount / sampledCount) * 100
+  const backgroundShare = Math.max(0, 100 - textShare)
+  const simplified = [
+    { ...backgroundPrimary, percentage: Number(backgroundShare.toFixed(1)) },
+    { ...foregroundPrimary, percentage: Number(textShare.toFixed(1)) },
+  ].sort((a, b) => b.percentage - a.percentage)
+
+  const adaptiveBackground = backgroundPalette.adaptive.length > 0
+    ? backgroundPalette.adaptive
+    : backgroundPalette.simplified
+  const adaptive = [
+    ...adaptiveBackground.map((sample) => ({
+      ...sample,
+      percentage: Number(((sample.percentage / 100) * backgroundShare).toFixed(1)),
+    })),
+    { ...foregroundPrimary, percentage: Number(textShare.toFixed(1)) },
+  ].filter((sample) => sample.percentage >= 0.35)
+
+  return {
+    simplified,
+    adaptive,
+    selectedCount: adaptive.length,
+    complexity: adaptive.length <= 2 ? 'simple' : 'complex',
+    normalizedError: Number(backgroundPalette.normalizedError.toFixed(4)),
+    debug: {
+      twoColorError: Number(backgroundPalette.debug?.twoColorError?.toFixed(4) ?? backgroundPalette.normalizedError.toFixed(4)),
+      selectedError: Number(backgroundPalette.debug?.selectedError?.toFixed(4) ?? backgroundPalette.normalizedError.toFixed(4)),
+      improvement: Number(backgroundPalette.debug?.improvement?.toFixed(4) ?? 0),
+      minorColorShare: Number(backgroundPalette.debug?.minorColorShare?.toFixed(2) ?? 0),
+      forcedSimplified: adaptive.length <= 2,
+      usedTextMask: true,
+      maskCoverage: Number(maskCoverage.toFixed(2)),
+    },
+  }
 }
 
 function cropImageToCanvas(
@@ -239,75 +690,177 @@ function drawDownscaledCrop(
   return finalCanvas
 }
 
+function canvasToPreview(
+  sourceCanvas: HTMLCanvasElement,
+  maxWidth: number,
+  maxHeight: number,
+): ElementPreview | undefined {
+  const scale = Math.min(
+    1,
+    maxWidth / sourceCanvas.width,
+    maxHeight / sourceCanvas.height,
+  )
+  const outputWidth = Math.max(1, Math.round(sourceCanvas.width * scale))
+  const outputHeight = Math.max(1, Math.round(sourceCanvas.height * scale))
+
+  const renderedCanvas = drawDownscaledCrop(sourceCanvas, outputWidth, outputHeight)
+  if (!renderedCanvas) return undefined
+
+  return {
+    dataUrl: renderedCanvas.toDataURL('image/png'),
+    width: outputWidth,
+    height: outputHeight,
+  }
+}
+
 async function captureElementPreview(el: Element): Promise<CapturedPreviewData> {
-  if (!(el instanceof HTMLElement)) return { renderedColors: [] }
+  if (!(el instanceof HTMLElement)) return {}
 
   const rect = el.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) {
-    return { renderedColors: [] }
+    return {}
   }
 
-  const screenshot = (await browser.runtime.sendMessage({
-    type: 'CAPTURE_VISIBLE_TAB',
-  }).catch(() => null)) as CaptureVisibleTabResponse | null
+  const cleanupInteractiveMask = applyInteractiveMask(el)
+  await waitForPaint()
 
-  if (!screenshot?.dataUrl) return { renderedColors: [] }
+  try {
+    const image = await captureVisibleTabImage()
+    if (!image) return {}
 
-  const image = await loadImage(screenshot.dataUrl).catch(() => null)
-  if (!image) return { renderedColors: [] }
+    let maskedImage: HTMLImageElement | null = null
+    if (hasTextContent(el)) {
+      const cleanup = applyTextMask(el)
+      try {
+        await waitForPaint()
+        maskedImage = await captureVisibleTabImage()
+      } finally {
+        cleanup()
+        await waitForPaint()
+      }
+    }
 
-  const dpr = Math.max(1, window.devicePixelRatio || 1)
-  const padding = PREVIEW_PADDING_PX * dpr
-  const sx = toSafeInt(rect.left * dpr - padding)
-  const sy = toSafeInt(rect.top * dpr - padding)
-  const sw = toSafeInt(rect.width * dpr + padding * 2)
-  const sh = toSafeInt(rect.height * dpr + padding * 2)
+    const dpr = Math.max(1, window.devicePixelRatio || 1)
+    const padding = PREVIEW_PADDING_PX * dpr
+    const inset = EXTRACTION_INSET_CSS_PX * dpr
 
-  const srcX = Math.min(Math.max(0, sx), image.naturalWidth)
-  const srcY = Math.min(Math.max(0, sy), image.naturalHeight)
-  const srcWidth = Math.max(0, Math.min(sw, image.naturalWidth - srcX))
-  const srcHeight = Math.max(0, Math.min(sh, image.naturalHeight - srcY))
+    const previewSx = toSafeInt(rect.left * dpr - padding)
+    const previewSy = toSafeInt(rect.top * dpr - padding)
+    const previewSw = toSafeInt(rect.width * dpr + padding * 2)
+    const previewSh = toSafeInt(rect.height * dpr + padding * 2)
 
-  if (srcWidth === 0 || srcHeight === 0) return { renderedColors: [] }
+    const previewSrcX = Math.min(Math.max(0, previewSx), image.naturalWidth)
+    const previewSrcY = Math.min(Math.max(0, previewSy), image.naturalHeight)
+    const previewSrcWidth = Math.max(0, Math.min(previewSw, image.naturalWidth - previewSrcX))
+    const previewSrcHeight = Math.max(0, Math.min(previewSh, image.naturalHeight - previewSrcY))
 
-  const sourceCanvas = cropImageToCanvas(
-    image,
-    srcX,
-    srcY,
-    srcWidth,
-    srcHeight,
-  )
-  if (!sourceCanvas) return { renderedColors: [] }
+    const extractSx = toSafeInt(rect.left * dpr + inset)
+    const extractSy = toSafeInt(rect.top * dpr + inset)
+    const extractSw = toSafeInt(Math.max(1, rect.width * dpr - inset * 2))
+    const extractSh = toSafeInt(Math.max(1, rect.height * dpr - inset * 2))
 
-  const renderedColors = extractRenderedColors(sourceCanvas)
+    const extractSrcX = Math.min(Math.max(0, extractSx), image.naturalWidth)
+    const extractSrcY = Math.min(Math.max(0, extractSy), image.naturalHeight)
+    const extractSrcWidth = Math.max(0, Math.min(extractSw, image.naturalWidth - extractSrcX))
+    const extractSrcHeight = Math.max(0, Math.min(extractSh, image.naturalHeight - extractSrcY))
 
-  const scale = Math.min(
-    1,
-    PREVIEW_MAX_WIDTH / srcWidth,
-    PREVIEW_MAX_HEIGHT / srcHeight,
-  )
-  const outputWidth = Math.max(1, Math.round(srcWidth * scale))
-  const outputHeight = Math.max(1, Math.round(srcHeight * scale))
+    if (extractSrcWidth === 0 || extractSrcHeight === 0) return {}
 
-  const canvas = drawDownscaledCrop(
-    sourceCanvas,
-    outputWidth,
-    outputHeight,
-  )
-  if (!canvas) return { renderedColors }
+    const extractCanvas = cropImageToCanvas(
+      image,
+      extractSrcX,
+      extractSrcY,
+      extractSrcWidth,
+      extractSrcHeight,
+    )
+    if (!extractCanvas) return {}
 
-  return {
-    preview: {
-      dataUrl: canvas.toDataURL('image/png'),
-      width: outputWidth,
-      height: outputHeight,
-    },
-    renderedColors,
+    const analysisPreview = canvasToPreview(
+      extractCanvas,
+      PREVIEW_MAX_WIDTH,
+      PREVIEW_MAX_HEIGHT,
+    )
+
+    const palettePoints = extractPalettePoints(extractCanvas)
+    let maskedAnalysisPreview: ElementPreview | undefined
+    let renderedPalette: RenderedPaletteMeta | undefined
+
+    if (maskedImage) {
+      const maskedExtractCanvas = cropImageToCanvas(
+        maskedImage,
+        extractSrcX,
+        extractSrcY,
+        extractSrcWidth,
+        extractSrcHeight,
+      )
+
+      if (maskedExtractCanvas) {
+        maskedAnalysisPreview = canvasToPreview(
+          maskedExtractCanvas,
+          PREVIEW_MAX_WIDTH,
+          PREVIEW_MAX_HEIGHT,
+        )
+        renderedPalette = buildMaskedTextPalette(extractCanvas, maskedExtractCanvas)
+      }
+    }
+
+    if (!renderedPalette) {
+      renderedPalette = buildRenderedPalette(palettePoints)
+    }
+
+    if (previewSrcWidth === 0 || previewSrcHeight === 0) {
+      return { analysisPreview, maskedAnalysisPreview, renderedPalette }
+    }
+
+    const previewSourceCanvas = cropImageToCanvas(
+      image,
+      previewSrcX,
+      previewSrcY,
+      previewSrcWidth,
+      previewSrcHeight,
+    )
+
+    if (!previewSourceCanvas) {
+      return { analysisPreview, maskedAnalysisPreview, renderedPalette }
+    }
+
+    const preview = canvasToPreview(
+      previewSourceCanvas,
+      PREVIEW_MAX_WIDTH,
+      PREVIEW_MAX_HEIGHT,
+    )
+
+    return {
+      preview,
+      analysisPreview,
+      maskedAnalysisPreview,
+      renderedPalette,
+    }
+  } finally {
+    cleanupInteractiveMask()
+    await waitForPaint()
   }
 }
 
 async function inspectElement(el: Element): Promise<void> {
-  const { preview, renderedColors } = await captureElementPreview(el)
+  removeHighlight()
+  const restoreFocusPathOverlay = hideFocusPathOverlayForCapture()
+  let preview: ElementPreview | undefined
+  let analysisPreview: ElementPreview | undefined
+  let maskedAnalysisPreview: ElementPreview | undefined
+  let renderedPalette: RenderedPaletteMeta | undefined
+
+  try {
+    ;({
+      preview,
+      analysisPreview,
+      maskedAnalysisPreview,
+      renderedPalette,
+    } = await captureElementPreview(el))
+  } finally {
+    restoreFocusPathOverlay()
+  }
+
   highlightElement(el)
 
   const { foreground, background, backgroundLayers, backgroundIsTransparent } =
@@ -322,7 +875,9 @@ async function inspectElement(el: Element): Promise<void> {
         "Arrière-plan transparent jusqu'à la racine — impossible de calculer le contraste automatiquement (fond peut être une image ou un canvas).",
       element: serializeElement(el),
       preview,
-      renderedColors,
+      analysisPreview,
+      maskedAnalysisPreview,
+      renderedPalette,
     })
   } else if (!background) {
     results.push({
@@ -330,7 +885,9 @@ async function inspectElement(el: Element): Promise<void> {
       message: "Couleur d'arrière-plan non détectable.",
       element: serializeElement(el),
       preview,
-      renderedColors,
+      analysisPreview,
+      maskedAnalysisPreview,
+      renderedPalette,
     })
   } else {
     const rawRatio = contrastRatio(foreground, background)
@@ -343,7 +900,9 @@ async function inspectElement(el: Element): Promise<void> {
         message: `Couleur non parsable — premier plan: "${foreground}", arrière-plan: "${background}".`,
         element: serializeElement(el),
         preview,
-        renderedColors,
+        analysisPreview,
+        maskedAnalysisPreview,
+        renderedPalette,
       })
     } else {
       const large = isLargeText(el)
@@ -374,7 +933,9 @@ async function inspectElement(el: Element): Promise<void> {
         },
         element: serializeElement(el),
         preview,
-        renderedColors,
+        analysisPreview,
+        maskedAnalysisPreview,
+        renderedPalette,
       })
     }
   }
@@ -389,10 +950,41 @@ async function inspectElement(el: Element): Promise<void> {
 // ─── Outil ───────────────────────────────────────────────────────────────────
 
 function onClick(event: MouseEvent): void {
+  if (!isContrastInspectorActive) return
   if (!(event.target instanceof Element)) return
   event.preventDefault()
   event.stopPropagation()
   inspectElement(event.target)
+}
+
+function removeEscapeListener(): void {
+  document.removeEventListener('keydown', onEscapeKeyDown, true)
+}
+
+async function deactivateContrastInspector(notifyUI = false): Promise<void> {
+  if (!isContrastInspectorActive) return
+
+  isContrastInspectorActive = false
+  setActive('contrast-inspector', false)
+  removeCursorStyle()
+  removeHighlight()
+  document.removeEventListener('click', onClick, true)
+  removeEscapeListener()
+
+  if (notifyUI) {
+    await sendToUI({ type: 'CONTRAST_INSPECTOR_STOPPED' }).catch(() => {
+      // L'UI n'est peut-être pas ouverte.
+    })
+  }
+}
+
+function onEscapeKeyDown(event: KeyboardEvent): void {
+  if (!isContrastInspectorActive) return
+  if (event.key !== 'Escape') return
+
+  event.preventDefault()
+  event.stopPropagation()
+  void deactivateContrastInspector(true)
 }
 
 export const contrastInspectorTool: AuditTool = {
@@ -402,15 +994,15 @@ export const contrastInspectorTool: AuditTool = {
     "Cliquez sur un élément pour analyser son contraste texte/fond. Utilise les couleurs calculées (CSS computed styles). Ne gère pas les images de fond ou les canvas.",
 
   async activate(): Promise<void> {
+    await deactivateContrastInspector(false)
+    isContrastInspectorActive = true
     setActive('contrast-inspector', true)
     setCursorStyle()
     document.addEventListener('click', onClick, true)
+    document.addEventListener('keydown', onEscapeKeyDown, true)
   },
 
   async deactivate(): Promise<void> {
-    setActive('contrast-inspector', false)
-    removeCursorStyle()
-    removeHighlight()
-    document.removeEventListener('click', onClick, true)
+    await deactivateContrastInspector(false)
   },
 }
