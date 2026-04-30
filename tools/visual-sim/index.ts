@@ -1,5 +1,6 @@
 import type { AuditTool } from '../../shared/types'
 import { setActive } from '../registry'
+import { sendToUI } from '../../shared/messages'
 
 // ─── Presets ─────────────────────────────────────────────────────────────────
 
@@ -16,9 +17,31 @@ export type SimPreset =
   | 'deuteranopia'
   | 'tritanopia'
 
+export type IntensityAdjustableSimPreset =
+  | 'grayscale'
+  | 'low-contrast'
+  | 'blur'
+  | 'tunnel-vision-mouse'
+  | 'peripheral-blur-mouse'
+  | 'glare'
+  | 'floaters'
+
+export type VisualSimIntensityByPreset = Record<IntensityAdjustableSimPreset, number>
+
+const DEFAULT_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
+  grayscale: 0.7,
+  'low-contrast': 0.55,
+  blur: 0.45,
+  'tunnel-vision-mouse': 0.6,
+  'peripheral-blur-mouse': 0.55,
+  glare: 0.5,
+  floaters: 0.5,
+}
+
 export interface VisualSimOptions {
   preset: SimPreset
   intensity?: number // 0–1, défaut 1
+  intensityByPreset?: Partial<VisualSimIntensityByPreset>
   tunnelRadius?: number // 0–1, ouverture du tunnel
   glareStrength?: number // 0–1, voile d'éblouissement
   floaterDensity?: number // 0–1, nombre de floaters
@@ -29,6 +52,7 @@ export interface VisualSimOptions {
 interface ResolvedVisualSimOptions {
   preset: SimPreset
   intensity: number
+  intensityByPreset: VisualSimIntensityByPreset
   tunnelRadius: number
   glareStrength: number
   floaterDensity: number
@@ -102,11 +126,59 @@ function clamp01(value: number | undefined, fallback: number): number {
   return Math.min(1, Math.max(0, resolved))
 }
 
-function normalizeOptions(options: VisualSimOptions): ResolvedVisualSimOptions {
-  const preset = options.preset === 'tunnel-vision' ? 'tunnel-vision-mouse' : options.preset
+function isIntensityAdjustablePreset(
+  preset: SimPreset,
+): preset is IntensityAdjustableSimPreset {
+  return (
+    preset === 'grayscale' ||
+    preset === 'low-contrast' ||
+    preset === 'blur' ||
+    preset === 'tunnel-vision-mouse' ||
+    preset === 'peripheral-blur-mouse' ||
+    preset === 'glare' ||
+    preset === 'floaters'
+  )
+}
+
+function normalizeIntensityByPreset(
+  map: Partial<VisualSimIntensityByPreset> | undefined,
+  fallback: VisualSimIntensityByPreset,
+): VisualSimIntensityByPreset {
+  const normalized: VisualSimIntensityByPreset = { ...fallback }
+  if (!map) return normalized
+
+  for (const preset of Object.keys(DEFAULT_INTENSITY_BY_PRESET) as IntensityAdjustableSimPreset[]) {
+    const value = map[preset]
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      normalized[preset] = clamp01(value, fallback[preset])
+    }
+  }
+
+  return normalized
+}
+
+function normalizeOptions(
+  options: VisualSimOptions,
+  fallbackIntensityByPreset: VisualSimIntensityByPreset,
+): ResolvedVisualSimOptions {
+  const preset = options.preset
+  const intensityByPreset = normalizeIntensityByPreset(
+    options.intensityByPreset,
+    fallbackIntensityByPreset,
+  )
+  const intensityFallback = isIntensityAdjustablePreset(preset)
+    ? intensityByPreset[preset]
+    : 1
+  const intensity = clamp01(options.intensity, intensityFallback)
+
+  if (isIntensityAdjustablePreset(preset)) {
+    intensityByPreset[preset] = intensity
+  }
+
   return {
     preset,
-    intensity: clamp01(options.intensity, 1),
+    intensity,
+    intensityByPreset,
     tunnelRadius: clamp01(options.tunnelRadius, 0.5),
     glareStrength: clamp01(options.glareStrength, 0.65),
     floaterDensity: clamp01(options.floaterDensity, 0.45),
@@ -473,12 +545,41 @@ function removePreset(): void {
 // ─── Outil ───────────────────────────────────────────────────────────────────
 
 let currentPreset: SimPreset = 'none'
+let currentIntensityByPreset: VisualSimIntensityByPreset = { ...DEFAULT_INTENSITY_BY_PRESET }
 let currentIntensity = 1
 let currentTunnelRadius = 0.5
 let currentGlareStrength = 0.65
 let currentFloaterDensity = 0.45
 let currentFloaterSpeed = 0.45
 let currentFloaterOpacity = 0.5
+let isVisualSimActive = false
+
+function removeEscapeListener(): void {
+  document.removeEventListener('keydown', onEscapeKeyDown, true)
+}
+
+async function deactivateVisualSim(notifyUI = false): Promise<void> {
+  const wasActive = isVisualSimActive
+  isVisualSimActive = false
+  setActive('visual-sim', false)
+  removePreset()
+  removeEscapeListener()
+
+  if (notifyUI && wasActive) {
+    await sendToUI({ type: 'VISUAL_SIM_STOPPED' }).catch(() => {
+      // L'UI n'est peut-être pas ouverte.
+    })
+  }
+}
+
+function onEscapeKeyDown(event: KeyboardEvent): void {
+  if (!isVisualSimActive) return
+  if (event.key !== 'Escape') return
+
+  event.preventDefault()
+  event.stopPropagation()
+  void deactivateVisualSim(true)
+}
 
 export const visualSimTool: AuditTool = {
   id: 'visual-sim',
@@ -487,27 +588,34 @@ export const visualSimTool: AuditTool = {
     'Simule des problèmes visuels (daltonisme, faible contraste, flou, vision tunnel). Approximations pédagogiques — non représentatives d\'expériences médicales individuelles.',
 
   async activate(): Promise<void> {
+    await deactivateVisualSim(false)
+    isVisualSimActive = true
     setActive('visual-sim', true)
     applyPreset({
       preset: currentPreset,
       intensity: currentIntensity,
+      intensityByPreset: currentIntensityByPreset,
       tunnelRadius: currentTunnelRadius,
       glareStrength: currentGlareStrength,
       floaterDensity: currentFloaterDensity,
       floaterSpeed: currentFloaterSpeed,
       floaterOpacity: currentFloaterOpacity,
     })
+    document.addEventListener('keydown', onEscapeKeyDown, true)
   },
 
   async deactivate(): Promise<void> {
-    setActive('visual-sim', false)
-    removePreset()
+    await deactivateVisualSim(false)
   },
 
   async update(options: unknown): Promise<void> {
-    const normalized = normalizeOptions(options as VisualSimOptions)
+    const normalized = normalizeOptions(
+      options as VisualSimOptions,
+      currentIntensityByPreset,
+    )
     currentPreset = normalized.preset
     currentIntensity = normalized.intensity
+    currentIntensityByPreset = normalized.intensityByPreset
     currentTunnelRadius = normalized.tunnelRadius
     currentGlareStrength = normalized.glareStrength
     currentFloaterDensity = normalized.floaterDensity
@@ -520,6 +628,7 @@ export const visualSimTool: AuditTool = {
     return {
       preset: currentPreset,
       intensity: currentIntensity,
+      intensityByPreset: currentIntensityByPreset,
       tunnelRadius: currentTunnelRadius,
       glareStrength: currentGlareStrength,
       floaterDensity: currentFloaterDensity,

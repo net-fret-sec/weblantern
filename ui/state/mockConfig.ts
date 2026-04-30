@@ -1,4 +1,5 @@
 import { reactive, watch } from "vue"
+import type { IntensityAdjustableSimPreset, VisualSimIntensityByPreset } from "../../tools/visual-sim/index"
 
 export type MockInterfaceLanguage = "auto" | "fr" | "en" | "es" | "de"
 export type MockPanelDensity = "compact" | "comfortable" | "large"
@@ -7,6 +8,7 @@ export interface ExtensionConfigMockState {
   language: MockInterfaceLanguage
   highlightColor: string
   showKeyboardTabInFocusMarkers: boolean
+  visualSimIntensityByPreset: VisualSimIntensityByPreset
   density: MockPanelDensity
   autosave: boolean
   cloudSync: boolean
@@ -17,9 +19,20 @@ interface PersistedExtensionConfig {
   language: MockInterfaceLanguage
   highlightColor: string
   showKeyboardTabInFocusMarkers: boolean
+  visualSimIntensityByPreset: VisualSimIntensityByPreset
   density: MockPanelDensity
   autosave: boolean
   cloudSync: boolean
+}
+
+const DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
+  grayscale: 0.7,
+  "low-contrast": 0.55,
+  blur: 0.45,
+  "tunnel-vision-mouse": 0.6,
+  "peripheral-blur-mouse": 0.55,
+  glare: 0.5,
+  floaters: 0.5,
 }
 
 export interface ExportedExtensionConfig {
@@ -35,6 +48,7 @@ const initialConfigState: ExtensionConfigMockState = {
   language: "auto",
   highlightColor: "#ffbf47",
   showKeyboardTabInFocusMarkers: false,
+  visualSimIntensityByPreset: { ...DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET },
   density: "comfortable",
   autosave: true,
   cloudSync: false,
@@ -72,11 +86,26 @@ function setStatus(message: string): void {
   mockConfigState.statusMessage = message
 }
 
+function normalizeVisualSimIntensityByPreset(value: unknown): VisualSimIntensityByPreset {
+  const normalized: VisualSimIntensityByPreset = { ...DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET }
+  if (!isObject(value)) return normalized
+
+  for (const preset of Object.keys(DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET) as IntensityAdjustableSimPreset[]) {
+    const raw = value[preset]
+    if (typeof raw === "number" && Number.isFinite(raw)) {
+      normalized[preset] = Math.max(0, Math.min(1, raw))
+    }
+  }
+
+  return normalized
+}
+
 function toPersistedConfig(): PersistedExtensionConfig {
   return {
     language: mockConfigState.language,
     highlightColor: mockConfigState.highlightColor,
     showKeyboardTabInFocusMarkers: mockConfigState.showKeyboardTabInFocusMarkers,
+    visualSimIntensityByPreset: { ...mockConfigState.visualSimIntensityByPreset },
     density: mockConfigState.density,
     autosave: mockConfigState.autosave,
     cloudSync: mockConfigState.cloudSync,
@@ -87,6 +116,7 @@ function applyPersistedConfig(config: PersistedExtensionConfig): void {
   mockConfigState.language = config.language
   mockConfigState.highlightColor = config.highlightColor
   mockConfigState.showKeyboardTabInFocusMarkers = config.showKeyboardTabInFocusMarkers
+  mockConfigState.visualSimIntensityByPreset = { ...config.visualSimIntensityByPreset }
   mockConfigState.density = config.density
   mockConfigState.autosave = config.autosave
   mockConfigState.cloudSync = config.cloudSync
@@ -101,6 +131,7 @@ function parsePersistedConfig(raw: unknown): PersistedExtensionConfig | null {
     typeof raw.showKeyboardTabInFocusMarkers === "boolean"
       ? raw.showKeyboardTabInFocusMarkers
       : null
+  const visualSimIntensityByPreset = normalizeVisualSimIntensityByPreset(raw.visualSimIntensityByPreset)
   const density = isAllowedDensity(raw.density) ? raw.density : null
   const autosave = typeof raw.autosave === "boolean" ? raw.autosave : null
   const cloudSync = typeof raw.cloudSync === "boolean" ? raw.cloudSync : null
@@ -120,6 +151,7 @@ function parsePersistedConfig(raw: unknown): PersistedExtensionConfig | null {
     language,
     highlightColor,
     showKeyboardTabInFocusMarkers,
+    visualSimIntensityByPreset,
     density,
     autosave,
     cloudSync,
@@ -210,6 +242,7 @@ function resetMockConfig(): void {
     language: initialConfigState.language,
     highlightColor: initialConfigState.highlightColor,
     showKeyboardTabInFocusMarkers: initialConfigState.showKeyboardTabInFocusMarkers,
+    visualSimIntensityByPreset: { ...initialConfigState.visualSimIntensityByPreset },
     density: initialConfigState.density,
     autosave: initialConfigState.autosave,
     cloudSync: initialConfigState.cloudSync,
@@ -220,7 +253,7 @@ function resetMockConfig(): void {
 }
 
 watch(
-  () => `${mockConfigState.language}|${mockConfigState.highlightColor}|${mockConfigState.showKeyboardTabInFocusMarkers}|${mockConfigState.density}|${mockConfigState.autosave}|${mockConfigState.cloudSync}`,
+  () => `${mockConfigState.language}|${mockConfigState.highlightColor}|${mockConfigState.showKeyboardTabInFocusMarkers}|${JSON.stringify(mockConfigState.visualSimIntensityByPreset)}|${mockConfigState.density}|${mockConfigState.autosave}|${mockConfigState.cloudSync}`,
   () => {
     schedulePersist()
   },

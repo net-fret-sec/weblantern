@@ -123,4 +123,15 @@ describe('visualSimTool complex presets', () => {
     expect(document.getElementById('a11y-visual-sim-style')).toBeNull()
     expect(document.getElementById('a11y-floater-style')).toBeNull()
   })
+
+  it('desactive la simulation via Escape', async () => {
+    await visualSimTool.activate()
+    await updateTool({ preset: 'tunnel-vision-mouse', intensity: 0.9 })
+    expect(document.getElementById('a11y-tunnel-mouse-overlay')).not.toBeNull()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await Promise.resolve()
+
+    expect(document.getElementById('a11y-tunnel-mouse-overlay')).toBeNull()
+  })
 })

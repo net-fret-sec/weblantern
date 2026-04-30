@@ -59,6 +59,10 @@ export interface ContrastInspectorStoppedMessage {
   type: 'CONTRAST_INSPECTOR_STOPPED'
 }
 
+export interface VisualSimStoppedMessage {
+  type: 'VISUAL_SIM_STOPPED'
+}
+
 // ─── Union types ─────────────────────────────────────────────────────────────
 
 export type ContentMessage =
@@ -74,6 +78,7 @@ export type UIMessage =
   | FocusEventMessage
   | FocusTrackingStoppedMessage
   | ContrastInspectorStoppedMessage
+  | VisualSimStoppedMessage
 
 // ─── Helper d'envoi typé ─────────────────────────────────────────────────────
 

@@ -2,7 +2,11 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue"
 import type { ToolId, ToolState, AnalysisResult } from "../../shared/types"
 import type { UIMessage, FocusEventMessage } from "../../shared/messages"
-import type { SimPreset } from "../../tools/visual-sim/index"
+import type {
+  SimPreset,
+  VisualSimIntensityByPreset,
+  IntensityAdjustableSimPreset,
+} from "../../tools/visual-sim/index"
 import VisualSimOptions from "./options/VisualSimOptions.vue"
 import TypographyOptions from "./options/TypographyOptions.vue"
 import FocusPathResults from "./results/FocusPathResults.vue"
@@ -20,6 +24,7 @@ interface ToolEntry {
 interface VisualSimPanelOptions {
   preset: SimPreset
   intensity: number
+  intensityByPreset: VisualSimIntensityByPreset
   tunnelRadius: number
   glareStrength: number
   floaterDensity: number
@@ -27,18 +32,66 @@ interface VisualSimPanelOptions {
   floaterOpacity: number
 }
 
+const DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
+  grayscale: 0.7,
+  "low-contrast": 0.55,
+  blur: 0.45,
+  "tunnel-vision-mouse": 0.6,
+  "peripheral-blur-mouse": 0.55,
+  glare: 0.5,
+  floaters: 0.5,
+}
+
+function isIntensityAdjustablePreset(
+  preset: SimPreset,
+): preset is IntensityAdjustableSimPreset {
+  return (
+    preset === "grayscale" ||
+    preset === "low-contrast" ||
+    preset === "blur" ||
+    preset === "tunnel-vision-mouse" ||
+    preset === "peripheral-blur-mouse" ||
+    preset === "glare" ||
+    preset === "floaters"
+  )
+}
+
 function clamp01(value: unknown, fallback: number): number {
   if (typeof value !== "number" || Number.isNaN(value)) return fallback
   return Math.max(0, Math.min(1, value))
 }
 
+function normalizeIntensityByPreset(value: unknown): VisualSimIntensityByPreset {
+  const normalized: VisualSimIntensityByPreset = { ...DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET }
+  if (typeof value !== "object" || value == null) return normalized
+
+  for (const preset of Object.keys(DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET) as IntensityAdjustableSimPreset[]) {
+    const raw = (value as Record<string, unknown>)[preset]
+    if (typeof raw === "number" && Number.isFinite(raw)) {
+      normalized[preset] = clamp01(raw, normalized[preset])
+    }
+  }
+
+  return normalized
+}
+
 function normalizeVisualSimOptions(options: Record<string, unknown>): VisualSimPanelOptions | null {
   const preset = options.preset
   if (typeof preset !== "string") return null
+  const intensityByPreset = normalizeIntensityByPreset(options.intensityByPreset)
+  const isAdjustable = isIntensityAdjustablePreset(preset as SimPreset)
+  const intensity = clamp01(
+    options.intensity,
+    isAdjustable ? intensityByPreset[preset as IntensityAdjustableSimPreset] : 1,
+  )
+  if (isAdjustable) {
+    intensityByPreset[preset as IntensityAdjustableSimPreset] = intensity
+  }
 
   return {
     preset: preset as SimPreset,
-    intensity: clamp01(options.intensity, 1),
+    intensity,
+    intensityByPreset,
     tunnelRadius: clamp01(options.tunnelRadius, 0.5),
     glareStrength: clamp01(options.glareStrength, 0.65),
     floaterDensity: clamp01(options.floaterDensity, 0.45),
@@ -63,7 +116,7 @@ const tools = ref<ToolEntry[]>([
   {
     id: "visual-sim",
     label: "Simulation visuelle",
-    description: "Simule des deficiences visuelles (daltonisme, flou, vision tunnel...).",
+    description: "Simule des deficiences visuelles (daltonisme, flou, vision tunnel suivi souris...).",
     active: false,
   },
 ])
@@ -77,7 +130,8 @@ const activeTab = ref<
 const focusPathActive = ref(false)
 const visualSimOptions = ref<VisualSimPanelOptions>({
   preset: "grayscale",
-  intensity: 1,
+  intensity: DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET.grayscale,
+  intensityByPreset: { ...DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET },
   tunnelRadius: 0.5,
   glareStrength: 0.65,
   floaterDensity: 0.45,
@@ -374,6 +428,8 @@ async function handleUpdate(
     const normalized = normalizeVisualSimOptions(options)
     if (normalized) {
       visualSimOptions.value = normalized
+      mockConfigState.visualSimIntensityByPreset = { ...normalized.intensityByPreset }
+      options = { ...normalized }
     }
   }
 
@@ -386,6 +442,16 @@ async function handleUpdate(
   }
 }
 
+function applyVisualSimDefaultsFromConfig(): void {
+  const normalized = normalizeIntensityByPreset(mockConfigState.visualSimIntensityByPreset)
+  const currentPreset = visualSimOptions.value.preset
+  visualSimOptions.value = {
+    ...visualSimOptions.value,
+    intensityByPreset: normalized,
+    intensity: isIntensityAdjustablePreset(currentPreset) ? normalized[currentPreset] : 1,
+  }
+}
+
 function onRuntimeMessage(message: UIMessage): void {
   if (message.type === "FOCUS_EVENT") {
     focusEvents.value.push(message)
@@ -395,6 +461,11 @@ function onRuntimeMessage(message: UIMessage): void {
     const contrastTool = tools.value.find((tool) => tool.id === "contrast-inspector")
     if (contrastTool) {
       contrastTool.active = false
+    }
+  } else if (message.type === "VISUAL_SIM_STOPPED") {
+    const visualSimTool = tools.value.find((tool) => tool.id === "visual-sim")
+    if (visualSimTool) {
+      visualSimTool.active = false
     }
   } else if (message.type === "TOOL_STATES") {
     applyToolStates(message.states)
@@ -431,7 +502,10 @@ onMounted(() => {
   browser.tabs.onUpdated.addListener(onTabUpdated)
   window.addEventListener("keydown", onPanelEscapeKeydown, true)
   void syncToolStatesFromActiveTab()
-  void hydrateMockConfig()
+  void (async () => {
+    await hydrateMockConfig()
+    applyVisualSimDefaultsFromConfig()
+  })()
 })
 
 watch(
@@ -443,6 +517,14 @@ watch(
       showKeyboardTabInFocusMarkers,
     }).catch(() => undefined)
   },
+)
+
+watch(
+  () => mockConfigState.visualSimIntensityByPreset,
+  () => {
+    applyVisualSimDefaultsFromConfig()
+  },
+  { deep: true },
 )
 
 onUnmounted(() => {
@@ -896,7 +978,7 @@ onUnmounted(() => {
           <div>
             <h2 class="fs-6 fw-semibold mb-1">Simulation visuelle</h2>
             <p class="small text-body-secondary mb-0">
-              Simule des deficits visuels (daltonisme, flou, vision tunnel, glare).
+              Simule des deficits visuels (daltonisme, flou, vision tunnel, flou peripherique, glare).
             </p>
           </div>
           <button

@@ -1,10 +1,15 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from "vue"
-import type { SimPreset } from "../../../tools/visual-sim/index"
+import type {
+  SimPreset,
+  VisualSimIntensityByPreset,
+  IntensityAdjustableSimPreset,
+} from "../../../tools/visual-sim/index"
 
 interface VisualSimPanelOptions {
   preset: SimPreset
   intensity: number
+  intensityByPreset?: Partial<VisualSimIntensityByPreset>
   tunnelRadius?: number
   glareStrength?: number
   floaterDensity?: number
@@ -21,6 +26,7 @@ const emit = defineEmits<{
     options: {
       preset: SimPreset
       intensity: number
+      intensityByPreset: VisualSimIntensityByPreset
       tunnelRadius: number
       glareStrength: number
       floaterDensity: number
@@ -37,6 +43,15 @@ const glareStrength = ref(0.65)
 const floaterDensity = ref(0.45)
 const floaterSpeed = ref(0.45)
 const floaterOpacity = ref(0.5)
+const intensityByPreset = ref<VisualSimIntensityByPreset>({
+  grayscale: 0.7,
+  "low-contrast": 0.55,
+  blur: 0.45,
+  "tunnel-vision-mouse": 0.6,
+  "peripheral-blur-mouse": 0.55,
+  glare: 0.5,
+  floaters: 0.5,
+})
 const isHydrating = ref(false)
 
 const presets: { value: SimPreset; label: string }[] = [
@@ -55,8 +70,83 @@ const presets: { value: SimPreset; label: string }[] = [
 const isMouseCenterPreset = computed(
   () => preset.value === "tunnel-vision-mouse" || preset.value === "peripheral-blur-mouse",
 )
+const isColorBlindnessPreset = computed(
+  () =>
+    preset.value === "protanopia" ||
+    preset.value === "deuteranopia" ||
+    preset.value === "tritanopia",
+)
+const isIntensityAdjustable = computed(() => !isColorBlindnessPreset.value)
 const isGlarePreset = computed(() => preset.value === "glare")
 const isFloatersPreset = computed(() => preset.value === "floaters")
+
+const DEFAULT_INTENSITY_BY_PRESET: Record<IntensityAdjustableSimPreset, number> = {
+  grayscale: 1,
+  "low-contrast": 0.5,
+  blur: 0.5,
+  "tunnel-vision-mouse": 0.5,
+  "peripheral-blur-mouse": 0.5,
+  glare: 0.5,
+  floaters: 0.5,
+}
+
+const DEFAULT_TUNNEL_RADIUS_BY_PRESET = {
+  "tunnel-vision-mouse": 0.5,
+  "peripheral-blur-mouse": 0.5,
+} as const
+
+const DEFAULT_NON_ADJUSTABLE_INTENSITY = 1
+const DEFAULT_GLARE_STRENGTH = 0.5
+const DEFAULT_FLOATER_DENSITY = 0.5
+const DEFAULT_FLOATER_SPEED = 0.5
+const DEFAULT_FLOATER_OPACITY = 0.5
+
+function isIntensityAdjustablePreset(
+  candidate: SimPreset,
+): candidate is IntensityAdjustableSimPreset {
+  return (
+    candidate === "grayscale" ||
+    candidate === "low-contrast" ||
+    candidate === "blur" ||
+    candidate === "tunnel-vision-mouse" ||
+    candidate === "peripheral-blur-mouse" ||
+    candidate === "glare" ||
+    candidate === "floaters"
+  )
+}
+
+type ResettableField =
+  | "intensity"
+  | "tunnelRadius"
+  | "glareStrength"
+  | "floaterDensity"
+  | "floaterSpeed"
+  | "floaterOpacity"
+
+function getDefaultIntensityForPreset(value: SimPreset): number {
+  if (!isIntensityAdjustablePreset(value)) return DEFAULT_NON_ADJUSTABLE_INTENSITY
+  return DEFAULT_INTENSITY_BY_PRESET[value]
+}
+
+function getDefaultTunnelRadiusForPreset(value: SimPreset): number {
+  if (value === "tunnel-vision-mouse") return DEFAULT_TUNNEL_RADIUS_BY_PRESET["tunnel-vision-mouse"]
+  if (value === "peripheral-blur-mouse") return DEFAULT_TUNNEL_RADIUS_BY_PRESET["peripheral-blur-mouse"]
+  return 0.5
+}
+
+function resetField(field: ResettableField): void {
+  if (field === "intensity") {
+    intensity.value = getDefaultIntensityForPreset(preset.value)
+    if (isIntensityAdjustablePreset(preset.value)) {
+      intensityByPreset.value[preset.value] = intensity.value
+    }
+  }
+  if (field === "tunnelRadius") tunnelRadius.value = getDefaultTunnelRadiusForPreset(preset.value)
+  if (field === "glareStrength") glareStrength.value = DEFAULT_GLARE_STRENGTH
+  if (field === "floaterDensity") floaterDensity.value = DEFAULT_FLOATER_DENSITY
+  if (field === "floaterSpeed") floaterSpeed.value = DEFAULT_FLOATER_SPEED
+  if (field === "floaterOpacity") floaterOpacity.value = DEFAULT_FLOATER_OPACITY
+}
 
 watch(
   () => props.initialOptions,
@@ -64,17 +154,33 @@ watch(
     if (!options) return
     isHydrating.value = true
     preset.value = options.preset
-    intensity.value = options.intensity
-    tunnelRadius.value = options.tunnelRadius ?? 0.5
-    glareStrength.value = options.glareStrength ?? 0.65
-    floaterDensity.value = options.floaterDensity ?? 0.45
-    floaterSpeed.value = options.floaterSpeed ?? 0.45
-    floaterOpacity.value = options.floaterOpacity ?? 0.5
+    intensityByPreset.value = {
+      ...intensityByPreset.value,
+      ...(options.intensityByPreset ?? {}),
+    }
+    intensity.value = isIntensityAdjustablePreset(options.preset)
+      ? (intensityByPreset.value[options.preset] ?? getDefaultIntensityForPreset(options.preset))
+      : (options.intensity ?? getDefaultIntensityForPreset(options.preset))
+    tunnelRadius.value = options.tunnelRadius ?? getDefaultTunnelRadiusForPreset(options.preset)
+    glareStrength.value = options.glareStrength ?? DEFAULT_GLARE_STRENGTH
+    floaterDensity.value = options.floaterDensity ?? DEFAULT_FLOATER_DENSITY
+    floaterSpeed.value = options.floaterSpeed ?? DEFAULT_FLOATER_SPEED
+    floaterOpacity.value = options.floaterOpacity ?? DEFAULT_FLOATER_OPACITY
     queueMicrotask(() => {
       isHydrating.value = false
     })
   },
   { immediate: true, deep: true },
+)
+
+watch(
+  preset,
+  (nextPreset) => {
+    if (isHydrating.value) return
+    intensity.value = isIntensityAdjustablePreset(nextPreset)
+      ? (intensityByPreset.value[nextPreset] ?? getDefaultIntensityForPreset(nextPreset))
+      : getDefaultIntensityForPreset(nextPreset)
+  },
 )
 
 watch(
@@ -89,9 +195,13 @@ watch(
   ],
   () => {
     if (isHydrating.value) return
+    if (isIntensityAdjustablePreset(preset.value)) {
+      intensityByPreset.value[preset.value] = intensity.value
+    }
     emit("update", {
       preset: preset.value,
       intensity: intensity.value,
+      intensityByPreset: { ...intensityByPreset.value },
       tunnelRadius: tunnelRadius.value,
       glareStrength: glareStrength.value,
       floaterDensity: floaterDensity.value,
@@ -123,23 +233,47 @@ watch(
       </option>
     </select>
 
-    <label for="sim-intensity" class="form-label small mb-1">
-      Intensité : {{ Math.round(intensity * 100) }}%
-    </label>
-    <input
-      id="sim-intensity"
-      v-model.number="intensity"
-      type="range"
-      min="0"
-      max="1"
-      step="0.05"
-      class="form-range"
-    />
+    <template v-if="isIntensityAdjustable">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+        <label for="sim-intensity" class="form-label small mb-0">
+          Intensité : {{ Math.round(intensity * 100) }}%
+        </label>
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0"
+          @click="resetField('intensity')"
+        >
+          Réinitialiser
+        </button>
+      </div>
+      <input
+        id="sim-intensity"
+        v-model.number="intensity"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        class="form-range"
+      />
+    </template>
+
+    <p v-else class="small text-body-secondary mb-2">
+      Intensité non paramétrable pour cette simulation.
+    </p>
 
     <template v-if="isMouseCenterPreset">
-      <label for="sim-tunnel-radius" class="form-label small mb-1">
-        Rayon net central : {{ Math.round(tunnelRadius * 100) }}%
-      </label>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+        <label for="sim-tunnel-radius" class="form-label small mb-0">
+          Rayon net central : {{ Math.round(tunnelRadius * 100) }}%
+        </label>
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0"
+          @click="resetField('tunnelRadius')"
+        >
+          Réinitialiser
+        </button>
+      </div>
       <input
         id="sim-tunnel-radius"
         v-model.number="tunnelRadius"
@@ -152,9 +286,18 @@ watch(
     </template>
 
     <template v-if="isGlarePreset">
-      <label for="sim-glare-strength" class="form-label small mb-1">
-        Force de l'éblouissement : {{ Math.round(glareStrength * 100) }}%
-      </label>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+        <label for="sim-glare-strength" class="form-label small mb-0">
+          Force de l'éblouissement : {{ Math.round(glareStrength * 100) }}%
+        </label>
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0"
+          @click="resetField('glareStrength')"
+        >
+          Réinitialiser
+        </button>
+      </div>
       <input
         id="sim-glare-strength"
         v-model.number="glareStrength"
@@ -167,9 +310,18 @@ watch(
     </template>
 
     <template v-if="isFloatersPreset">
-      <label for="sim-floater-density" class="form-label small mb-1">
-        Densité des floaters : {{ Math.round(floaterDensity * 100) }}%
-      </label>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+        <label for="sim-floater-density" class="form-label small mb-0">
+          Densité des floaters : {{ Math.round(floaterDensity * 100) }}%
+        </label>
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0"
+          @click="resetField('floaterDensity')"
+        >
+          Réinitialiser
+        </button>
+      </div>
       <input
         id="sim-floater-density"
         v-model.number="floaterDensity"
@@ -180,9 +332,18 @@ watch(
         class="form-range"
       />
 
-      <label for="sim-floater-speed" class="form-label small mb-1">
-        Vitesse des floaters : {{ Math.round(floaterSpeed * 100) }}%
-      </label>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+        <label for="sim-floater-speed" class="form-label small mb-0">
+          Vitesse des floaters : {{ Math.round(floaterSpeed * 100) }}%
+        </label>
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0"
+          @click="resetField('floaterSpeed')"
+        >
+          Réinitialiser
+        </button>
+      </div>
       <input
         id="sim-floater-speed"
         v-model.number="floaterSpeed"
@@ -193,9 +354,18 @@ watch(
         class="form-range"
       />
 
-      <label for="sim-floater-opacity" class="form-label small mb-1">
-        Opacité des floaters : {{ Math.round(floaterOpacity * 100) }}%
-      </label>
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+        <label for="sim-floater-opacity" class="form-label small mb-0">
+          Opacité des floaters : {{ Math.round(floaterOpacity * 100) }}%
+        </label>
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0"
+          @click="resetField('floaterOpacity')"
+        >
+          Réinitialiser
+        </button>
+      </div>
       <input
         id="sim-floater-opacity"
         v-model.number="floaterOpacity"
