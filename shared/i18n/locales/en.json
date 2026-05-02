@@ -173,12 +173,26 @@
   },
   "typographyOptions": {
     "analyzeNow": "Analyze overflows now",
-    "presets": {
-      "wcagSpacing": "WCAG 1.4.12 spacing",
-      "readableFont": "Readable font (Atkinson)",
-      "enlargedText": "Enlarged text x1.25",
-      "limitedWidth": "Limited width (65ch)",
-      "noJustify": "No justification"
+    "pickElement": "Pick an element",
+    "pauseTool": "Pause text tool",
+    "noJustify": "No justification",
+    "fontFamily": {
+      "label": "Reading font",
+      "default": "Page default font",
+      "atkinson": "Atkinson Hyperlegible",
+      "lexend": "Lexend"
+    },
+    "textScale": {
+      "label": "Text size: {value}%"
+    },
+    "maxWidth": {
+      "label": "Text blocks max width: {value}ch"
+    },
+    "spacing": {
+      "lineHeight": "Line height: {value}",
+      "letterSpacing": "Letter spacing: {value}em",
+      "wordSpacing": "Word spacing: {value}em",
+      "paragraphSpacing": "Paragraph bottom margin: {value}em"
     }
   },
   "focusPathResults": {
@@ -266,7 +280,8 @@
       "label": "Typography stress test",
       "description": "Applies spacing, font, and size presets to test layout robustness. Detects clipped or overflowing content.",
       "overflowDetected": "Overflowing content detected (scrollWidth/Height > clientWidth/Height)",
-      "noOverflowDetected": "No content overflow detected with active presets."
+      "noOverflowDetected": "No content overflow detected with active settings.",
+      "elementPicked": "Element selected for typography inspection."
     },
     "focusPath": {
       "label": "Focus path",

@@ -15,6 +15,7 @@ import type {
   VisualSimIntensityByPreset,
   IntensityAdjustableSimPreset,
 } from "../../tools/visual-sim/index"
+import type { TypographyOptions as TypographyToolOptions } from "../../tools/typography/index"
 import VisualSimOptions from "./options/VisualSimOptions.vue"
 import TypographyOptions from "./options/TypographyOptions.vue"
 import FocusPathResults from "./results/FocusPathResults.vue"
@@ -45,6 +46,8 @@ interface VisualSimPanelOptions {
 interface ContrastInspectorPanelOptions {
   directTextOnly: boolean
 }
+
+type TypographyPanelAction = "analyze-overflows" | "start-element-pick"
 
 type TopLevelView = "home" | "inspection" | "config"
 type ModuleStatus = "active" | "inactive" | "results" | "attention" | "error"
@@ -102,6 +105,15 @@ function clamp01(value: unknown, fallback: number): number {
   return Math.max(0, Math.min(1, value))
 }
 
+function clamp(value: unknown, fallback: number, min: number, max: number, step?: number): number {
+  if (typeof value !== "number" || Number.isNaN(value)) return fallback
+  const clamped = Math.max(min, Math.min(max, value))
+  if (typeof step === "number" && step > 0) {
+    return Number((Math.round(clamped / step) * step).toFixed(2))
+  }
+  return clamped
+}
+
 function normalizeIntensityByPreset(value: unknown): VisualSimIntensityByPreset {
   const normalized: VisualSimIntensityByPreset = { ...DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET }
   if (typeof value !== "object" || value == null) return normalized
@@ -138,6 +150,26 @@ function normalizeVisualSimOptions(options: Record<string, unknown>): VisualSimP
     floaterDensity: clamp01(options.floaterDensity, 0.45),
     floaterSpeed: clamp01(options.floaterSpeed, 0.45),
     floaterOpacity: clamp01(options.floaterOpacity, 0.5),
+  }
+}
+
+function normalizeTypographyOptions(options: Record<string, unknown>): TypographyToolOptions {
+  const rawFontFamily = options.fontFamily
+  const fontFamily =
+    rawFontFamily === "default" || rawFontFamily === "atkinson" || rawFontFamily === "lexend"
+      ? rawFontFamily
+      : "default"
+
+  return {
+    textScalePercent: clamp(options.textScalePercent, 100, 100, 200, 25),
+    maxWidthCh: clamp(options.maxWidthCh, 65, 45, 85, 5),
+    fontFamily,
+    lineHeight: clamp(options.lineHeight, 1.5, 1.2, 2.2, 0.05),
+    letterSpacingEm: clamp(options.letterSpacingEm, 0.12, 0, 0.25, 0.01),
+    wordSpacingEm: clamp(options.wordSpacingEm, 0.16, 0, 0.5, 0.01),
+    paragraphSpacingEm: clamp(options.paragraphSpacingEm, 2, 0, 3, 0.1),
+    noJustify: typeof options.noJustify === "boolean" ? options.noJustify : false,
+    paused: typeof options.paused === "boolean" ? options.paused : false,
   }
 }
 
@@ -188,6 +220,17 @@ const visualSimOptions = ref<VisualSimPanelOptions>({
 })
 const contrastInspectorOptions = ref<ContrastInspectorPanelOptions>({
   directTextOnly: true,
+})
+const typographyPanelOptions = ref<TypographyToolOptions>({
+  textScalePercent: 100,
+  maxWidthCh: 65,
+  fontFamily: "default",
+  lineHeight: 1.5,
+  letterSpacingEm: 0.12,
+  wordSpacingEm: 0.16,
+  paragraphSpacingEm: 2,
+  noJustify: false,
+  paused: false,
 })
 const toolActionError = ref<string | null>(null)
 const {
@@ -342,6 +385,11 @@ function applyToolStates(states: ToolState[]): void {
     contrastInspectorOptions.value.directTextOnly = contrastInspectorState.options.directTextOnly
   }
 
+  const typographyState = states.find((state) => state.id === "typography")
+  if (typographyState?.options) {
+    typographyPanelOptions.value = normalizeTypographyOptions(typographyState.options)
+  }
+
   for (const tool of tools.value) {
     tool.active = statesById.get(tool.id) ?? false
   }
@@ -446,6 +494,10 @@ async function handleToggle(id: ToolId, active: boolean): Promise<void> {
         directTextOnly: contrastInspectorOptions.value.directTextOnly,
         highlightColor: extensionConfigState.highlightColor,
       })
+    }
+
+    if (id === "typography" && active) {
+      await handleUpdate("typography", typographyPanelOptions.value as Record<string, unknown>)
     }
 
     clearModuleError(id)
@@ -586,6 +638,30 @@ async function handleUpdate(
     toolActionError.value = message
     setModuleError(id, message)
   }
+}
+
+function handleTypographyOptionsUpdate(options: TypographyToolOptions): void {
+  typographyPanelOptions.value = {
+    ...typographyPanelOptions.value,
+    ...options,
+  }
+
+  void handleUpdate("typography", typographyPanelOptions.value as Record<string, unknown>)
+}
+
+function handleTypographyAction(action: TypographyPanelAction): void {
+  if (action === "analyze-overflows") {
+    void handleUpdate("typography", {
+      ...typographyPanelOptions.value,
+      analyzeOverflowsNow: true,
+    })
+    return
+  }
+
+  void handleUpdate("typography", {
+    ...typographyPanelOptions.value,
+    startElementPick: true,
+  })
 }
 
 function applyVisualSimDefaultsFromConfig(): void {
@@ -852,6 +928,7 @@ watch(
         type: "TOOL_UPDATE",
         toolId: "typography",
         options: {
+          ...typographyPanelOptions.value,
           uiLocale: locale,
         },
       }).catch(() => undefined)
@@ -1204,7 +1281,9 @@ onUnmounted(() => {
 
             <TypographyOptions
               v-if="isToolActive('typography')"
-              @update="(opts) => handleUpdate('typography', opts)"
+              :initial-options="typographyPanelOptions"
+              @update="handleTypographyOptionsUpdate"
+              @action="handleTypographyAction"
             />
 
             <div class="d-flex justify-content-end mb-2">

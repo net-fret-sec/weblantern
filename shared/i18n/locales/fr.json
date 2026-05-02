@@ -174,12 +174,26 @@
   },
   "typographyOptions": {
     "analyzeNow": "Analyser les debordements maintenant",
-    "presets": {
-      "wcagSpacing": "Espacement WCAG 1.4.12",
-      "readableFont": "Police lisible (Atkinson)",
-      "enlargedText": "Texte agrandi x1.25",
-      "limitedWidth": "Largeur limitee (65ch)",
-      "noJustify": "Sans justification"
+    "pickElement": "Selectionner un element",
+    "pauseTool": "Mettre en pause l'outil texte",
+    "noJustify": "Sans justification",
+    "fontFamily": {
+      "label": "Police de lecture",
+      "default": "Police de la page",
+      "atkinson": "Atkinson Hyperlegible",
+      "lexend": "Lexend"
+    },
+    "textScale": {
+      "label": "Taille du texte: {value}%"
+    },
+    "maxWidth": {
+      "label": "Largeur max des blocs texte: {value}ch"
+    },
+    "spacing": {
+      "lineHeight": "Interligne: {value}",
+      "letterSpacing": "Espacement des lettres: {value}em",
+      "wordSpacing": "Espacement des mots: {value}em",
+      "paragraphSpacing": "Marge basse des paragraphes: {value}em"
     }
   },
   "focusPathResults": {
@@ -267,7 +281,8 @@
       "label": "Stress-test typographique",
       "description": "Applique des presets d'espacement, de police et de taille pour tester la robustesse de la mise en page. Detecte les contenus tronques ou debordants.",
       "overflowDetected": "Contenu debordant detecte (scrollWidth/Height > clientWidth/Height)",
-      "noOverflowDetected": "Aucun debordement de contenu detecte avec les presets actifs."
+      "noOverflowDetected": "Aucun debordement de contenu detecte avec les reglages actifs.",
+      "elementPicked": "Element selectionne pour l'inspection typographique."
     },
     "focusPath": {
       "label": "Parcours du focus",
