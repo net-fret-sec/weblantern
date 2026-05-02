@@ -1,6 +1,6 @@
 import type { SerializedElement } from '../../shared/types'
 import { serializeElement, isInViewport, hasFocusIndicator } from '../dom/utils'
-import { sendToUI } from '../../shared/messages'
+import { sendEventToUI } from '../../shared/messages'
 
 export interface FocusRecord {
   sequence: number
@@ -69,8 +69,8 @@ function onFocusIn(event: FocusEvent): void {
   }
 
   // Transmettre l'événement à l'UI
-  sendToUI({
-    type: 'FOCUS_EVENT',
+  sendEventToUI({
+    type: 'FOCUS_EVENT_RECORDED',
     sequence: record.sequence,
     element: record.element,
     timestamp: record.timestamp,

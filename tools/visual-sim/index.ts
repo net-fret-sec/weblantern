@@ -1,6 +1,12 @@
-import type { AuditTool } from '../../shared/types'
+import type { ToolModule } from '../../shared/types'
 import { setActive } from '../registry'
-import { sendToUI } from '../../shared/messages'
+import { sendEventToUI } from '../../shared/messages'
+import {
+  hydrateRuntimeLocaleFromStorage,
+  setRuntimeLocale,
+  tRuntime,
+  type AppLocale,
+} from '../../shared/i18n/runtime'
 
 // ─── Presets ─────────────────────────────────────────────────────────────────
 
@@ -566,7 +572,7 @@ async function deactivateVisualSim(notifyUI = false): Promise<void> {
   removeEscapeListener()
 
   if (notifyUI && wasActive) {
-    await sendToUI({ type: 'VISUAL_SIM_STOPPED' }).catch(() => {
+    await sendEventToUI({ type: 'TOOL_STOPPED', toolId: 'visual-sim' }).catch(() => {
       // L'UI n'est peut-être pas ouverte.
     })
   }
@@ -581,13 +587,13 @@ function onEscapeKeyDown(event: KeyboardEvent): void {
   void deactivateVisualSim(true)
 }
 
-export const visualSimTool: AuditTool = {
+export const visualSimTool: ToolModule = {
   id: 'visual-sim',
-  label: 'Simulation visuelle',
-  description:
-    'Simule des problèmes visuels (daltonisme, faible contraste, flou, vision tunnel). Approximations pédagogiques — non représentatives d\'expériences médicales individuelles.',
+  label: tRuntime('tools.visualSim.label'),
+  description: tRuntime('tools.visualSim.description'),
 
-  async activate(): Promise<void> {
+  async enable(): Promise<void> {
+    await hydrateRuntimeLocaleFromStorage()
     await deactivateVisualSim(false)
     isVisualSimActive = true
     setActive('visual-sim', true)
@@ -604,13 +610,22 @@ export const visualSimTool: AuditTool = {
     document.addEventListener('keydown', onEscapeKeyDown, true)
   },
 
-  async deactivate(): Promise<void> {
+  async disable(): Promise<void> {
     await deactivateVisualSim(false)
   },
 
-  async update(options: unknown): Promise<void> {
+  async cleanup(): Promise<void> {
+    await deactivateVisualSim(false)
+  },
+
+  async configure(options: unknown): Promise<void> {
+    const raw = options as VisualSimOptions & { uiLocale?: AppLocale }
+    if (raw.uiLocale === 'fr' || raw.uiLocale === 'en') {
+      setRuntimeLocale(raw.uiLocale)
+    }
+
     const normalized = normalizeOptions(
-      options as VisualSimOptions,
+      raw,
       currentIntensityByPreset,
     )
     currentPreset = normalized.preset
@@ -624,7 +639,7 @@ export const visualSimTool: AuditTool = {
     applyPreset(normalized)
   },
 
-  getState(): Record<string, unknown> {
+  getSnapshot(): Record<string, unknown> {
     return {
       preset: currentPreset,
       intensity: currentIntensity,
@@ -635,5 +650,9 @@ export const visualSimTool: AuditTool = {
       floaterSpeed: currentFloaterSpeed,
       floaterOpacity: currentFloaterOpacity,
     }
+  },
+
+  exportResult(): null {
+    return null
   },
 }

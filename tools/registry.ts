@@ -1,44 +1,53 @@
-import type { AuditTool, ToolId, ToolState } from '../shared/types'
+import type { ToolId, ToolModule, ToolState } from '../shared/types'
 
 class ToolRegistry {
-  private readonly tools = new Map<ToolId, AuditTool>()
+  private readonly tools = new Map<ToolId, ToolModule>()
 
-  register(tool: AuditTool): void {
-    this.tools.set(tool.id as ToolId, tool)
+  register(tool: ToolModule): void {
+    this.tools.set(tool.id, tool)
   }
 
-  async activate(id: ToolId): Promise<void> {
+  registerAll(toolset: Record<ToolId, ToolModule>): void {
+    for (const tool of Object.values(toolset)) {
+      this.register(tool)
+    }
+  }
+
+  async start(id: ToolId): Promise<void> {
     const tool = this.tools.get(id)
-    if (tool) await tool.activate()
+    if (tool) await tool.enable()
   }
 
-  async deactivate(id: ToolId): Promise<void> {
+  async stop(id: ToolId): Promise<void> {
     const tool = this.tools.get(id)
-    if (tool) await tool.deactivate()
+    if (tool) await tool.disable()
   }
 
-  async update(id: ToolId, options: Record<string, unknown>): Promise<void> {
+  async configure(id: ToolId, options: Record<string, unknown>): Promise<void> {
     const tool = this.tools.get(id)
-    if (tool?.update) await tool.update(options)
+    if (tool?.configure) await tool.configure(options)
   }
 
-  async deactivateAll(): Promise<void> {
-    await Promise.all([...this.tools.values()].map((t) => t.deactivate()))
+  async stopAll(): Promise<void> {
+    await Promise.all([...this.tools.values()].map((tool) => tool.disable()))
+  }
+
+  async cleanupAll(): Promise<void> {
+    await Promise.all([...this.tools.values()].map((tool) => tool.cleanup()))
   }
 
   getStates(): ToolState[] {
-    return [...this.tools.values()].map((t) => {
-      const options = t.getState?.()
+    return [...this.tools.values()].map((tool) => {
+      const options = tool.getSnapshot?.()
       return {
-        id: t.id as ToolId,
-        active: activeIds.has(t.id as ToolId),
+        id: tool.id,
+        active: activeIds.has(tool.id),
         ...(options ? { options } : {}),
       }
     })
   }
 }
 
-// Suivi de l'état actif en dehors des outils pour éviter les dépendances circulaires
 const activeIds = new Set<ToolId>()
 
 export function setActive(id: ToolId, active: boolean): void {

@@ -2,7 +2,14 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import type { ToolId, ToolState, AnalysisResult } from "../../shared/types"
-import type { UIMessage, FocusEventMessage } from "../../shared/messages"
+import {
+  isContentToUIEvent,
+  isRuntimeErrorMessage,
+  isToolStateSnapshotResult,
+  sendCommandToContent,
+  type FocusEventRecordedEvent,
+  type UIToContentCommand,
+} from "../../shared/messages"
 import type {
   SimPreset,
   VisualSimIntensityByPreset,
@@ -39,6 +46,13 @@ interface ContrastInspectorPanelOptions {
   directTextOnly: boolean
 }
 
+type TopLevelView = "home" | "inspection" | "config"
+type ModuleStatus = "active" | "inactive" | "results" | "attention" | "error"
+
+type ModuleErrors = Partial<Record<ToolId, string>>
+
+type ExpandedModules = Record<ToolId, boolean>
+
 const { t } = useI18n()
 
 const DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
@@ -49,6 +63,24 @@ const DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
   "peripheral-blur-mouse": 0.55,
   glare: 0.5,
   floaters: 0.5,
+}
+
+const SIM_PRESETS: SimPreset[] = [
+  "none",
+  "grayscale",
+  "low-contrast",
+  "blur",
+  "tunnel-vision-mouse",
+  "peripheral-blur-mouse",
+  "glare",
+  "floaters",
+  "protanopia",
+  "deuteranopia",
+  "tritanopia",
+]
+
+function isSimPreset(value: unknown): value is SimPreset {
+  return typeof value === "string" && SIM_PRESETS.includes(value as SimPreset)
 }
 
 function isIntensityAdjustablePreset(
@@ -86,19 +118,19 @@ function normalizeIntensityByPreset(value: unknown): VisualSimIntensityByPreset 
 
 function normalizeVisualSimOptions(options: Record<string, unknown>): VisualSimPanelOptions | null {
   const preset = options.preset
-  if (typeof preset !== "string") return null
+  if (!isSimPreset(preset)) return null
   const intensityByPreset = normalizeIntensityByPreset(options.intensityByPreset)
-  const isAdjustable = isIntensityAdjustablePreset(preset as SimPreset)
+  const isAdjustable = isIntensityAdjustablePreset(preset)
   const intensity = clamp01(
     options.intensity,
-    isAdjustable ? intensityByPreset[preset as IntensityAdjustableSimPreset] : 1,
+    isAdjustable ? intensityByPreset[preset] : 1,
   )
   if (isAdjustable) {
-    intensityByPreset[preset as IntensityAdjustableSimPreset] = intensity
+    intensityByPreset[preset] = intensity
   }
 
   return {
-    preset: preset as SimPreset,
+    preset,
     intensity,
     intensityByPreset,
     tunnelRadius: clamp01(options.tunnelRadius, 0.5),
@@ -130,13 +162,20 @@ const tools = ref<ToolEntry[]>([
   },
 ])
 
-const focusEvents = ref<FocusEventMessage[]>([])
+const focusEvents = ref<FocusEventRecordedEvent[]>([])
 const contrastResults = ref<AnalysisResult[]>([])
 const typographyResults = ref<AnalysisResult[]>([])
-const activeTab = ref<
-  "home" | "focus" | "contrast-inspector" | "typography" | "visual-sim" | "config"
->("home")
+const activeView = ref<TopLevelView>("home")
 const focusPathActive = ref(false)
+const expandedModules = ref<ExpandedModules>({
+  "focus-path": false,
+  "contrast-inspector": false,
+  typography: false,
+  "visual-sim": false,
+})
+const moduleErrors = ref<ModuleErrors>({})
+const hasInitializedExpansion = ref(false)
+
 const visualSimOptions = ref<VisualSimPanelOptions>({
   preset: "grayscale",
   intensity: DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET.grayscale,
@@ -163,6 +202,49 @@ const configFileInput = ref<HTMLInputElement | null>(null)
 const configPanelStyle = computed<Record<string, string>>(() => ({
   "--config-highlight": extensionConfigState.highlightColor,
 }))
+
+function isToolActive(id: ToolId): boolean {
+  return tools.value.find((tool) => tool.id === id)?.active ?? false
+}
+
+function setModuleExpanded(id: ToolId, expanded: boolean): void {
+  expandedModules.value[id] = expanded
+}
+
+function toggleModuleExpanded(id: ToolId): void {
+  setModuleExpanded(id, !expandedModules.value[id])
+}
+
+function collapseAllModules(): void {
+  setModuleExpanded("focus-path", false)
+  setModuleExpanded("contrast-inspector", false)
+  setModuleExpanded("typography", false)
+  setModuleExpanded("visual-sim", false)
+}
+
+function setModuleError(id: ToolId, message: string): void {
+  moduleErrors.value[id] = message
+}
+
+function clearModuleError(id: ToolId): void {
+  delete moduleErrors.value[id]
+}
+
+function syncExpandedModules(activeStates: Record<ToolId, boolean>): void {
+  if (!hasInitializedExpansion.value) {
+    setModuleExpanded("focus-path", activeStates["focus-path"])
+    setModuleExpanded("contrast-inspector", activeStates["contrast-inspector"])
+    setModuleExpanded("typography", activeStates.typography)
+    setModuleExpanded("visual-sim", activeStates["visual-sim"])
+    hasInitializedExpansion.value = true
+    return
+  }
+
+  if (activeStates["focus-path"]) setModuleExpanded("focus-path", true)
+  if (activeStates["contrast-inspector"]) setModuleExpanded("contrast-inspector", true)
+  if (activeStates.typography) setModuleExpanded("typography", true)
+  if (activeStates["visual-sim"]) setModuleExpanded("visual-sim", true)
+}
 
 function triggerConfigImport(): void {
   configFileInput.value?.click()
@@ -224,11 +306,7 @@ function isBlockedUrl(url: string): boolean {
   )
 }
 
-async function sendToContent(
-  type: string,
-  toolId: ToolId,
-  options?: Record<string, unknown>,
-): Promise<void> {
+async function sendCommandToActiveTab(command: UIToContentCommand): Promise<unknown> {
   const currentTab = await getActiveTab()
   const tabId = currentTab?.id
   if (tabId == null) {
@@ -240,17 +318,14 @@ async function sendToContent(
     throw new Error("BLOCKED_URL")
   }
 
-  await browser.tabs.sendMessage(tabId, {
-    type,
-    toolId,
-    ...(options ? { options } : {}),
-  })
+  return sendCommandToContent(tabId, command)
 }
 
 function applyToolStates(states: ToolState[]): void {
   const statesById = new Map(states.map((state) => [state.id, state.active]))
   const visualSimState = states.find((state) => state.id === "visual-sim")
   const contrastInspectorState = states.find((state) => state.id === "contrast-inspector")
+
   focusPathActive.value = statesById.get("focus-path") ?? false
 
   if (visualSimState?.options) {
@@ -270,6 +345,13 @@ function applyToolStates(states: ToolState[]): void {
   for (const tool of tools.value) {
     tool.active = statesById.get(tool.id) ?? false
   }
+
+  syncExpandedModules({
+    "focus-path": focusPathActive.value,
+    "contrast-inspector": isToolActive("contrast-inspector"),
+    typography: isToolActive("typography"),
+    "visual-sim": isToolActive("visual-sim"),
+  })
 }
 
 function resetToolStates(): void {
@@ -295,13 +377,18 @@ async function syncToolStatesFromActiveTab(): Promise<void> {
   }
 
   try {
-    const response = await browser.tabs.sendMessage(tabId, {
-      type: "GET_TOOL_STATES",
+    const response = await sendCommandToContent(tabId, {
+      type: "TOOL_GET_STATE",
     })
 
-    if (response?.type === "TOOL_STATES" && Array.isArray(response.states)) {
+    if (isToolStateSnapshotResult(response)) {
       applyToolStates(response.states as ToolState[])
       toolActionError.value = null
+      return
+    }
+
+    if (isRuntimeErrorMessage(response)) {
+      toolActionError.value = t("toolPanel.errors.updateFailed")
       return
     }
   } catch {
@@ -335,17 +422,20 @@ async function handoffFocusToPage(): Promise<void> {
     await browser.windows.update(currentTab.windowId, { focused: true }).catch(() => undefined)
   }
 
-  await sendToContent("REQUEST_PAGE_FOCUS", "focus-path")
+  await sendCommandToActiveTab({ type: "FOCUS_HANDOFF_REQUEST", toolId: "focus-path" })
 }
 
 async function handleToggle(id: ToolId, active: boolean): Promise<void> {
-  const tool = tools.value.find((t) => t.id === id)
+  const tool = tools.value.find((entry) => entry.id === id)
   if (!tool) return
 
   tool.active = active
 
   try {
-    await sendToContent(active ? "ACTIVATE_TOOL" : "DEACTIVATE_TOOL", id)
+    await sendCommandToActiveTab({
+      type: active ? "TOOL_START" : "TOOL_STOP",
+      toolId: id,
+    })
 
     if (id === "visual-sim" && active) {
       await handleUpdate("visual-sim", visualSimOptions.value)
@@ -358,22 +448,33 @@ async function handleToggle(id: ToolId, active: boolean): Promise<void> {
       })
     }
 
+    clearModuleError(id)
+    if (active) {
+      setModuleExpanded(id, true)
+    } else {
+      setModuleExpanded(id, false)
+    }
     toolActionError.value = null
   } catch (err) {
     tool.active = !active
 
     if (err instanceof Error && err.message === "BLOCKED_URL") {
-      toolActionError.value =
-        t("toolPanel.errors.blockedUrl")
+      const message = t("toolPanel.errors.blockedUrl")
+      toolActionError.value = message
+      setModuleError(id, message)
       return
     }
 
     if (err instanceof Error && err.message === "NO_ACTIVE_TAB") {
-      toolActionError.value = t("toolPanel.errors.noActiveTab")
+      const message = t("toolPanel.errors.noActiveTab")
+      toolActionError.value = message
+      setModuleError(id, message)
       return
     }
 
-    toolActionError.value = t("toolPanel.errors.activateFailed")
+    const message = t("toolPanel.errors.activateFailed")
+    toolActionError.value = message
+    setModuleError(id, message)
   }
 }
 
@@ -385,14 +486,21 @@ async function activateFocusPath(): Promise<void> {
   }
 
   try {
-    await sendToContent("ACTIVATE_TOOL", "focus-path")
+    await sendCommandToActiveTab({ type: "TOOL_START", toolId: "focus-path" })
     focusEvents.value = []
     focusPathActive.value = true
+    clearModuleError("focus-path")
+    setModuleExpanded("focus-path", true)
     toolActionError.value = null
 
-    void sendToContent("UPDATE_TOOL", "focus-path", {
-      highlightColor: extensionConfigState.highlightColor,
-      showKeyboardTabInFocusMarkers: extensionConfigState.showKeyboardTabInFocusMarkers,
+    void sendCommandToActiveTab({
+      type: "TOOL_UPDATE",
+      toolId: "focus-path",
+      options: {
+        highlightColor: extensionConfigState.highlightColor,
+        showKeyboardTabInFocusMarkers: extensionConfigState.showKeyboardTabInFocusMarkers,
+        uiLocale: resolveLocaleFromPreference(extensionConfigState.language),
+      },
     }).catch(() => undefined)
 
     void handoffFocusToPage().catch(() => undefined)
@@ -406,17 +514,22 @@ async function activateFocusPath(): Promise<void> {
     focusPathActive.value = false
 
     if (err instanceof Error && err.message === "BLOCKED_URL") {
-      toolActionError.value =
-        t("toolPanel.errors.blockedUrl")
+      const message = t("toolPanel.errors.blockedUrl")
+      toolActionError.value = message
+      setModuleError("focus-path", message)
       return
     }
 
     if (err instanceof Error && err.message === "NO_ACTIVE_TAB") {
-      toolActionError.value = t("toolPanel.errors.noActiveTab")
+      const message = t("toolPanel.errors.noActiveTab")
+      toolActionError.value = message
+      setModuleError("focus-path", message)
       return
     }
 
-    toolActionError.value = t("toolPanel.errors.activateFailed")
+    const message = t("toolPanel.errors.activateFailed")
+    toolActionError.value = message
+    setModuleError("focus-path", message)
   }
 }
 
@@ -424,11 +537,15 @@ async function deactivateFocusPath(): Promise<void> {
   if (!focusPathActive.value) return
 
   try {
-    await sendToContent("DEACTIVATE_TOOL", "focus-path")
+    await sendCommandToActiveTab({ type: "TOOL_STOP", toolId: "focus-path" })
     focusPathActive.value = false
+    setModuleExpanded("focus-path", false)
+    clearModuleError("focus-path")
     toolActionError.value = null
   } catch {
-    toolActionError.value = t("toolPanel.errors.deactivateFailed")
+    const message = t("toolPanel.errors.deactivateFailed")
+    toolActionError.value = message
+    setModuleError("focus-path", message)
   }
 }
 
@@ -441,14 +558,15 @@ function onPanelEscapeKeydown(event: KeyboardEvent): void {
   void deactivateFocusPath()
 }
 
-function openFocusTab(): void {
-  activeTab.value = "focus"
-}
-
 async function handleUpdate(
   id: ToolId,
   options: Record<string, unknown>,
 ): Promise<void> {
+  options = {
+    ...options,
+    uiLocale: resolveLocaleFromPreference(extensionConfigState.language),
+  }
+
   if (id === "visual-sim") {
     const normalized = normalizeVisualSimOptions(options)
     if (normalized) {
@@ -459,11 +577,14 @@ async function handleUpdate(
   }
 
   try {
-    await sendToContent("UPDATE_TOOL", id, options)
+    await sendCommandToActiveTab({ type: "TOOL_UPDATE", toolId: id, options })
+    clearModuleError(id)
     toolActionError.value = null
   } catch (err) {
     console.warn("[a11y-buddy] Impossible d'envoyer UPDATE_TOOL", err)
-    toolActionError.value = t("toolPanel.errors.updateFailed")
+    const message = t("toolPanel.errors.updateFailed")
+    toolActionError.value = message
+    setModuleError(id, message)
   }
 }
 
@@ -477,30 +598,38 @@ function applyVisualSimDefaultsFromConfig(): void {
   }
 }
 
-function onRuntimeMessage(message: UIMessage): void {
-  if (message.type === "FOCUS_EVENT") {
+function onRuntimeMessage(message: unknown): void {
+  if (!isContentToUIEvent(message)) return
+
+  if (message.type === "FOCUS_EVENT_RECORDED") {
     focusEvents.value.push(message)
-  } else if (message.type === "FOCUS_TRACKING_STOPPED") {
-    focusPathActive.value = false
-  } else if (message.type === "CONTRAST_INSPECTOR_STOPPED") {
-    const contrastTool = tools.value.find((tool) => tool.id === "contrast-inspector")
-    if (contrastTool) {
-      contrastTool.active = false
+    return
+  }
+
+  if (message.type === "TOOL_STOPPED") {
+    if (message.toolId === "focus-path") {
+      focusPathActive.value = false
+      setModuleExpanded("focus-path", false)
+      return
     }
-  } else if (message.type === "VISUAL_SIM_STOPPED") {
-    const visualSimTool = tools.value.find((tool) => tool.id === "visual-sim")
-    if (visualSimTool) {
-      visualSimTool.active = false
+
+    const tool = tools.value.find((entry) => entry.id === message.toolId)
+    if (tool) {
+      tool.active = false
+      setModuleExpanded(message.toolId, false)
     }
-  } else if (message.type === "TOOL_STATES") {
-    applyToolStates(message.states)
-  } else if (message.type === "TOOL_RESULT") {
+    return
+  }
+
+  if (message.type === "TOOL_RESULT_READY") {
+    activeView.value = "inspection"
+
     if (message.toolId === "contrast-inspector") {
       contrastResults.value = message.results
-      activeTab.value = "contrast-inspector"
+      setModuleExpanded("contrast-inspector", true)
     } else if (message.toolId === "typography") {
       typographyResults.value = message.results
-      activeTab.value = "typography"
+      setModuleExpanded("typography", true)
     }
   }
 }
@@ -517,9 +646,164 @@ function clearFocusEvents(): void {
   focusEvents.value = []
 }
 
-function isToolActive(id: ToolId): boolean {
-  return tools.value.find((tool) => tool.id === id)?.active ?? false
+function moduleStatusLabel(status: ModuleStatus): string {
+  if (status === "active") return t("toolPanel.moduleStatus.active")
+  if (status === "results") return t("toolPanel.moduleStatus.results")
+  if (status === "attention") return t("toolPanel.moduleStatus.attention")
+  if (status === "error") return t("toolPanel.moduleStatus.error")
+  return t("toolPanel.moduleStatus.inactive")
 }
+
+function moduleStatusClass(status: ModuleStatus): string {
+  if (status === "active") return "text-bg-success"
+  if (status === "results") return "text-bg-primary"
+  if (status === "attention") return "text-bg-warning"
+  if (status === "error") return "text-bg-danger"
+  return "text-bg-secondary"
+}
+
+function showInspectionStatus(status: ModuleStatus): boolean {
+  return status === "results" || status === "attention" || status === "error"
+}
+
+const focusSignals = computed<number>(() =>
+  focusEvents.value.filter((event) => !event.isVisible || !event.isInViewport).length,
+)
+
+const focusStatus = computed<ModuleStatus>(() => {
+  const hasError = Boolean(moduleErrors.value["focus-path"])
+  if (hasError) return "error"
+  if (focusSignals.value > 0) return "attention"
+  if (focusEvents.value.length > 0) return "results"
+  if (focusPathActive.value) return "active"
+  return "inactive"
+})
+
+const focusSummary = computed<string>(() => {
+  if (focusPathActive.value) {
+    return t("toolPanel.inspection.summaries.focus.active", {
+      visits: focusEvents.value.length,
+      signals: focusSignals.value,
+    })
+  }
+
+  if (focusEvents.value.length > 0) {
+    return t("toolPanel.inspection.summaries.focus.history", {
+      visits: focusEvents.value.length,
+      signals: focusSignals.value,
+    })
+  }
+
+  return t("toolPanel.inspection.summaries.focus.inactive")
+})
+
+const contrastSignals = computed<number>(() =>
+  contrastResults.value.filter((result) => result.type === "warning" || result.type === "error").length,
+)
+
+const latestContrastResult = computed<AnalysisResult | null>(() => {
+  const found = [...contrastResults.value].reverse().find((result) => result.contrast)
+  return found ?? null
+})
+
+const contrastStatus = computed<ModuleStatus>(() => {
+  const hasError = Boolean(moduleErrors.value["contrast-inspector"])
+  if (hasError) return "error"
+  if (contrastSignals.value > 0) return "attention"
+  if (contrastResults.value.length > 0) return "results"
+  if (isToolActive("contrast-inspector")) return "active"
+  return "inactive"
+})
+
+const contrastSummary = computed<string>(() => {
+  const latest = latestContrastResult.value
+  if (latest?.contrast) {
+    return t("toolPanel.inspection.summaries.contrast.latest", {
+      ratio: latest.contrast.ratio.toFixed(2),
+      confidence: latest.contrast.matchConfidence?.label
+        ? t(`contrastResults.confidence.${
+            latest.contrast.matchConfidence.label === "elevee"
+              ? "high"
+              : latest.contrast.matchConfidence.label === "moyenne"
+                ? "medium"
+                : "low"
+          }`)
+        : t("contrastResults.na"),
+    })
+  }
+
+  if (isToolActive("contrast-inspector")) {
+    return t("toolPanel.inspection.summaries.contrast.active")
+  }
+
+  return t("toolPanel.inspection.summaries.contrast.inactive")
+})
+
+const typographySignals = computed<number>(() =>
+  typographyResults.value.filter((result) => result.type === "warning" || result.type === "error").length,
+)
+
+const typographyStatus = computed<ModuleStatus>(() => {
+  const hasError = Boolean(moduleErrors.value.typography)
+  if (hasError) return "error"
+  if (typographySignals.value > 0) return "attention"
+  if (typographyResults.value.length > 0) return "results"
+  if (isToolActive("typography")) return "active"
+  return "inactive"
+})
+
+const typographySummary = computed<string>(() => {
+  if (typographyResults.value.length > 0) {
+    return t("toolPanel.inspection.summaries.typography.latest", {
+      count: typographyResults.value.length,
+      signals: typographySignals.value,
+    })
+  }
+
+  if (isToolActive("typography")) {
+    return t("toolPanel.inspection.summaries.typography.active")
+  }
+
+  return t("toolPanel.inspection.summaries.typography.inactive")
+})
+
+const visualSimStatus = computed<ModuleStatus>(() => {
+  const hasError = Boolean(moduleErrors.value["visual-sim"])
+  if (hasError) return "error"
+  if (isToolActive("visual-sim")) return "active"
+  return "inactive"
+})
+
+function visualPresetLabel(preset: SimPreset): string {
+  const keyByPreset: Record<SimPreset, string> = {
+    none: "toolPanel.inspection.summaries.visualSim.none",
+    grayscale: "visualSim.presets.grayscale",
+    protanopia: "visualSim.presets.protanopia",
+    deuteranopia: "visualSim.presets.deuteranopia",
+    tritanopia: "visualSim.presets.tritanopia",
+    "low-contrast": "visualSim.presets.lowContrast",
+    blur: "visualSim.presets.blur",
+    "tunnel-vision-mouse": "visualSim.presets.tunnelVisionMouse",
+    "peripheral-blur-mouse": "visualSim.presets.peripheralBlurMouse",
+    glare: "visualSim.presets.glare",
+    floaters: "visualSim.presets.floaters",
+  }
+
+  const key = keyByPreset[preset]
+  return key ? t(key) : t("toolPanel.inspection.summaries.visualSim.none")
+}
+
+function setActiveView(view: TopLevelView): void {
+  activeView.value = view
+}
+
+const visualSimSummary = computed<string>(() => {
+  const percent = Math.round(visualSimOptions.value.intensity * 100)
+  return t("toolPanel.inspection.summaries.visualSim.current", {
+    preset: visualPresetLabel(visualSimOptions.value.preset),
+    intensity: percent,
+  })
+})
 
 onMounted(() => {
   browser.runtime.onMessage.addListener(onRuntimeMessage)
@@ -540,31 +824,47 @@ watch(
     const locale = applyInterfaceLanguage(language)
 
     if (focusPathActive.value) {
-      void sendToContent("UPDATE_TOOL", "focus-path", {
-        highlightColor: extensionConfigState.highlightColor,
-        showKeyboardTabInFocusMarkers: extensionConfigState.showKeyboardTabInFocusMarkers,
-        uiLocale: locale,
+      void sendCommandToActiveTab({
+        type: "TOOL_UPDATE",
+        toolId: "focus-path",
+        options: {
+          highlightColor: extensionConfigState.highlightColor,
+          showKeyboardTabInFocusMarkers: extensionConfigState.showKeyboardTabInFocusMarkers,
+          uiLocale: locale,
+        },
       }).catch(() => undefined)
     }
 
     if (isToolActive("contrast-inspector")) {
-      void sendToContent("UPDATE_TOOL", "contrast-inspector", {
-        highlightColor: extensionConfigState.highlightColor,
-        directTextOnly: contrastInspectorOptions.value.directTextOnly,
-        uiLocale: locale,
+      void sendCommandToActiveTab({
+        type: "TOOL_UPDATE",
+        toolId: "contrast-inspector",
+        options: {
+          highlightColor: extensionConfigState.highlightColor,
+          directTextOnly: contrastInspectorOptions.value.directTextOnly,
+          uiLocale: locale,
+        },
       }).catch(() => undefined)
     }
 
     if (isToolActive("typography")) {
-      void sendToContent("UPDATE_TOOL", "typography", {
-        uiLocale: locale,
+      void sendCommandToActiveTab({
+        type: "TOOL_UPDATE",
+        toolId: "typography",
+        options: {
+          uiLocale: locale,
+        },
       }).catch(() => undefined)
     }
 
     if (isToolActive("visual-sim")) {
-      void sendToContent("UPDATE_TOOL", "visual-sim", {
-        ...visualSimOptions.value,
-        uiLocale: locale,
+      void sendCommandToActiveTab({
+        type: "TOOL_UPDATE",
+        toolId: "visual-sim",
+        options: {
+          ...visualSimOptions.value,
+          uiLocale: locale,
+        },
       }).catch(() => undefined)
     }
   },
@@ -574,10 +874,14 @@ watch(
   () => [extensionConfigState.highlightColor, extensionConfigState.showKeyboardTabInFocusMarkers],
   ([color, showKeyboardTabInFocusMarkers]) => {
     if (!focusPathActive.value) return
-    void sendToContent("UPDATE_TOOL", "focus-path", {
-      highlightColor: color,
-      showKeyboardTabInFocusMarkers,
-      uiLocale: resolveLocaleFromPreference(extensionConfigState.language),
+    void sendCommandToActiveTab({
+      type: "TOOL_UPDATE",
+      toolId: "focus-path",
+      options: {
+        highlightColor: color,
+        showKeyboardTabInFocusMarkers,
+        uiLocale: resolveLocaleFromPreference(extensionConfigState.language),
+      },
     }).catch(() => undefined)
   },
 )
@@ -586,10 +890,14 @@ watch(
   () => [extensionConfigState.highlightColor, contrastInspectorOptions.value.directTextOnly],
   ([color, directTextOnly]) => {
     if (!isToolActive("contrast-inspector")) return
-    void sendToContent("UPDATE_TOOL", "contrast-inspector", {
-      highlightColor: color,
-      directTextOnly,
-      uiLocale: resolveLocaleFromPreference(extensionConfigState.language),
+    void sendCommandToActiveTab({
+      type: "TOOL_UPDATE",
+      toolId: "contrast-inspector",
+      options: {
+        highlightColor: color,
+        directTextOnly,
+        uiLocale: resolveLocaleFromPreference(extensionConfigState.language),
+      },
     }).catch(() => undefined)
   },
 )
@@ -612,91 +920,45 @@ onUnmounted(() => {
 
 <template>
   <div class="tool-panel d-flex flex-column h-100" :style="configPanelStyle">
-    <header  class="visually-hidden">
+    <header class="visually-hidden">
       <h1>{{ t("app.name") }}</h1>
     </header>
 
-    <ul class="nav nav-tabs px-3 pt-2 flex-nowrap w-100" role="tablist">
+    <ul class="nav nav-pills px-3 pt-2 gap-2" role="tablist">
       <li class="nav-item" role="presentation">
         <button
+          type="button"
           class="nav-link py-1 px-2"
-          :class="{ active: activeTab === 'home' }"
+          :class="{ active: activeView === 'home' }"
           role="tab"
-          :aria-label="t('toolPanel.tabs.home')"
-          :aria-selected="activeTab === 'home'"
-          @click="activeTab = 'home'"
+          :aria-selected="activeView === 'home'"
+          @click="setActiveView('home')"
         >
-          <i class="bi bi-house-fill" aria-hidden="true"></i>
+          {{ t("toolPanel.topNav.home") }}
         </button>
       </li>
       <li class="nav-item" role="presentation">
         <button
-          class="nav-link py-1 px-2 d-flex align-items-center gap-1"
-          :class="{ active: activeTab === 'focus' }"
-          role="tab"
-          :aria-selected="activeTab === 'focus'"
-          @click="openFocusTab"
-        >
-          {{ t("toolPanel.tabs.focus") }}
-          <span
-            v-if="focusEvents.length > 0"
-            class="badge rounded-pill bg-primary"
-            style="font-size: 0.6rem"
-          >
-            {{ focusEvents.length }}
-          </span>
-        </button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link py-1 px-2 d-flex align-items-center gap-1"
-          :class="{ active: activeTab === 'contrast-inspector' }"
-          role="tab"
-          :aria-selected="activeTab === 'contrast-inspector'"
-          @click="activeTab = 'contrast-inspector'"
-        >
-          {{ t("toolPanel.tabs.contrast") }}
-        </button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link py-1 px-2 d-flex align-items-center gap-1"
-          :class="{ active: activeTab === 'typography' }"
-          role="tab"
-          :aria-selected="activeTab === 'typography'"
-          @click="activeTab = 'typography'"
-        >
-          {{ t("toolPanel.tabs.typography") }}
-          <span
-            v-if="typographyResults.length > 0"
-            class="badge rounded-pill bg-primary"
-            style="font-size: 0.6rem"
-          >
-            {{ typographyResults.length }}
-          </span>
-        </button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button
+          type="button"
           class="nav-link py-1 px-2"
-          :class="{ active: activeTab === 'visual-sim' }"
+          :class="{ active: activeView === 'inspection' }"
           role="tab"
-          :aria-selected="activeTab === 'visual-sim'"
-          @click="activeTab = 'visual-sim'"
+          :aria-selected="activeView === 'inspection'"
+          @click="setActiveView('inspection')"
         >
-          {{ t("toolPanel.tabs.visualSim") }}
+          {{ t("toolPanel.topNav.inspection") }}
         </button>
       </li>
       <li class="nav-item ms-auto" role="presentation">
         <button
+          type="button"
           class="nav-link py-1 px-2"
-          :class="{ active: activeTab === 'config' }"
+          :class="{ active: activeView === 'config' }"
           role="tab"
-          :aria-label="t('toolPanel.tabs.config')"
-          :aria-selected="activeTab === 'config'"
-          @click="activeTab = 'config'"
+          :aria-selected="activeView === 'config'"
+          @click="setActiveView('config')"
         >
-          <i class="bi bi-gear-fill" aria-hidden="true"></i>
+          {{ t("toolPanel.topNav.options") }}
         </button>
       </li>
     </ul>
@@ -706,7 +968,7 @@ onUnmounted(() => {
         {{ toolActionError }}
       </div>
 
-      <div v-if="activeTab === 'home'">
+      <div v-if="activeView === 'home'">
         <h2 class="fs-6 fw-semibold mb-2">{{ t("toolPanel.home.title") }}</h2>
         <p class="small text-body-secondary mb-2">
           {{ t("toolPanel.home.description1") }}
@@ -716,145 +978,319 @@ onUnmounted(() => {
         </p>
       </div>
 
-      <div v-else-if="activeTab === 'focus'">
-        <div v-if="focusPathActive" class="alert alert-info py-2 px-2 mb-2 small" role="status">
-          {{ t("toolPanel.focus.helpPrefix") }} <kbd>Tab</kbd> {{ t("toolPanel.focus.helpOr") }}
-          <kbd>Shift</kbd>+<kbd>Tab</kbd> {{ t("toolPanel.focus.helpSuffix") }} <kbd>Esc</kbd>
-          {{ t("toolPanel.focus.helpEnd") }}
+      <div v-else-if="activeView === 'inspection'">
+        <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+          <h2 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.inspection.title") }}</h2>
+          <button class="btn btn-sm btn-outline-secondary" @click="collapseAllModules">
+            {{ t("toolPanel.inspection.collapseAll") }}
+          </button>
         </div>
 
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <button
-            v-if="!focusPathActive"
-            class="btn btn-sm btn-primary"
-            @click="activateFocusPath"
-          >
-            {{ t("toolPanel.focus.startTracking") }}
-          </button>
-          <button
-            v-else
-            class="btn btn-sm btn-outline-secondary"
-            @click="deactivateFocusPath"
-          >
-            {{ t("toolPanel.focus.stopTracking") }}
-          </button>
-          <button
-            class="btn btn-sm btn-outline-secondary"
-            :disabled="focusEvents.length === 0"
-            @click="clearFocusEvents"
-          >
-            {{ t("common.actions.clear") }}
-          </button>
-          <span class="text-body-secondary small">
-            {{ focusPathActive ? t("toolPanel.focus.trackingActive") : t("toolPanel.focus.trackingInactive") }}
-          </span>
-        </div>
+        <p class="small text-body-secondary mb-3">{{ t("toolPanel.inspection.subtitle") }}</p>
 
-        <div
-          v-if="focusEvents.length === 0"
-          class="text-body-secondary text-center py-4 small"
+        <div class="list-group inspection-modules mb-3">
+
+        <section
+          class="list-group-item inspection-module"
+          :class="{ 'list-group-item-active': focusPathActive }"
+          :data-status="focusStatus"
         >
-          {{ t("toolPanel.focus.empty") }}
-        </div>
+          <header class="inspection-module-header px-2 py-2">
+            <div class="form-check form-switch inspection-switch-wrap mb-0">
+              <input
+                id="module-check-focus"
+                class="form-check-input inspection-module-switch"
+                type="checkbox"
+                :checked="focusPathActive"
+                :aria-label="t('toolPanel.inspection.aria.toggleModule', { module: t('toolPanel.tabs.focus') })"
+                @change="focusPathActive ? deactivateFocusPath() : activateFocusPath()"
+              />
+            </div>
 
-        <FocusPathResults v-else :events="focusEvents" />
-      </div>
+            <div class="inspection-module-headline">
+              <h3 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.focus") }}</h3>
+              <p class="small text-body-secondary mb-0 text-truncate">{{ focusSummary }}</p>
+            </div>
 
-      <div v-else-if="activeTab === 'contrast-inspector'">
-        <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
-          <div>
-            <h2 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.contrast.title") }}</h2>
-            <p class="small text-body-secondary mb-0">
-              {{ t("toolPanel.contrast.description") }}
-            </p>
+            <span v-if="showInspectionStatus(focusStatus)" class="badge rounded-pill inspection-status-chip" :class="moduleStatusClass(focusStatus)">
+              {{ moduleStatusLabel(focusStatus) }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-sm inspection-module-chevron"
+              :aria-expanded="expandedModules['focus-path']"
+              aria-controls="module-body-focus"
+              @click="toggleModuleExpanded('focus-path')"
+            >
+              <i class="bi" :class="expandedModules['focus-path'] ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
+              <span class="visually-hidden">
+                {{ expandedModules['focus-path'] ? t("toolPanel.inspection.actions.collapse") : t("toolPanel.inspection.actions.expand") }}
+              </span>
+            </button>
+          </header>
+
+          <div v-show="expandedModules['focus-path']" id="module-body-focus" class="inspection-module-body px-2 pb-2">
+            <div v-if="focusPathActive" class="alert alert-info py-2 px-2 mb-2 small" role="status">
+              {{ t("toolPanel.focus.helpPrefix") }} <kbd>Tab</kbd> {{ t("toolPanel.focus.helpOr") }}
+              <kbd>Shift</kbd>+<kbd>Tab</kbd> {{ t("toolPanel.focus.helpSuffix") }} <kbd>Esc</kbd>
+              {{ t("toolPanel.focus.helpEnd") }}
+            </div>
+
+            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+              <button
+                v-if="!focusPathActive"
+                class="btn btn-sm btn-primary"
+                @click="activateFocusPath"
+              >
+                {{ t("toolPanel.focus.startTracking") }}
+              </button>
+              <button
+                v-else
+                class="btn btn-sm btn-outline-secondary"
+                @click="deactivateFocusPath"
+              >
+                {{ t("toolPanel.focus.stopTracking") }}
+              </button>
+              <button
+                class="btn btn-sm btn-outline-secondary"
+                :disabled="focusEvents.length === 0"
+                @click="clearFocusEvents"
+              >
+                {{ t("common.actions.clear") }}
+              </button>
+            </div>
+
+            <div
+              v-if="focusEvents.length === 0"
+              class="text-body-secondary text-center py-4 small"
+            >
+              {{ t("toolPanel.focus.empty") }}
+            </div>
+
+            <FocusPathResults v-else :events="focusEvents" />
           </div>
-          <button
-            class="btn btn-sm"
-            :class="isToolActive('contrast-inspector') ? 'btn-outline-secondary' : 'btn-primary'"
-            @click="handleToggle('contrast-inspector', !isToolActive('contrast-inspector'))"
-          >
-            {{ isToolActive("contrast-inspector") ? t("common.actions.deactivate") : t("common.actions.activate") }}
-          </button>
-        </div>
+        </section>
 
-        <div class="form-check form-switch mb-2">
-          <input
-            id="contrast-direct-text-only"
-            v-model="contrastInspectorOptions.directTextOnly"
-            class="form-check-input"
-            type="checkbox"
-          />
-          <label class="form-check-label small" for="contrast-direct-text-only">
-            {{ t("toolPanel.contrast.directTextOnlyLabel") }}
-          </label>
-        </div>
-        <p class="small text-body-secondary mt-n1 mb-2">
-          {{ t("toolPanel.contrast.directTextOnlyHelp") }}
-        </p>
-
-        <div class="d-flex justify-content-end mb-2">
-          <button
-            class="btn btn-sm btn-outline-secondary py-0"
-            :disabled="contrastResults.length === 0"
-            @click="clearContrastResults"
-          >
-            {{ t("common.actions.clear") }}
-          </button>
-        </div>
-
-        <div
-          v-if="contrastResults.length === 0"
-          class="text-body-secondary text-center py-4 small"
+        <section
+          class="list-group-item inspection-module"
+          :class="{ 'list-group-item-active': isToolActive('contrast-inspector') }"
+          :data-status="contrastStatus"
         >
-          {{ t("toolPanel.contrast.empty") }}
-        </div>
+          <header class="inspection-module-header px-2 py-2">
+            <div class="form-check form-switch inspection-switch-wrap mb-0">
+              <input
+                id="module-check-contrast"
+                class="form-check-input inspection-module-switch"
+                type="checkbox"
+                :checked="isToolActive('contrast-inspector')"
+                :aria-label="t('toolPanel.inspection.aria.toggleModule', { module: t('toolPanel.tabs.contrast') })"
+                @change="handleToggle('contrast-inspector', !isToolActive('contrast-inspector'))"
+              />
+            </div>
 
-        <ContrastResults v-else :results="contrastResults" />
-      </div>
+            <div class="inspection-module-headline">
+              <h3 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.contrast") }}</h3>
+              <p class="small text-body-secondary mb-0 text-truncate">{{ contrastSummary }}</p>
+            </div>
 
-      <div v-else-if="activeTab === 'typography'">
-        <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
-          <div>
-            <h2 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.typography.title") }}</h2>
-            <p class="small text-body-secondary mb-0">
-              {{ t("toolPanel.typography.description") }}
+            <span v-if="showInspectionStatus(contrastStatus)" class="badge rounded-pill inspection-status-chip" :class="moduleStatusClass(contrastStatus)">
+              {{ moduleStatusLabel(contrastStatus) }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-sm inspection-module-chevron"
+              :aria-expanded="expandedModules['contrast-inspector']"
+              aria-controls="module-body-contrast"
+              @click="toggleModuleExpanded('contrast-inspector')"
+            >
+              <i class="bi" :class="expandedModules['contrast-inspector'] ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
+              <span class="visually-hidden">
+                {{ expandedModules['contrast-inspector'] ? t("toolPanel.inspection.actions.collapse") : t("toolPanel.inspection.actions.expand") }}
+              </span>
+            </button>
+          </header>
+
+          <div
+            v-show="expandedModules['contrast-inspector']"
+            id="module-body-contrast"
+            class="inspection-module-body px-2 pb-2"
+          >
+            <p class="small text-body-secondary mb-2">{{ t("toolPanel.contrast.description") }}</p>
+
+            <div class="form-check form-switch mb-2">
+              <input
+                id="contrast-direct-text-only"
+                v-model="contrastInspectorOptions.directTextOnly"
+                class="form-check-input"
+                type="checkbox"
+              />
+              <label class="form-check-label small" for="contrast-direct-text-only">
+                {{ t("toolPanel.contrast.directTextOnlyLabel") }}
+              </label>
+            </div>
+            <p class="small text-body-secondary mt-n1 mb-2">
+              {{ t("toolPanel.contrast.directTextOnlyHelp") }}
             </p>
+
+            <div class="d-flex justify-content-end mb-2">
+              <button
+                class="btn btn-sm btn-outline-secondary py-0"
+                :disabled="contrastResults.length === 0"
+                @click="clearContrastResults"
+              >
+                {{ t("common.actions.clear") }}
+              </button>
+            </div>
+
+            <div
+              v-if="contrastResults.length === 0"
+              class="text-body-secondary text-center py-4 small"
+            >
+              {{ t("toolPanel.contrast.empty") }}
+            </div>
+
+            <ContrastResults v-else :results="contrastResults" />
           </div>
-          <button
-            class="btn btn-sm"
-            :class="isToolActive('typography') ? 'btn-outline-secondary' : 'btn-primary'"
-            @click="handleToggle('typography', !isToolActive('typography'))"
-          >
-            {{ isToolActive("typography") ? t("common.actions.deactivate") : t("common.actions.activate") }}
-          </button>
-        </div>
+        </section>
 
-        <TypographyOptions
-          v-if="isToolActive('typography')"
-          @update="(opts) => handleUpdate('typography', opts)"
-        />
-
-        <div class="d-flex justify-content-end mb-2">
-          <button
-            class="btn btn-sm btn-outline-secondary py-0"
-            :disabled="typographyResults.length === 0"
-            @click="clearTypographyResults"
-          >
-            {{ t("common.actions.clear") }}
-          </button>
-        </div>
-
-        <div
-          v-if="typographyResults.length === 0"
-          class="text-body-secondary text-center py-4 small"
+        <section
+          class="list-group-item inspection-module"
+          :class="{ 'list-group-item-active': isToolActive('typography') }"
+          :data-status="typographyStatus"
         >
-          {{ t("toolPanel.typography.empty") }}
-        </div>
+          <header class="inspection-module-header px-2 py-2">
+            <div class="form-check form-switch inspection-switch-wrap mb-0">
+              <input
+                id="module-check-typography"
+                class="form-check-input inspection-module-switch"
+                type="checkbox"
+                :checked="isToolActive('typography')"
+                :aria-label="t('toolPanel.inspection.aria.toggleModule', { module: t('toolPanel.tabs.typography') })"
+                @change="handleToggle('typography', !isToolActive('typography'))"
+              />
+            </div>
 
-        <TypographyResults v-else :results="typographyResults" />
+            <div class="inspection-module-headline">
+              <h3 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.typography") }}</h3>
+              <p class="small text-body-secondary mb-0 text-truncate">{{ typographySummary }}</p>
+            </div>
+
+            <span v-if="showInspectionStatus(typographyStatus)" class="badge rounded-pill inspection-status-chip" :class="moduleStatusClass(typographyStatus)">
+              {{ moduleStatusLabel(typographyStatus) }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-sm inspection-module-chevron"
+              :aria-expanded="expandedModules.typography"
+              aria-controls="module-body-typography"
+              @click="toggleModuleExpanded('typography')"
+            >
+              <i class="bi" :class="expandedModules.typography ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
+              <span class="visually-hidden">
+                {{ expandedModules.typography ? t("toolPanel.inspection.actions.collapse") : t("toolPanel.inspection.actions.expand") }}
+              </span>
+            </button>
+          </header>
+
+          <div
+            v-show="expandedModules.typography"
+            id="module-body-typography"
+            class="inspection-module-body px-2 pb-2"
+          >
+            <p class="small text-body-secondary mb-2">{{ t("toolPanel.typography.description") }}</p>
+
+            <TypographyOptions
+              v-if="isToolActive('typography')"
+              @update="(opts) => handleUpdate('typography', opts)"
+            />
+
+            <div class="d-flex justify-content-end mb-2">
+              <button
+                class="btn btn-sm btn-outline-secondary py-0"
+                :disabled="typographyResults.length === 0"
+                @click="clearTypographyResults"
+              >
+                {{ t("common.actions.clear") }}
+              </button>
+            </div>
+
+            <div
+              v-if="typographyResults.length === 0"
+              class="text-body-secondary text-center py-4 small"
+            >
+              {{ t("toolPanel.typography.empty") }}
+            </div>
+
+            <TypographyResults v-else :results="typographyResults" />
+          </div>
+        </section>
+
+        <section
+          class="list-group-item inspection-module"
+          :class="{ 'list-group-item-active': isToolActive('visual-sim') }"
+          :data-status="visualSimStatus"
+        >
+          <header class="inspection-module-header px-2 py-2">
+            <div class="form-check form-switch inspection-switch-wrap mb-0">
+              <input
+                id="module-check-visual-sim"
+                class="form-check-input inspection-module-switch"
+                type="checkbox"
+                :checked="isToolActive('visual-sim')"
+                :aria-label="t('toolPanel.inspection.aria.toggleModule', { module: t('toolPanel.tabs.visualSim') })"
+                @change="handleToggle('visual-sim', !isToolActive('visual-sim'))"
+              />
+            </div>
+
+            <div class="inspection-module-headline">
+              <h3 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.visualSim") }}</h3>
+              <p class="small text-body-secondary mb-0 text-truncate">{{ visualSimSummary }}</p>
+            </div>
+
+            <span v-if="showInspectionStatus(visualSimStatus)" class="badge rounded-pill inspection-status-chip" :class="moduleStatusClass(visualSimStatus)">
+              {{ moduleStatusLabel(visualSimStatus) }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-sm inspection-module-chevron"
+              :aria-expanded="expandedModules['visual-sim']"
+              aria-controls="module-body-visual-sim"
+              @click="toggleModuleExpanded('visual-sim')"
+            >
+              <i class="bi" :class="expandedModules['visual-sim'] ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
+              <span class="visually-hidden">
+                {{ expandedModules['visual-sim'] ? t("toolPanel.inspection.actions.collapse") : t("toolPanel.inspection.actions.expand") }}
+              </span>
+            </button>
+          </header>
+
+          <div
+            v-show="expandedModules['visual-sim']"
+            id="module-body-visual-sim"
+            class="inspection-module-body px-2 pb-2"
+          >
+            <p class="small text-body-secondary mb-2">{{ t("toolPanel.visualSim.description") }}</p>
+
+            <VisualSimOptions
+              v-if="isToolActive('visual-sim')"
+              :initial-options="visualSimOptions"
+              @update="(opts) => handleUpdate('visual-sim', opts)"
+            />
+
+            <div v-else class="text-body-secondary text-center py-4 small">
+              {{ t("toolPanel.visualSim.empty") }}
+            </div>
+          </div>
+        </section>
+
+        </div>
       </div>
 
-      <div v-else-if="activeTab === 'config'" class="config-mockup">
+      <div v-else class="config-mockup">
         <input
           ref="configFileInput"
           type="file"
@@ -1070,34 +1506,6 @@ onUnmounted(() => {
           </div>
         </section>
       </div>
-
-      <div v-else>
-        <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
-          <div>
-            <h2 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.visualSim.title") }}</h2>
-            <p class="small text-body-secondary mb-0">
-              {{ t("toolPanel.visualSim.description") }}
-            </p>
-          </div>
-          <button
-            class="btn btn-sm"
-            :class="isToolActive('visual-sim') ? 'btn-outline-secondary' : 'btn-primary'"
-            @click="handleToggle('visual-sim', !isToolActive('visual-sim'))"
-          >
-            {{ isToolActive("visual-sim") ? t("common.actions.deactivate") : t("common.actions.activate") }}
-          </button>
-        </div>
-
-        <VisualSimOptions
-          v-if="isToolActive('visual-sim')"
-          :initial-options="visualSimOptions"
-          @update="(opts) => handleUpdate('visual-sim', opts)"
-        />
-
-        <div v-else class="text-body-secondary text-center py-4 small">
-          {{ t("toolPanel.visualSim.empty") }}
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -1107,9 +1515,125 @@ onUnmounted(() => {
   --config-highlight: #ffbf47;
 }
 
-.nav-tabs .nav-link.active {
-  color: color-mix(in srgb, var(--config-highlight) 65%, var(--bs-body-color));
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--config-highlight) 72%, transparent);
+.inspection-modules {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  --bs-list-group-active-bg: var(--bs-primary-bg-subtle);
+  --bs-list-group-active-color: var(--bs-body-color);
+  --bs-list-group-active-border-color: var(--bs-primary-border-subtle);
+}
+
+.inspection-module {
+  padding: 0;
+  border-color: var(--bs-list-group-border-color);
+  background: var(--bs-list-group-bg);
+  border-left-width: 3px;
+  border-left-style: solid;
+  border-left-color: var(--bs-list-group-border-color);
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.inspection-module.list-group-item + .inspection-module.list-group-item {
+  border-top-width: 1px;
+}
+
+.inspection-module:hover {
+  background: var(--bs-tertiary-bg);
+}
+
+.inspection-module:focus-within {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bs-primary) 35%, transparent);
+}
+
+.inspection-module.list-group-item-active {
+  color: var(--bs-list-group-active-color);
+  background: var(--bs-list-group-active-bg);
+  border-color: var(--bs-list-group-active-border-color);
+  border-left-color: var(--bs-list-group-active-border-color);
+}
+
+.inspection-module.list-group-item-active .text-body-secondary {
+  color: var(--bs-secondary-color) !important;
+}
+
+.inspection-module[data-status="results"] {
+  border-left-color: color-mix(in srgb, var(--bs-primary) 55%, var(--bs-border-color));
+}
+
+.inspection-module[data-status="attention"] {
+  border-left-color: color-mix(in srgb, var(--bs-warning) 62%, var(--bs-border-color));
+}
+
+.inspection-module[data-status="error"] {
+  border-left-color: color-mix(in srgb, var(--bs-danger) 62%, var(--bs-border-color));
+}
+
+.inspection-module-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-left: 0.9rem !important;
+  padding-right: 0.75rem !important;
+}
+
+.inspection-module-headline {
+  min-width: 0;
+}
+
+.inspection-switch-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 2.7rem;
+  padding-left: 0;
+  margin-left: 0.15rem;
+}
+
+.inspection-module-switch {
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.inspection-switch-wrap .inspection-module-switch {
+  float: none;
+  margin-left: 0;
+}
+
+.inspection-module-switch:checked {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+}
+
+.inspection-status-chip {
+  font-size: 0.68rem;
+}
+
+.inspection-module-chevron {
+  width: 1.9rem;
+  height: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--bs-border-color);
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+.inspection-module-chevron:hover,
+.inspection-module-chevron:focus-visible {
+  border-color: var(--bs-primary-border-subtle);
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-body-color);
+}
+
+.inspection-module-body {
+  border-top: 1px solid color-mix(in srgb, var(--bs-border-color) 75%, transparent);
+  padding-left: 0.9rem !important;
+  padding-right: 0.75rem !important;
 }
 
 .config-mockup .card {
@@ -1139,5 +1663,31 @@ onUnmounted(() => {
 .config-preview {
   background: color-mix(in srgb, var(--config-highlight) 10%, transparent);
   border: 1px dashed color-mix(in srgb, var(--config-highlight) 38%, var(--bs-border-color));
+}
+
+@media (max-width: 520px) {
+  .inspection-module-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-left: 0.7rem !important;
+    padding-right: 0.55rem !important;
+  }
+
+  .inspection-module-body {
+    padding-left: 0.7rem !important;
+    padding-right: 0.55rem !important;
+  }
+
+  .inspection-switch-wrap {
+    grid-row: 1 / span 2;
+  }
+
+  .inspection-status-chip {
+    grid-column: 2 / 3;
+    justify-self: start;
+  }
+
+  .inspection-module-chevron {
+    grid-row: 1 / span 2;
+  }
 }
 </style>

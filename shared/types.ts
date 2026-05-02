@@ -1,20 +1,47 @@
 // Contrat commun pour tous les outils d'inspection a11y
 
-export interface AuditTool {
-  readonly id: string
-  readonly label: string
-  readonly description: string
-  activate(): Promise<void>
-  deactivate(): Promise<void>
-  update?(options: unknown): Promise<void>
-  getState?(): Record<string, unknown> | undefined
-}
-
 export type ToolId =
   | 'focus-path'
   | 'visual-sim'
   | 'typography'
   | 'contrast-inspector'
+
+export interface ToolStartCommand {
+  toolId: ToolId
+}
+
+export interface ToolStopCommand {
+  toolId: ToolId
+}
+
+export interface ToolStartResult {
+  ok: true
+  toolId: ToolId
+}
+
+export interface ToolStopResult {
+  ok: true
+  toolId: ToolId
+}
+
+export interface ToolModule {
+  readonly id: ToolId
+  readonly label: string
+  readonly description: string
+  enable(): Promise<void>
+  disable(): Promise<void>
+  cleanup(): Promise<void>
+  configure?(options: unknown): Promise<void>
+  getSnapshot?(): Record<string, unknown> | undefined
+  exportResult?(): Promise<unknown> | unknown
+}
+
+export interface ToolDefinition {
+  id: ToolId
+  start(command: ToolStartCommand): Promise<ToolStartResult>
+  stop(command: ToolStopCommand): Promise<ToolStopResult>
+  getState?(): Promise<ToolState>
+}
 
 export interface ToolState {
   id: ToolId
@@ -122,4 +149,19 @@ export interface DOMRectLike {
   height: number
   bottom: number
   right: number
+}
+
+// ─── Export stable ────────────────────────────────────────────────────────────
+
+export interface ToolExportPage {
+  url: string
+  title: string
+}
+
+export interface ToolExportEnvelope<T = unknown> {
+  schemaVersion: '1'
+  tool: ToolId
+  createdAt: string
+  page: ToolExportPage
+  results: T
 }

@@ -1,8 +1,16 @@
+import {
+  isCaptureVisibleTabCommand,
+  isContentToUIEvent,
+  sendEventToUI,
+  type CaptureVisibleTabResult,
+  type RuntimeErrorMessage,
+} from '../shared/messages'
+
 export default defineBackground(() => {
   const devPlaygroundUrl = 'http://localhost:3000/dev-playground.html'
   const isFirefox = import.meta.env.BROWSER === 'firefox'
 
-  async function captureVisibleTabForSender(sender: chrome.runtime.MessageSender): Promise<{ dataUrl?: string }> {
+  async function captureVisibleTabForSender(sender: chrome.runtime.MessageSender): Promise<CaptureVisibleTabResult> {
     try {
       let windowId: number | undefined
 
@@ -23,10 +31,10 @@ export default defineBackground(() => {
         ? await browser.tabs.captureVisibleTab(windowId, captureOptions)
         : await browser.tabs.captureVisibleTab(captureOptions)
 
-      return { dataUrl: imageDataUrl }
+      return { type: 'CAPTURE_VISIBLE_TAB_RESULT', dataUrl: imageDataUrl }
     }
     catch {
-      return {}
+      return { type: 'CAPTURE_VISIBLE_TAB_RESULT' }
     }
   }
 
@@ -154,24 +162,37 @@ export default defineBackground(() => {
     })
   }
 
-  // Relayer les messages du content script vers l'UI (side panel / popup)
-  browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message?.type === 'CAPTURE_VISIBLE_TAB' && sender.tab) {
+  browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+    if (isCaptureVisibleTabCommand(message)) {
+      if (!sender.tab) {
+        sendResponse({
+          type: 'RUNTIME_ERROR',
+          code: 'CAPTURE_FAILED',
+          message: 'Capture impossible: onglet introuvable',
+        } satisfies RuntimeErrorMessage)
+        return false
+      }
+
       void captureVisibleTabForSender(sender)
         .then((payload) => {
           sendResponse(payload)
         })
         .catch(() => {
-          sendResponse({})
+          sendResponse({
+            type: 'RUNTIME_ERROR',
+            code: 'CAPTURE_FAILED',
+            message: 'Capture de page echouee',
+          } satisfies RuntimeErrorMessage)
         })
       return true
     }
 
-    // Messages provenant du content script → broadcast à toutes les vues
-    if (sender.tab) {
-      browser.runtime.sendMessage(message).catch(() => {
-        // L'UI n'est peut-être pas ouverte, on ignore silencieusement
+    if (sender.tab && isContentToUIEvent(message)) {
+      sendEventToUI(message).catch(() => {
+        // L'UI n'est peut-être pas ouverte.
       })
     }
+
+    return false
   })
-});
+})

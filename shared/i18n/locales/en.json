@@ -8,7 +8,8 @@
       "reset": "Reset",
       "activate": "Activate",
       "deactivate": "Deactivate",
-      "clear": "Clear"
+      "clear": "Clear",
+      "exportJson": "Export JSON"
     },
     "words": {
       "yes": "yes",
@@ -24,6 +25,51 @@
       "visualSim": "Visualization",
       "config": "Configuration"
     },
+    "topNav": {
+      "home": "Home",
+      "inspection": "Inspection",
+      "options": "Options"
+    },
+    "moduleStatus": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "results": "Results",
+      "attention": "Attention",
+      "error": "Error"
+    },
+    "inspection": {
+      "title": "Inspection",
+      "subtitle": "Each module can be active without being open, and open without being active.",
+      "collapseAll": "Collapse all",
+      "actions": {
+        "expand": "Show",
+        "collapse": "Hide"
+      },
+      "aria": {
+        "toggleModule": "Enable or disable the {module} module"
+      },
+      "summaries": {
+        "focus": {
+          "active": "Tracking active · {visits} visits · {signals} signals",
+          "history": "History · {visits} visits · {signals} signals",
+          "inactive": "Inactive · no visit"
+        },
+        "contrast": {
+          "latest": "Latest ratio {ratio}:1 · confidence {confidence}",
+          "active": "Active · waiting for analysis",
+          "inactive": "Inactive · no result"
+        },
+        "typography": {
+          "latest": "{count} results · {signals} signals",
+          "active": "Active · waiting for analysis",
+          "inactive": "Inactive · no signal"
+        },
+        "visualSim": {
+          "current": "{preset} · intensity {intensity}%",
+          "none": "No simulation"
+        }
+      }
+    },
     "messages": {
       "importFailedWithReason": "Import failed: {reason}",
       "importFailedUnknown": "Import failed: unknown error."
@@ -38,7 +84,7 @@
     "home": {
       "title": "Welcome to A11y Buddy",
       "description1": "Launch a tool to quickly inspect the accessibility of the active page.",
-      "description2": "Use tabs to test contrast, typography, visual simulations, and focus path."
+      "description2": "Use Inspection to control contrast, typography, visual simulation, and focus path modules."
     },
     "focus": {
       "helpPrefix": "Use",
@@ -242,6 +288,10 @@
       "estimatedRatioMessage": "Estimated rendered ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}{raw}",
       "ratioMessage": "Ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}",
       "rawLabel": "raw"
+    },
+    "visualSim": {
+      "label": "Visual simulation",
+      "description": "Simulates visual impairments (color blindness, low contrast, blur, tunnel vision). Educational approximations only; not representative of individual medical experiences."
     }
   },
   "visualSim": {

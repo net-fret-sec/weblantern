@@ -1,7 +1,7 @@
-import type { AuditTool, AnalysisResult } from '../../shared/types'
+import type { AnalysisResult, ToolModule } from '../../shared/types'
 import { setActive } from '../registry'
 import { findOverflowingElements, serializeElement } from '../../core/dom/utils'
-import { sendToUI } from '../../shared/messages'
+import { sendEventToUI } from '../../shared/messages'
 import {
   hydrateRuntimeLocaleFromStorage,
   setRuntimeLocale,
@@ -92,8 +92,8 @@ async function reportOverflows(): Promise<void> {
     })
   }
 
-  await sendToUI({
-    type: 'TOOL_RESULT',
+  await sendEventToUI({
+    type: 'TOOL_RESULT_READY',
     toolId: 'typography',
     results,
   }).catch(() => {})
@@ -108,23 +108,29 @@ export interface TypographyOptions {
 
 const activePresets = new Set<TypoPreset>()
 
-export const typographyTool: AuditTool = {
+export const typographyTool: ToolModule = {
   id: 'typography',
   label: tRuntime('tools.typography.label'),
   description: tRuntime('tools.typography.description'),
 
-  async activate(): Promise<void> {
+  async enable(): Promise<void> {
     await hydrateRuntimeLocaleFromStorage()
     setActive('typography', true)
   },
 
-  async deactivate(): Promise<void> {
+  async disable(): Promise<void> {
     setActive('typography', false)
     removeAllPresets()
     activePresets.clear()
   },
 
-  async update(options: unknown): Promise<void> {
+  async cleanup(): Promise<void> {
+    setActive('typography', false)
+    removeAllPresets()
+    activePresets.clear()
+  },
+
+  async configure(options: unknown): Promise<void> {
     const raw = options as TypographyOptions & { uiLocale?: AppLocale }
     if (raw.uiLocale === 'fr' || raw.uiLocale === 'en') {
       setRuntimeLocale(raw.uiLocale)
@@ -148,5 +154,15 @@ export const typographyTool: AuditTool = {
     if (analyzeOverflows) {
       await reportOverflows()
     }
+  },
+
+  getSnapshot(): Record<string, unknown> {
+    return {
+      presets: [...activePresets],
+    }
+  },
+
+  exportResult(): null {
+    return null
   },
 }

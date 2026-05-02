@@ -1,23 +1,16 @@
 <script lang="ts" setup>
 import { useI18n } from "vue-i18n"
-import type { FocusEventMessage } from "../../../shared/messages"
+import type { FocusEventRecordedEvent } from "../../../shared/messages"
+import { downloadFocusPathExport } from "../../state/toolExport"
 
 const props = defineProps<{
-  events: FocusEventMessage[]
+  events: FocusEventRecordedEvent[]
 }>()
 
 const { t } = useI18n()
 
 function exportJSON(): void {
-  const blob = new Blob([JSON.stringify(props.events, null, 2)], {
-    type: "application/json",
-  })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = `focus-path-${Date.now()}.json`
-  a.click()
-  URL.revokeObjectURL(url)
+  void downloadFocusPathExport(props.events)
 }
 </script>
 

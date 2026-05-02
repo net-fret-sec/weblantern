@@ -41,8 +41,11 @@ export async function hydrateRuntimeLocaleFromStorage(): Promise<AppLocale> {
     const payload = await browser.storage.local.get(STORAGE_KEY)
     const raw = payload?.[STORAGE_KEY]
     const language =
-      typeof raw?.language === 'string'
-        ? (raw.language as PreferredInterfaceLanguage)
+      typeof raw === 'object' &&
+      raw !== null &&
+      'language' in raw &&
+      typeof (raw as { language?: unknown }).language === 'string'
+        ? ((raw as { language: PreferredInterfaceLanguage }).language ?? 'auto')
         : 'auto'
 
     runtimeLocale = resolveLocaleFromPreference(language)

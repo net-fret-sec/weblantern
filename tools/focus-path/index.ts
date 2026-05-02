@@ -1,6 +1,6 @@
-import type { AuditTool } from '../../shared/types'
+import type { ToolModule } from '../../shared/types'
 import { setActive } from '../registry'
-import { sendToUI } from '../../shared/messages'
+import { sendEventToUI } from '../../shared/messages'
 import {
   hydrateRuntimeLocaleFromStorage,
   setRuntimeLocale,
@@ -623,7 +623,7 @@ async function deactivateFocusPath(notifyUI = false): Promise<void> {
   removeEscapeListener()
 
   if (notifyUI) {
-    await sendToUI({ type: 'FOCUS_TRACKING_STOPPED' }).catch(() => {
+    await sendEventToUI({ type: 'TOOL_STOPPED', toolId: 'focus-path' }).catch(() => {
       // L'UI n'est peut-être pas ouverte.
     })
   }
@@ -640,12 +640,12 @@ function onEscapeKeyDown(event: KeyboardEvent): void {
 
 // ─── Outil ───────────────────────────────────────────────────────────────────
 
-export const focusPathTool: AuditTool = {
+export const focusPathTool: ToolModule = {
   id: 'focus-path',
   label: tRuntime('tools.focusPath.label'),
   description: tRuntime('tools.focusPath.description'),
 
-  async activate(): Promise<void> {
+  async enable(): Promise<void> {
     await hydrateRuntimeLocaleFromStorage()
     unsubscribeFocusRecord?.()
     unsubscribeFocusRecord = null
@@ -672,11 +672,15 @@ export const focusPathTool: AuditTool = {
     requestFocusPathHandoff()
   },
 
-  async deactivate(): Promise<void> {
+  async disable(): Promise<void> {
     await deactivateFocusPath(false)
   },
 
-  async update(options: unknown): Promise<void> {
+  async cleanup(): Promise<void> {
+    await deactivateFocusPath(false)
+  },
+
+  async configure(options: unknown): Promise<void> {
     if (typeof options !== 'object' || options === null) return
 
     const uiLocale = (options as Record<string, unknown>).uiLocale
@@ -699,5 +703,9 @@ export const focusPathTool: AuditTool = {
         (options as Record<string, unknown>).showKeyboardTabInFocusMarkers as boolean
       refreshMarkerContentForConfig()
     }
+  },
+
+  exportResult(): null {
+    return null
   },
 }

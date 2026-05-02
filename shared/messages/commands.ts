@@ -1,0 +1,43 @@
+import type { ToolId } from '../types'
+
+export interface ToolStartCommand {
+  type: 'TOOL_START'
+  toolId: ToolId
+}
+
+export interface ToolStopCommand {
+  type: 'TOOL_STOP'
+  toolId: ToolId
+}
+
+export interface ToolUpdateCommand {
+  type: 'TOOL_UPDATE'
+  toolId: ToolId
+  options: Record<string, unknown>
+}
+
+export interface ToolGetStateCommand {
+  type: 'TOOL_GET_STATE'
+}
+
+export interface FocusHandoffCommand {
+  type: 'FOCUS_HANDOFF_REQUEST'
+  toolId: 'focus-path'
+}
+
+export interface CaptureVisibleTabCommand {
+  type: 'CAPTURE_VISIBLE_TAB'
+}
+
+export type UIToContentCommand =
+  | ToolStartCommand
+  | ToolStopCommand
+  | ToolUpdateCommand
+  | ToolGetStateCommand
+  | FocusHandoffCommand
+
+export type ContentToBackgroundCommand = CaptureVisibleTabCommand
+
+export type RuntimeCommand = UIToContentCommand | ContentToBackgroundCommand
+
+export type UIToContentCommandType = UIToContentCommand['type']

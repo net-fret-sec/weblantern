@@ -9,7 +9,8 @@
       "reset": "Réinitialiser",
       "activate": "Activer",
       "deactivate": "Desactiver",
-      "clear": "Effacer"
+      "clear": "Effacer",
+      "exportJson": "Exporter JSON"
     },
     "words": {
       "yes": "oui",
@@ -25,6 +26,51 @@
       "visualSim": "Visualisation",
       "config": "Configuration"
     },
+    "topNav": {
+      "home": "Accueil",
+      "inspection": "Inspection",
+      "options": "Options"
+    },
+    "moduleStatus": {
+      "active": "Actif",
+      "inactive": "Inactif",
+      "results": "Resultats",
+      "attention": "Attention",
+      "error": "Erreur"
+    },
+    "inspection": {
+      "title": "Inspection",
+      "subtitle": "Chaque module peut etre actif sans etre ouvert, et ouvert sans etre actif.",
+      "collapseAll": "Tout replier",
+      "actions": {
+        "expand": "Afficher",
+        "collapse": "Masquer"
+      },
+      "aria": {
+        "toggleModule": "Activer ou desactiver le module {module}"
+      },
+      "summaries": {
+        "focus": {
+          "active": "Suivi actif · {visits} visites · {signals} signaux",
+          "history": "Historique · {visits} visites · {signals} signaux",
+          "inactive": "Inactif · aucune visite"
+        },
+        "contrast": {
+          "latest": "Dernier ratio {ratio}:1 · confiance {confidence}",
+          "active": "Actif · en attente d'analyse",
+          "inactive": "Inactif · aucun resultat"
+        },
+        "typography": {
+          "latest": "{count} resultats · {signals} signaux",
+          "active": "Actif · en attente d'analyse",
+          "inactive": "Inactif · aucun signal"
+        },
+        "visualSim": {
+          "current": "{preset} · intensite {intensity}%",
+          "none": "Aucune simulation"
+        }
+      }
+    },
     "messages": {
       "importFailedWithReason": "Import impossible: {reason}",
       "importFailedUnknown": "Import impossible: erreur inconnue."
@@ -39,7 +85,7 @@
     "home": {
       "title": "Bienvenue dans A11y Buddy",
       "description1": "Lancez un outil pour inspecter rapidement l'accessibilite de la page active.",
-      "description2": "Utilisez les onglets pour tester le contraste, la typographie, les simulations visuelles et le parcours focus."
+      "description2": "Utilisez Inspection pour piloter les modules de contraste, typographie, visualisation et parcours focus."
     },
     "focus": {
       "helpPrefix": "Utilisez",
@@ -243,6 +289,10 @@
       "estimatedRatioMessage": "Ratio rendu estime: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}{raw}",
       "ratioMessage": "Ratio: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}",
       "rawLabel": "brut"
+    },
+    "visualSim": {
+      "label": "Simulation visuelle",
+      "description": "Simule des problemes visuels (daltonisme, faible contraste, flou, vision tunnel). Approximations pedagogiques - non representatives d'experiences medicales individuelles."
     }
   },
   "visualSim": {

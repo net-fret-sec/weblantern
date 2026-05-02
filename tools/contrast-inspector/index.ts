@@ -1,9 +1,9 @@
 import type {
-  AuditTool,
   AnalysisResult,
   ElementPreview,
   RenderedPaletteMeta,
   RenderedColorSample,
+  ToolModule,
 } from '../../shared/types'
 import { setActive } from '../registry'
 import {
@@ -18,7 +18,11 @@ import {
   isLargeText,
 } from '../../core/color/contrast'
 import { serializeElement } from '../../core/dom/utils'
-import { sendToUI } from '../../shared/messages'
+import {
+  isCaptureVisibleTabResult,
+  sendCommandToBackground,
+  sendEventToUI,
+} from '../../shared/messages'
 import {
   hydrateRuntimeLocaleFromStorage,
   setRuntimeLocale,
@@ -52,10 +56,6 @@ const DEFAULT_DIRECT_TEXT_ONLY = true
 let isContrastInspectorActive = false
 let highlightColor = DEFAULT_HIGHLIGHT_COLOR
 let directTextOnly = DEFAULT_DIRECT_TEXT_ONLY
-
-interface CaptureVisibleTabResponse {
-  dataUrl?: string
-}
 
 interface CapturedPreviewData {
   preview?: ElementPreview
@@ -308,12 +308,12 @@ function loadImage(dataUrl: string): Promise<HTMLImageElement> {
 }
 
 async function captureVisibleTabImage(): Promise<HTMLImageElement | null> {
-  const screenshot = (await browser.runtime.sendMessage({
+  const response = await sendCommandToBackground({
     type: 'CAPTURE_VISIBLE_TAB',
-  }).catch(() => null)) as CaptureVisibleTabResponse | null
+  }).catch(() => null)
 
-  if (!screenshot?.dataUrl) return null
-  return loadImage(screenshot.dataUrl).catch(() => null)
+  if (!isCaptureVisibleTabResult(response) || !response.dataUrl) return null
+  return loadImage(response.dataUrl).catch(() => null)
 }
 
 function createCanvas(width: number, height: number): HTMLCanvasElement {
@@ -1248,8 +1248,8 @@ async function inspectElement(el: Element): Promise<void> {
     }
   }
 
-  await sendToUI({
-    type: 'TOOL_RESULT',
+  await sendEventToUI({
+    type: 'TOOL_RESULT_READY',
     toolId: 'contrast-inspector',
     results,
   }).catch(() => {})
@@ -1280,7 +1280,7 @@ async function deactivateContrastInspector(notifyUI = false): Promise<void> {
   removeEscapeListener()
 
   if (notifyUI) {
-    await sendToUI({ type: 'CONTRAST_INSPECTOR_STOPPED' }).catch(() => {
+    await sendEventToUI({ type: 'TOOL_STOPPED', toolId: 'contrast-inspector' }).catch(() => {
       // L'UI n'est peut-être pas ouverte.
     })
   }
@@ -1295,12 +1295,12 @@ function onEscapeKeyDown(event: KeyboardEvent): void {
   void deactivateContrastInspector(true)
 }
 
-export const contrastInspectorTool: AuditTool = {
+export const contrastInspectorTool: ToolModule = {
   id: 'contrast-inspector',
   label: tRuntime('tools.contrastInspector.label'),
   description: tRuntime('tools.contrastInspector.description'),
 
-  async activate(): Promise<void> {
+  async enable(): Promise<void> {
     await hydrateRuntimeLocaleFromStorage()
     await deactivateContrastInspector(false)
     isContrastInspectorActive = true
@@ -1310,11 +1310,15 @@ export const contrastInspectorTool: AuditTool = {
     document.addEventListener('keydown', onEscapeKeyDown, true)
   },
 
-  async deactivate(): Promise<void> {
+  async disable(): Promise<void> {
     await deactivateContrastInspector(false)
   },
 
-  async update(options: unknown): Promise<void> {
+  async cleanup(): Promise<void> {
+    await deactivateContrastInspector(false)
+  },
+
+  async configure(options: unknown): Promise<void> {
     if (typeof options !== 'object' || options === null) return
     const raw = options as Record<string, unknown>
 
@@ -1337,10 +1341,14 @@ export const contrastInspectorTool: AuditTool = {
     }
   },
 
-  getState(): Record<string, unknown> {
+  getSnapshot(): Record<string, unknown> {
     return {
       highlightColor,
       directTextOnly,
     }
+  },
+
+  exportResult(): null {
+    return null
   },
 }

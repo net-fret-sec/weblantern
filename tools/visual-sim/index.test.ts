@@ -13,10 +13,10 @@ function hasAnyOverlay(): boolean {
 }
 
 async function updateTool(options: Record<string, unknown>): Promise<void> {
-  if (!visualSimTool.update) {
-    throw new Error('visualSimTool.update indisponible')
+  if (!visualSimTool.configure) {
+    throw new Error('visualSimTool.configure indisponible')
   }
-  await visualSimTool.update(options)
+  await visualSimTool.configure(options)
 }
 
 let originalRAF: typeof requestAnimationFrame
@@ -40,7 +40,7 @@ describe('visualSimTool complex presets', () => {
   afterEach(async () => {
     window.requestAnimationFrame = originalRAF
     window.cancelAnimationFrame = originalCancelRAF
-    await visualSimTool.deactivate()
+    await visualSimTool.disable()
     document.head.innerHTML = ''
     document.body.innerHTML = ''
   })
@@ -106,18 +106,18 @@ describe('visualSimTool complex presets', () => {
   it('retourne un etat hydrate avec valeurs normalisees', async () => {
     await updateTool({ preset: 'glare', intensity: 2, glareStrength: -1 })
 
-    const state = visualSimTool.getState?.() ?? {}
+    const state = visualSimTool.getSnapshot?.() ?? {}
     expect(state.preset).toBe('glare')
     expect(state.intensity).toBe(1)
     expect(state.glareStrength).toBe(0)
     expect(state.tunnelRadius).toBe(0.5)
   })
 
-  it('deactivate nettoie tous les artefacts dom', async () => {
+  it('disable nettoie tous les artefacts dom', async () => {
     await updateTool({ preset: 'floaters', intensity: 1 })
     expect(hasAnyOverlay()).toBe(true)
 
-    await visualSimTool.deactivate()
+    await visualSimTool.disable()
 
     expect(hasAnyOverlay()).toBe(false)
     expect(document.getElementById('a11y-visual-sim-style')).toBeNull()
@@ -125,7 +125,7 @@ describe('visualSimTool complex presets', () => {
   })
 
   it('desactive la simulation via Escape', async () => {
-    await visualSimTool.activate()
+    await visualSimTool.enable()
     await updateTool({ preset: 'tunnel-vision-mouse', intensity: 0.9 })
     expect(document.getElementById('a11y-tunnel-mouse-overlay')).not.toBeNull()
 

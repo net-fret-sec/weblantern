@@ -1,10 +1,15 @@
 <script lang="ts" setup>
 import { useI18n } from "vue-i18n"
 import type { AnalysisResult } from "../../../shared/types"
+import { downloadContrastExport } from "../../state/toolExport"
 
-defineProps<{ results: AnalysisResult[] }>()
+const props = defineProps<{ results: AnalysisResult[] }>()
 const showDebug = import.meta.env.DEV
 const { t } = useI18n()
+
+function exportJSON(): void {
+  void downloadContrastExport(props.results)
+}
 
 const typeClass: Record<string, string> = {
   info: "text-success",
@@ -145,7 +150,16 @@ function formatDistance(distance: number | undefined): string {
 
 <template>
   <section class="mb-3">
-    <h6 class="small fw-semibold mb-1">{{ t("contrastResults.title") }}</h6>
+    <div class="d-flex align-items-center justify-content-between mb-1">
+      <h6 class="mb-0 small fw-semibold">{{ t("contrastResults.title") }}</h6>
+      <button
+        class="btn btn-outline-secondary btn-sm py-0"
+        :disabled="results.length === 0"
+        @click="exportJSON"
+      >
+        {{ t("common.actions.exportJson") }}
+      </button>
+    </div>
 
     <div
       v-for="(result, i) in results"
