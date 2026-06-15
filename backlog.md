@@ -14,7 +14,10 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Ajouter des tests cibles pour la typographie.
 - Ajouter des tests cibles pour le protocole de messages runtime.
 - Ajouter des tests cibles pour les flux UI critiques.
-- Les outils devraient être abordés en deux catégories distinctes (onglets?): Tests (factuels), expériences/tests/simulation (interaction, styles). Dans l'état actuel, je vois le parcours du focus et le check de contraste dans le premier groupe et Simulation et texte dans les outils d'expérimenation, truchements
+- Creuser la structure produit des outils: distinguer les validations factuelles, les experimentations de remediation et les simulations subjectives, sans forcer un outil a vivre dans une seule categorie.
+  - Texte/polices: comporte a la fois des validations factuelles (normes, debordements, lisibilite mesurable) et des experimentations de recettes typographiques.
+  - Focus: comporte a la fois des validations factuelles (ordre, visibilite, pieges possibles) et des experimentations de recettes CSS eprouvees pour ameliorer les indicateurs.
+  - Simulations visuelles: plutot subjectives/pedagogiques, a presenter comme approximation et non comme validation normative.
 - shortcut clavier pour toggle du paneau de l'extension
 
 ## Nice to have
