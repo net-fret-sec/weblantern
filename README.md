@@ -1,31 +1,108 @@
-# WXT + Vue 3
+# A11y Buddy / Accessibility Buddy
 
-This template should help get you started developing with Vue 3 in WXT.
+Extension de navigateur pour assister l'evaluation humaine de l'accessibilite de sites et applications web.
 
-## Recommended IDE Setup
+Le projet est actuellement en phase de reprise et de stabilisation. Le nom public reste a trancher entre `A11y Buddy`, `Accessibility Buddy` et le nom historique du depot. Ce README sert d'abord de documentation de reprise pour le developpement; il ne remplace pas encore une documentation utilisateur finale ou une fiche de publication marketplace.
 
-- [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar).
+## Etat actuel
 
-## Development
+- Version projet: `0.1.0`
+- Stack: WXT, Vue 3, TypeScript, Bootstrap, Bootstrap Icons, vue-i18n, Vitest
+- Navigateurs cibles:
+  - Chrome / Edge: Manifest V3 avec Side Panel API
+  - Firefox: build MV2 avec sidebar/popup fallback
+- Validation connue apres le commit `12ace3c reprise`:
+  - `pnpm compile`
+  - `pnpm test`
+  - `pnpm build`
+  - `pnpm build:firefox`
 
-- Default (Chromium: Chrome/Edge): `pnpm dev`
-- Firefox: `pnpm dev:firefox`
+Note Firefox: le build signale que les nouvelles extensions Firefox doivent declarer leurs permissions de collecte de donnees depuis le 3 novembre 2025. Ce point doit etre traite avant une publication.
 
-You can also build and package for Firefox with `pnpm build:firefox` and `pnpm zip:firefox`.
+## Outils disponibles
 
-## Extension UI Behavior
+- Parcours du focus: suivi des deplacements de focus, marqueurs visuels, signaux de focus invisible, element hors viewport et piege clavier probable.
+- Inspecteur de contrastes: inspection au clic, ratio WCAG, gestion de transparence, capture de zone, palette rendue, export JSON.
+- Typographie: simulation de taille, interlignage, espacements, largeur de ligne, police alternative, suppression de justification et detection de debordements.
+- Simulations visuelles: niveaux de gris, contraste reduit, flou, tunnel de vision, flou peripherique, eblouissement, corps flottants, protanopie, deuteranopie et tritanopie.
 
-- When the browser supports the Side Panel API, clicking the extension action opens the side panel by default.
-- In environments where the Side Panel API is not available, the extension keeps using the popup as a fallback.
-- This behavior is configured in the background entrypoint to keep one codebase compatible across browsers.
+## Architecture
 
-## Browser Compatibility
+- `entrypoints/`: points d'entree WXT de l'extension.
+  - `background.ts`: capture d'onglet visible, side panel/sidebar, relais de messages.
+  - `content.ts`: registre les outils dans la page et traite les commandes de l'UI.
+  - `popup/` et `sidepanel/`: interfaces Vue chargees par le navigateur.
+- `tools/`: modules activables dans la page (`focus-path`, `contrast-inspector`, `typography`, `visual-sim`).
+- `core/`: logique reutilisable proche du domaine, notamment couleur/contraste, focus et utilitaires DOM.
+- `shared/`: types communs, protocole de messages runtime et i18n.
+- `ui/`: composants Vue, panneau principal, resultats, options et etat de configuration.
+- `public/dev-playground.html`: page de test locale pour valider les comportements des outils.
 
-- Chrome / Edge (MV3 with Side Panel API): the extension action opens the side panel by default.
-- Firefox (no Side Panel API equivalent in this setup): the extension falls back to the popup UI.
-- Other Chromium-based browsers: behavior depends on Side Panel API support; if unavailable, popup fallback is used.
+## Developpement
 
-Implementation details:
+Installer les dependances:
 
-- The side panel default behavior is enabled from the background script via the action click behavior.
-- The popup entrypoint remains available to provide graceful degradation on non-supporting browsers.
+```bash
+pnpm install
+```
+
+Lancer en developpement Chromium:
+
+```bash
+pnpm dev
+```
+
+Lancer en developpement Firefox avec un profil dedie:
+
+```bash
+pnpm dev:firefox
+```
+
+Compiler les types:
+
+```bash
+pnpm compile
+```
+
+Executer les tests:
+
+```bash
+pnpm test
+```
+
+Construire l'extension:
+
+```bash
+pnpm build
+pnpm build:firefox
+```
+
+Generer les archives:
+
+```bash
+pnpm zip
+pnpm zip:firefox
+```
+
+## Comportement UI
+
+Quand le navigateur expose l'API Side Panel, le clic sur l'action de l'extension ouvre le panneau lateral. Quand cette API n'est pas disponible, l'extension conserve le popup comme fallback. Sur Firefox, le projet tente aussi d'utiliser la sidebar lorsque l'API compatible est disponible.
+
+Le panneau principal contient actuellement:
+
+- une vue d'accueil;
+- une vue d'inspection avec modules activables et repliables;
+- une vue de configuration;
+- la persistance locale de la configuration;
+- l'import/export de configuration;
+- l'i18n francais/anglais;
+- l'export JSON des resultats de contraste.
+
+## Notes de stabilisation
+
+- La publication n'est pas finalisee.
+- Le naming produit doit etre uniformise.
+- Les titres/manifeste/popup doivent etre relus avant packaging.
+- Le build Firefox doit etre valide avec les exigences recentes de declaration de collecte de donnees.
+- Les tests automatises couvrent surtout le contraste et les simulations visuelles; il manque encore des tests cibles sur le parcours du focus, la typographie, les messages runtime et certains flux UI.
+- Une validation manuelle Chrome et Firefox sur `public/dev-playground.html` reste necessaire avant de considerer le MVP stable.
