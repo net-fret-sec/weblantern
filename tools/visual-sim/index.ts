@@ -35,11 +35,11 @@ export type IntensityAdjustableSimPreset =
 export type VisualSimIntensityByPreset = Record<IntensityAdjustableSimPreset, number>
 
 const DEFAULT_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
-  grayscale: 0.7,
-  'low-contrast': 0.55,
-  blur: 0.45,
-  'tunnel-vision-mouse': 0.6,
-  'peripheral-blur-mouse': 0.55,
+  grayscale: 1,
+  'low-contrast': 0.5,
+  blur: 0.5,
+  'tunnel-vision-mouse': 0.5,
+  'peripheral-blur-mouse': 0.5,
   glare: 0.5,
   floaters: 0.5,
 }

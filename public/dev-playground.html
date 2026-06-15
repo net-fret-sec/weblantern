@@ -22,7 +22,7 @@
 
       body {
         margin: 0;
-        font-family: Georgia, "Times New Roman", serif;
+        font-family: sans-serif;
         color: var(--text);
         background:
           radial-gradient(circle at 10% 0%, #dbe8ff 0 18%, transparent 19%),
@@ -256,7 +256,7 @@
           <input id="name" type="text" autocomplete="name" /><br /><br />
 
           <label for="email">Email</label><br />
-          <input id="email" type="email" autocomplete="email" /><br /><br />
+          <input id="email" type="email" autocomplete="email" style="outline:none !important;" /><br /><br />
 
           <label for="country">Pays</label><br />
           <select id="country">
@@ -282,6 +282,7 @@
             Texte sans retour a la ligne: supercalifragilisticexpialidocious-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789
           </div>
           <p class="long-word">anticonstitutionnellementhypercommunicationnel</p>
+          <p class="long-word" style="overflow: hidden;">anticonstitutionnellementhypercommunicationnel</p>
           <p class="tiny-note">Petit texte pour verifier les tailles et contrastes.</p>
         </section>
 

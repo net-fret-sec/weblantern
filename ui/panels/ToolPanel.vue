@@ -1078,14 +1078,16 @@ onUnmounted(() => {
                 id="module-check-focus"
                 class="form-check-input inspection-module-switch"
                 type="checkbox"
+                role="switch"
                 :checked="focusPathActive"
-                :aria-label="t('toolPanel.inspection.aria.toggleModule', { module: t('toolPanel.tabs.focus') })"
+                :aria-checked="focusPathActive"
+                aria-labelledby="module-title-focus"
                 @change="focusPathActive ? deactivateFocusPath() : activateFocusPath()"
               />
             </div>
 
             <div class="inspection-module-headline">
-              <h3 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.focus") }}</h3>
+              <h3 id="module-title-focus" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.focus") }}</h3>
               <p class="small text-body-secondary mb-0 text-truncate">{{ focusSummary }}</p>
             </div>
 
@@ -1096,14 +1098,12 @@ onUnmounted(() => {
             <button
               type="button"
               class="btn btn-sm inspection-module-chevron"
+              aria-labelledby="module-title-focus"
               :aria-expanded="expandedModules['focus-path']"
               aria-controls="module-body-focus"
               @click="toggleModuleExpanded('focus-path')"
             >
               <i class="bi" :class="expandedModules['focus-path'] ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
-              <span class="visually-hidden">
-                {{ expandedModules['focus-path'] ? t("toolPanel.inspection.actions.collapse") : t("toolPanel.inspection.actions.expand") }}
-              </span>
             </button>
           </header>
 
@@ -1160,14 +1160,16 @@ onUnmounted(() => {
                 id="module-check-contrast"
                 class="form-check-input inspection-module-switch"
                 type="checkbox"
+                role="switch"
                 :checked="isToolActive('contrast-inspector')"
-                :aria-label="t('toolPanel.inspection.aria.toggleModule', { module: t('toolPanel.tabs.contrast') })"
+                :aria-checked="isToolActive('contrast-inspector')"
+                aria-labelledby="module-title-contrast"
                 @change="handleToggle('contrast-inspector', !isToolActive('contrast-inspector'))"
               />
             </div>
 
             <div class="inspection-module-headline">
-              <h3 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.contrast") }}</h3>
+              <h3 id="module-title-contrast" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.contrast") }}</h3>
               <p class="small text-body-secondary mb-0 text-truncate">{{ contrastSummary }}</p>
             </div>
 
@@ -1178,14 +1180,12 @@ onUnmounted(() => {
             <button
               type="button"
               class="btn btn-sm inspection-module-chevron"
+              aria-labelledby="module-title-contrast"
               :aria-expanded="expandedModules['contrast-inspector']"
               aria-controls="module-body-contrast"
               @click="toggleModuleExpanded('contrast-inspector')"
             >
               <i class="bi" :class="expandedModules['contrast-inspector'] ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
-              <span class="visually-hidden">
-                {{ expandedModules['contrast-inspector'] ? t("toolPanel.inspection.actions.collapse") : t("toolPanel.inspection.actions.expand") }}
-              </span>
             </button>
           </header>
 
@@ -1243,14 +1243,16 @@ onUnmounted(() => {
                 id="module-check-typography"
                 class="form-check-input inspection-module-switch"
                 type="checkbox"
+                role="switch"
                 :checked="isToolActive('typography')"
-                :aria-label="t('toolPanel.inspection.aria.toggleModule', { module: t('toolPanel.tabs.typography') })"
+                :aria-checked="isToolActive('typography')"
+                aria-labelledby="module-title-typography"
                 @change="handleToggle('typography', !isToolActive('typography'))"
               />
             </div>
 
             <div class="inspection-module-headline">
-              <h3 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.typography") }}</h3>
+              <h3 id="module-title-typography" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.typography") }}</h3>
               <p class="small text-body-secondary mb-0 text-truncate">{{ typographySummary }}</p>
             </div>
 
@@ -1261,14 +1263,12 @@ onUnmounted(() => {
             <button
               type="button"
               class="btn btn-sm inspection-module-chevron"
+              aria-labelledby="module-title-typography"
               :aria-expanded="expandedModules.typography"
               aria-controls="module-body-typography"
               @click="toggleModuleExpanded('typography')"
             >
               <i class="bi" :class="expandedModules.typography ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
-              <span class="visually-hidden">
-                {{ expandedModules.typography ? t("toolPanel.inspection.actions.collapse") : t("toolPanel.inspection.actions.expand") }}
-              </span>
             </button>
           </header>
 
@@ -1318,14 +1318,16 @@ onUnmounted(() => {
                 id="module-check-visual-sim"
                 class="form-check-input inspection-module-switch"
                 type="checkbox"
+                role="switch"
                 :checked="isToolActive('visual-sim')"
-                :aria-label="t('toolPanel.inspection.aria.toggleModule', { module: t('toolPanel.tabs.visualSim') })"
+                :aria-checked="isToolActive('visual-sim')"
+                aria-labelledby="module-title-visual-sim"
                 @change="handleToggle('visual-sim', !isToolActive('visual-sim'))"
               />
             </div>
 
             <div class="inspection-module-headline">
-              <h3 class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.visualSim") }}</h3>
+              <h3 id="module-title-visual-sim" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.visualSim") }}</h3>
               <p class="small text-body-secondary mb-0 text-truncate">{{ visualSimSummary }}</p>
             </div>
 
@@ -1336,14 +1338,12 @@ onUnmounted(() => {
             <button
               type="button"
               class="btn btn-sm inspection-module-chevron"
+              aria-labelledby="module-title-visual-sim"
               :aria-expanded="expandedModules['visual-sim']"
               aria-controls="module-body-visual-sim"
               @click="toggleModuleExpanded('visual-sim')"
             >
               <i class="bi" :class="expandedModules['visual-sim'] ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
-              <span class="visually-hidden">
-                {{ expandedModules['visual-sim'] ? t("toolPanel.inspection.actions.collapse") : t("toolPanel.inspection.actions.expand") }}
-              </span>
             </button>
           </header>
 
