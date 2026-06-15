@@ -34,7 +34,7 @@ function exportJSON(): void {
         :key="ev.sequence"
         class="list-group-item px-2 py-1 small"
         :class="{
-          'list-group-item-warning': !ev.isVisible || !ev.isInViewport,
+          'list-group-item-warning': !ev.isVisible || !ev.isInViewport || ev.keyboardTrapLikely,
         }"
       >
         <span class="fw-medium">{{ ev.element.tagName }}</span>
@@ -47,14 +47,20 @@ function exportJSON(): void {
         <span
           v-if="!ev.isVisible"
           class="badge bg-danger ms-1 text-white"
-          style="font-size: 0.6rem"
+          style="font-size: 0.75rem"
           >{{ t("focusPathResults.focusInvisible") }}</span
         >
         <span
           v-if="!ev.isInViewport"
           class="badge bg-warning ms-1"
-          style="font-size: 0.6rem"
+          style="font-size: 0.75rem"
           >{{ t("focusPathResults.outOfViewport") }}</span
+        >
+        <span
+          v-if="ev.keyboardTrapLikely"
+          class="badge bg-warning ms-1"
+          style="font-size: 0.75rem"
+          >{{ t("focusPathResults.keyboardReturn") }}</span
         >
       </li>
     </ol>

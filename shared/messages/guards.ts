@@ -145,7 +145,8 @@ export function isContentToUIEvent(value: unknown): value is ContentToUIEvent {
       isObject(value.element) &&
       typeof value.timestamp === 'number' &&
       typeof value.isVisible === 'boolean' &&
-      typeof value.isInViewport === 'boolean'
+      typeof value.isInViewport === 'boolean' &&
+      (!('keyboardTrapLikely' in value) || typeof value.keyboardTrapLikely === 'boolean')
     )
   }
 

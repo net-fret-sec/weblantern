@@ -13,6 +13,7 @@ export interface FocusEventRecordedEvent {
   timestamp: number
   isVisible: boolean
   isInViewport: boolean
+  keyboardTrapLikely?: boolean
 }
 
 export interface ToolStoppedEvent {

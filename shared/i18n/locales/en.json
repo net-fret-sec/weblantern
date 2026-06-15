@@ -22,7 +22,7 @@
       "focus": "Focus path",
       "contrast": "Contrast",
       "typography": "Text",
-      "visualSim": "Visualization",
+      "visualSim": "Simulation",
       "config": "Configuration"
     },
     "topNav": {
@@ -84,7 +84,7 @@
     "home": {
       "title": "Welcome to A11y Buddy",
       "description1": "Launch a tool to quickly inspect the accessibility of the active page.",
-      "description2": "Use Inspection to control contrast, typography, visual simulation, and focus path modules."
+      "description2": "Use Inspection to control contrast, typography, simulation, and focus path modules."
     },
     "focus": {
       "helpPrefix": "Use",
@@ -199,7 +199,8 @@
     "title": "Focus path ({count})",
     "exportJson": "Export JSON",
     "focusInvisible": "Invisible focus",
-    "outOfViewport": "Out of viewport"
+    "outOfViewport": "Out of viewport",
+    "keyboardReturn": "Possible return or loop"
   },
   "typographyResults": {
     "title": "Typography stress test ({count})"
@@ -285,12 +286,12 @@
     },
     "focusPath": {
       "label": "Focus path",
-      "description": "Records and visualizes focus indicator path during keyboard navigation. Detects invisible focus, off-viewport focus and likely keyboard traps.",
+      "description": "Records and visualizes the focus indicator path during keyboard navigation. Detects invisible focus, off-viewport focus and possible returns or loops.",
       "pointerTriggered": "Focus triggered by click/touch",
       "tabTriggered": "Focus triggered by Tab",
       "focusInvisible": "Invisible focus",
       "outOfViewport": "Out of viewport",
-      "keyboardTrapLikely": "Likely keyboard trap"
+      "keyboardTrapLikely": "Possible return or loop"
     },
     "contrastInspector": {
       "label": "Contrast inspector",

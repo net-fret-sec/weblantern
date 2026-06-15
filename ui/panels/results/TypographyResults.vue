@@ -34,7 +34,7 @@ function exportJSON(): void {
       }"
     >
       <div>{{ result.message }}</div>
-      <div v-if="result.element" class="text-body-secondary mt-1" style="font-size:.7rem">
+      <div v-if="result.element" class="text-body-secondary mt-1" style="font-size: 0.75rem">
         {{ result.element.selector }}
         <span v-if="result.element.textContent"> — "{{ result.element.textContent }}"</span>
       </div>

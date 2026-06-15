@@ -9,6 +9,7 @@ export interface FocusRecord {
   isVisible: boolean
   isInViewport: boolean
   inputSource: FocusInputSource
+  keyboardTrapLikely?: boolean
 }
 
 export type FocusInputSource = 'tab' | 'pointer' | 'keyboard-other' | 'programmatic'
@@ -63,6 +64,7 @@ function onFocusIn(event: FocusEvent): void {
   }
 
   history.push(record)
+  record.keyboardTrapLikely = detectKeyboardTrap()
 
   for (const listener of listeners) {
     listener(record)
@@ -76,16 +78,27 @@ function onFocusIn(event: FocusEvent): void {
     timestamp: record.timestamp,
     isVisible: record.isVisible,
     isInViewport: record.isInViewport,
+    keyboardTrapLikely: record.keyboardTrapLikely,
   }).catch(() => {
     // L'UI n'est peut-être pas ouverte — on ignore silencieusement
   })
 }
 
 /**
- * Détecte un piège clavier probable : les N derniers focus pointent
- * vers les mêmes 2 éléments ou moins.
+ * Détecte un retour ou une boucle clavier possible.
  */
 export function detectKeyboardTrap(): boolean {
+  const current = history[history.length - 1]
+  if (!current) return false
+  if (current.inputSource !== 'tab' && current.inputSource !== 'keyboard-other') {
+    return false
+  }
+
+  const previous = history.slice(0, -1)
+  if (previous.some((record) => record.element.selector === current.element.selector)) {
+    return true
+  }
+
   if (history.length < TRAP_DETECTION_WINDOW) return false
   const recent = history.slice(-TRAP_DETECTION_WINDOW)
   const selectors = new Set(recent.map((r) => r.element.selector))

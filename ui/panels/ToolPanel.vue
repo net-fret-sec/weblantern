@@ -1687,7 +1687,7 @@ onUnmounted(() => {
 }
 
 .inspection-status-chip {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .inspection-module-chevron {

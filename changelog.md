@@ -4,6 +4,11 @@ Format leger inspire de Keep a Changelog. Ce fichier documente l'evolution du pr
 
 ## Unreleased
 
+- Corrige la couleur de surlignage par defaut de l'inspecteur de contrastes.
+- Ameliore la lisibilite du panneau en remontant la taille de base et plusieurs micro-textes.
+- Renomme les libelles visibles de visualisation vers simulation, sans changer l'identifiant interne `visual-sim`.
+- Ameliore le parcours focus: pastilles contraintes dans le viewport et avertissement sur retour clavier vers un element deja visite.
+- Ajoute des tests de regression pour la couleur de contraste par defaut et le retour clavier du focus.
 - Documentation de reprise en cours.
 - Backlog de stabilisation ajoute a la racine.
 - Suivi des changements ajoute a la racine.

@@ -23,7 +23,7 @@
       "focus": "Parcours du focus",
       "contrast": "Contrastes",
       "typography": "Texte",
-      "visualSim": "Visualisation",
+      "visualSim": "Simulation",
       "config": "Configuration"
     },
     "topNav": {
@@ -85,7 +85,7 @@
     "home": {
       "title": "Bienvenue dans A11y Buddy",
       "description1": "Lancez un outil pour inspecter rapidement l'accessibilite de la page active.",
-      "description2": "Utilisez Inspection pour piloter les modules de contraste, typographie, visualisation et parcours focus."
+      "description2": "Utilisez Inspection pour piloter les modules de contraste, typographie, simulation et parcours focus."
     },
     "focus": {
       "helpPrefix": "Utilisez",
@@ -200,7 +200,8 @@
     "title": "Parcours du focus ({count})",
     "exportJson": "Exporter JSON",
     "focusInvisible": "Focus invisible",
-    "outOfViewport": "Hors viewport"
+    "outOfViewport": "Hors viewport",
+    "keyboardReturn": "Retour ou boucle possible"
   },
   "typographyResults": {
     "title": "Stress-test typographique ({count})"
@@ -286,12 +287,12 @@
     },
     "focusPath": {
       "label": "Parcours du focus",
-      "description": "Enregistre et visualise le chemin de l'indicateur de focus lors de la navigation au clavier. Detecte les focus invisibles, hors-viewport et les pieges clavier.",
+      "description": "Enregistre et visualise le chemin de l'indicateur de focus lors de la navigation au clavier. Detecte les focus invisibles, hors-viewport et les retours ou boucles possibles.",
       "pointerTriggered": "Focus declenche par clic/touch",
       "tabTriggered": "Focus declenche par Tab",
       "focusInvisible": "Focus invisible",
       "outOfViewport": "Hors viewport",
-      "keyboardTrapLikely": "Piege clavier probable"
+      "keyboardTrapLikely": "Retour ou boucle possible"
     },
     "contrastInspector": {
       "label": "Inspecteur de contraste",

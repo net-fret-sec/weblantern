@@ -33,11 +33,19 @@ export function rectToPlain(rect: DOMRect): DOMRectLike {
   }
 }
 
+function escapeCssIdentifier(value: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return CSS.escape(value)
+  }
+
+  return value.replace(/[^a-zA-Z0-9_-]/g, (char) => `\\${char}`)
+}
+
 /**
  * Génère un sélecteur CSS simple mais unique pour un élément.
  */
 export function getCssSelector(el: Element): string {
-  if (el.id) return `#${CSS.escape(el.id)}`
+  if (el.id) return `#${escapeCssIdentifier(el.id)}`
 
   const parts: string[] = []
   let current: Element | null = el
@@ -45,7 +53,7 @@ export function getCssSelector(el: Element): string {
   while (current && current !== document.documentElement) {
     let part = current.tagName.toLowerCase()
     if (current.id) {
-      parts.unshift(`#${CSS.escape(current.id)}`)
+      parts.unshift(`#${escapeCssIdentifier(current.id)}`)
       break
     }
     const siblings = current.parentElement
@@ -91,6 +99,101 @@ export function isVisuallyVisible(el: Element): boolean {
   return true
 }
 
+function isTransparentColor(value: string): boolean {
+  const normalized = value.trim().toLowerCase()
+  return (
+    normalized === '' ||
+    normalized === 'transparent' ||
+    normalized === 'rgba(0, 0, 0, 0)' ||
+    /rgba\([^)]*,\s*0(?:\.0+)?\)$/.test(normalized)
+  )
+}
+
+function cssNumber(value: string): number {
+  const parsed = parseFloat(value)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+function hasVisibleBorder(styles: CSSStyleDeclaration, side: 'Top' | 'Right' | 'Bottom' | 'Left'): boolean {
+  const borderStyle = styles[`border${side}Style` as keyof CSSStyleDeclaration]
+  const borderWidth = styles[`border${side}Width` as keyof CSSStyleDeclaration]
+  const borderColor = styles[`border${side}Color` as keyof CSSStyleDeclaration]
+
+  return (
+    typeof borderStyle === 'string' &&
+    typeof borderWidth === 'string' &&
+    typeof borderColor === 'string' &&
+    borderStyle !== 'none' &&
+    borderStyle !== 'hidden' &&
+    cssNumber(borderWidth) > 0 &&
+    !isTransparentColor(borderColor)
+  )
+}
+
+function focusedSurfaceDiffers(
+  focused: CSSStyleDeclaration,
+  unfocused: CSSStyleDeclaration,
+): boolean {
+  if (
+    focused.backgroundColor !== unfocused.backgroundColor &&
+    !isTransparentColor(focused.backgroundColor)
+  ) {
+    return true
+  }
+
+  if (focused.color !== unfocused.color && !isTransparentColor(focused.color)) {
+    return true
+  }
+
+  if (focused.filter !== unfocused.filter && focused.filter !== 'none') {
+    return true
+  }
+
+  for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) {
+    if (!hasVisibleBorder(focused, side)) continue
+
+    const borderStyle = `border${side}Style` as keyof CSSStyleDeclaration
+    const borderWidth = `border${side}Width` as keyof CSSStyleDeclaration
+    const borderColor = `border${side}Color` as keyof CSSStyleDeclaration
+
+    if (
+      focused[borderStyle] !== unfocused[borderStyle] ||
+      focused[borderWidth] !== unfocused[borderWidth] ||
+      focused[borderColor] !== unfocused[borderColor]
+    ) {
+      return true
+    }
+  }
+
+  return false
+}
+
+function hasWholeControlFocusIndicator(el: Element, focusedStyles: CSSStyleDeclaration): boolean {
+  if (!(el instanceof HTMLElement)) return false
+  if (!el.matches(':focus, :focus-visible')) return false
+
+  const parent = el.parentElement ?? document.body
+  const clone = el.cloneNode(false) as HTMLElement
+  const rect = el.getBoundingClientRect()
+
+  clone.setAttribute('aria-hidden', 'true')
+  clone.setAttribute('tabindex', '-1')
+  clone.style.setProperty('position', 'fixed', 'important')
+  clone.style.setProperty('left', '-10000px', 'important')
+  clone.style.setProperty('top', '-10000px', 'important')
+  clone.style.setProperty('width', `${Math.max(1, rect.width)}px`, 'important')
+  clone.style.setProperty('height', `${Math.max(1, rect.height)}px`, 'important')
+  clone.style.setProperty('pointer-events', 'none', 'important')
+
+  try {
+    parent.appendChild(clone)
+    const unfocusedStyles = window.getComputedStyle(clone)
+    return focusedSurfaceDiffers(focusedStyles, unfocusedStyles)
+  } finally {
+    clone.remove()
+  }
+}
+
 /**
  * Vérifie si l'indicateur de focus est visible sur un élément.
  * Heuristique : outline non nul, ou box-shadow de focus, ou border change.
@@ -105,6 +208,8 @@ export function hasFocusIndicator(el: Element): boolean {
   // Vérifier box-shadow (souvent utilisé comme alternative à outline)
   const boxShadow = styles.boxShadow
   if (boxShadow && boxShadow !== 'none') return true
+
+  if (hasWholeControlFocusIndicator(el, styles)) return true
 
   return false
 }

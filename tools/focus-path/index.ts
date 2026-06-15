@@ -68,6 +68,7 @@ const STACK_OPACITY_STEP = 0.08
 const STACK_MIN_OPACITY = 0.72
 const STACK_SCALE_STEP = 0.03
 const STACK_MIN_SCALE = 0.9
+const MARKER_VIEWPORT_MARGIN_PX = 6
 
 const INTERACTIVE_SELECTOR = [
   'a[href]:not([tabindex="-1"])',
@@ -291,8 +292,15 @@ function positionMarker(marker: HTMLDivElement, target: HTMLElement | null, stac
   marker.style.display = 'flex'
   const markerWidth = marker.offsetWidth || 22
   const markerHeight = marker.offsetHeight || 22
-  marker.style.top = `${rect.top - markerHeight / 2 + stackOffset}px`
-  marker.style.left = `${rect.left + rect.width - markerWidth / 2 + stackOffset}px`
+  const minLeft = MARKER_VIEWPORT_MARGIN_PX
+  const minTop = MARKER_VIEWPORT_MARGIN_PX
+  const maxLeft = Math.max(minLeft, window.innerWidth - markerWidth - MARKER_VIEWPORT_MARGIN_PX)
+  const maxTop = Math.max(minTop, window.innerHeight - markerHeight - MARKER_VIEWPORT_MARGIN_PX)
+  const desiredTop = rect.top - markerHeight / 2 + stackOffset
+  const desiredLeft = rect.left + rect.width - markerWidth / 2 + stackOffset
+
+  marker.style.top = `${Math.min(maxTop, Math.max(minTop, desiredTop))}px`
+  marker.style.left = `${Math.min(maxLeft, Math.max(minLeft, desiredLeft))}px`
 }
 
 function refreshMarkerPositions(): void {
@@ -661,7 +669,7 @@ export const focusPathTool: ToolModule = {
       const warningState: MarkerWarningState = {
         invisible: !record.isVisible,
         outOfViewport: !record.isInViewport,
-        keyboardTrap: detectKeyboardTrap(),
+        keyboardTrap: record.keyboardTrapLikely ?? detectKeyboardTrap(),
       }
       addMarker(record.sequence, record.element.selector, inputSource, warningState)
       scheduleMarkerRefresh()

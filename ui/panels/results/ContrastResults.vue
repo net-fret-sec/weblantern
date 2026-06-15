@@ -176,7 +176,7 @@ function formatDistance(distance: number | undefined): string {
       </div>
 
       <div v-if="result.analysisPreview?.dataUrl" class="mt-1">
-        <div class="text-body-secondary" style="font-size: 0.66rem">{{ t("contrastResults.analysisImage") }}</div>
+        <div class="text-body-secondary" style="font-size: 0.75rem">{{ t("contrastResults.analysisImage") }}</div>
         <img
           class="contrast-preview"
           :src="result.analysisPreview.dataUrl"
@@ -186,7 +186,7 @@ function formatDistance(distance: number | undefined): string {
       </div>
 
       <div v-if="result.maskedAnalysisPreview?.dataUrl" class="mt-1">
-        <div class="text-body-secondary" style="font-size: 0.66rem">{{ t("contrastResults.backgroundOnlyImage") }}</div>
+        <div class="text-body-secondary" style="font-size: 0.75rem">{{ t("contrastResults.backgroundOnlyImage") }}</div>
         <img
           class="contrast-preview"
           :src="result.maskedAnalysisPreview.dataUrl"
@@ -201,7 +201,7 @@ function formatDistance(distance: number | undefined): string {
       {{ result.message }}
 
       <div v-if="result.renderedPalette && activePalette(result).length" class="rendered-palette mt-2">
-        <div class="text-body-secondary mb-1" style="font-size: 0.68rem">
+        <div class="text-body-secondary mb-1" style="font-size: 0.75rem">
           {{ paletteHeading(result) }}
           <span class="ms-1 rendered-palette-meta">
             {{ t("contrastResults.errorShort") }} {{ result.renderedPalette.normalizedError.toFixed(3) }}
@@ -211,7 +211,7 @@ function formatDistance(distance: number | undefined): string {
         <div
           v-if="isComplex(result)"
           class="text-body-secondary mb-1"
-          style="font-size: 0.66rem"
+          style="font-size: 0.75rem"
         >
           {{ t("contrastResults.twoColorReference") }}: {{ result.renderedPalette.simplified.map((sample) => sample.hex).join(' / ') }}
         </div>
@@ -336,7 +336,7 @@ function formatDistance(distance: number | undefined): string {
           <div
             v-if="typeof result.contrast.ratioRaw === 'number'"
             class="text-body-secondary mt-1"
-            style="font-size: 0.68rem"
+            style="font-size: 0.75rem"
           >
             {{ t("contrastResults.rawRatio") }}: {{ formatRatio(result.contrast.ratioRaw) }}:1
           </div>
@@ -357,7 +357,7 @@ function formatDistance(distance: number | undefined): string {
           <span
             v-if="typeof result.contrast.matchConfidence.ratioDelta === 'number'"
             class="text-body-secondary"
-            style="font-size: 0.68rem"
+            style="font-size: 0.75rem"
           >
             {{ t("contrastResults.expectedMatchedDelta") }}: {{ formatRatio(result.contrast.matchConfidence.ratioDelta) }}
           </span>
@@ -408,14 +408,14 @@ function formatDistance(distance: number | undefined): string {
                   <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.palette.background }" />
                   <span>{{ t("contrastResults.background") }}: {{ result.contrast.matchedColors.palette.background }}</span>
                 </div>
-                <div class="text-body-secondary" style="font-size: 0.66rem">
+                <div class="text-body-secondary" style="font-size: 0.75rem">
                   {{ t("contrastResults.distance") }}: {{ formatDistance(result.contrast.matchedColors.palette.distance) }}
                   <span v-if="typeof result.contrast.matchedColors.palette.ratio === 'number'">
                     | {{ t("contrastResults.ratio") }}: {{ formatRatio(result.contrast.matchedColors.palette.ratio) }}:1
                   </span>
                 </div>
               </div>
-              <div v-else class="text-body-secondary" style="font-size: 0.66rem">{{ t("contrastResults.noPaletteMatch") }}</div>
+              <div v-else class="text-body-secondary" style="font-size: 0.75rem">{{ t("contrastResults.noPaletteMatch") }}</div>
             </div>
 
             <div>
@@ -429,14 +429,14 @@ function formatDistance(distance: number | undefined): string {
                   <span class="contrast-swatch" :style="{ backgroundColor: result.contrast.matchedColors.local.background }" />
                   <span>{{ t("contrastResults.background") }}: {{ result.contrast.matchedColors.local.background }}</span>
                 </div>
-                <div class="text-body-secondary" style="font-size: 0.66rem">
+                <div class="text-body-secondary" style="font-size: 0.75rem">
                   {{ t("contrastResults.distance") }}: {{ formatDistance(result.contrast.matchedColors.local.distance) }}
                   <span v-if="typeof result.contrast.matchedColors.local.ratio === 'number'">
                     | {{ t("contrastResults.ratio") }}: {{ formatRatio(result.contrast.matchedColors.local.ratio) }}:1
                   </span>
                 </div>
               </div>
-              <div v-else class="text-body-secondary" style="font-size: 0.66rem">{{ t("contrastResults.noLocalMatch") }}</div>
+              <div v-else class="text-body-secondary" style="font-size: 0.75rem">{{ t("contrastResults.noLocalMatch") }}</div>
             </div>
           </div>
         </details>
@@ -445,7 +445,7 @@ function formatDistance(distance: number | undefined): string {
       <div
         v-if="result.element"
         class="text-body-secondary mt-1"
-        style="font-size: 0.7rem"
+        style="font-size: 0.75rem"
       >
         {{ result.element.selector }}
       </div>
@@ -555,7 +555,7 @@ function formatDistance(distance: number | undefined): string {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .contrast-preview {
@@ -605,7 +605,7 @@ function formatDistance(distance: number | undefined): string {
 }
 
 .rendered-color-code {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   color: rgba(20, 20, 20, 0.8);
 }
@@ -624,7 +624,7 @@ function formatDistance(distance: number | undefined): string {
 }
 
 .rendered-share {
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   color: rgba(20, 20, 20, 0.75);
   min-width: 2.6rem;
   text-align: right;
@@ -635,7 +635,7 @@ function formatDistance(distance: number | undefined): string {
 }
 
 .rendered-debug-line {
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
@@ -648,7 +648,7 @@ function formatDistance(distance: number | undefined): string {
 
 .match-details summary {
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: rgba(20, 20, 20, 0.8);
 }
 
@@ -659,7 +659,7 @@ function formatDistance(distance: number | undefined): string {
 }
 
 .match-title {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: rgba(20, 20, 20, 0.78);
   margin-bottom: 0.2rem;
