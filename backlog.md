@@ -15,6 +15,8 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Ajouter des tests cibles pour la typographie.
 - Ajouter des tests cibles pour le protocole de messages runtime.
 - Ajouter des tests cibles pour les flux UI critiques.
+- L'interface utilise du texte un peu trop petit par défaut, ce qui n'est pas bon pour la crédibilité si on travaille en accessibilité. Il est important de définir un look qui se veut super lisible et simple à comprendre, tout en visant la simplicité et le dépouillement.
+
 
 ## En cours
 
@@ -37,3 +39,26 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Ajouter une checklist de validation manuelle par navigateur.
 - Preparer une documentation de publication marketplace.
 - Clarifier les limites methodologiques des simulations visuelles et de l'inspection automatique.
+
+## Bugs
+
+### Général
+
+
+### Parcours focus
+
+- Détection du focus invisible ne tient pas compte d'un indicateur qui est tout le contrôle (ou la grosse majorité de sa surface), seulement la différence de bordure, ce qui n'est pas exact.
+- La position de la pastille pour le focus doit tenir compte de la limite du viewport/espace disponible sur les bordures et les coins. ![crop pastilles focus](image.png)
+- Détection des boucles de parcours clavier du focus: warning (pas erreur automatiquement) dès le premier retour sur un composant précédent dans l'ordre. Peut être légitime mais à tagger malgré tout.
+
+### Contrastes
+
+- x
+
+### Visualisation
+
+- le titre n'est pas représentatif. Ce n'est pas de la visualisation mais de la simulation
+- Options des simulations?
+  - Contraste, luminosité, gamma
+- Éblouissement animé (lent)
+- Pour les options de flou périphérique et de vision tunnel, utiliser un composant de range plutôt qu'un slider seul. Les deux marqueurs déterminent le début et la fin de la transition de l'effet radial. On conserve un slider pour l'opacité dans le cas de la vision tunel et un pour l'intensité pour le flou périphérique.
