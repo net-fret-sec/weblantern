@@ -4,6 +4,10 @@ Format leger inspire de Keep a Changelog. Ce fichier documente l'evolution du pr
 
 ## Unreleased
 
+- Structure la vue Inspection en sections: validations, remediations / experimentations et simulations.
+- Ajoute des badges d'intention aux modules pour clarifier validation, experimentation et simulation.
+- Ajoute l'auto-scroll du log du parcours focus vers la derniere entree.
+- Declare un raccourci clavier d'action pour ouvrir ou basculer le panneau (`Alt+Shift+A`, `Command+Shift+A` sur macOS).
 - Corrige la couleur de surlignage par defaut de l'inspecteur de contrastes.
 - Ameliore la lisibilite du panneau en remontant la taille de base et plusieurs micro-textes.
 - Renomme les libelles visibles de visualisation vers simulation, sans changer l'identifiant interne `visual-sim`.

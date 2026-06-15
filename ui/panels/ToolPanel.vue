@@ -743,7 +743,9 @@ function showInspectionStatus(status: ModuleStatus): boolean {
 }
 
 const focusSignals = computed<number>(() =>
-  focusEvents.value.filter((event) => !event.isVisible || !event.isInViewport).length,
+  focusEvents.value.filter(
+    (event) => !event.isVisible || !event.isInViewport || event.keyboardTrapLikely,
+  ).length,
 )
 
 const focusStatus = computed<ModuleStatus>(() => {
@@ -1065,7 +1067,16 @@ onUnmounted(() => {
 
         <p class="small text-body-secondary mb-3">{{ t("toolPanel.inspection.subtitle") }}</p>
 
-        <div class="list-group inspection-modules mb-3">
+        <div class="inspection-sections mb-3">
+          <section class="inspection-section">
+            <header class="inspection-section-header">
+              <h3 class="inspection-section-title">{{ t("toolPanel.inspection.sections.validations.title") }}</h3>
+              <p class="inspection-section-description">
+                {{ t("toolPanel.inspection.sections.validations.description") }}
+              </p>
+            </header>
+
+            <div class="list-group inspection-modules">
 
         <section
           class="list-group-item inspection-module"
@@ -1087,7 +1098,15 @@ onUnmounted(() => {
             </div>
 
             <div class="inspection-module-headline">
-              <h3 id="module-title-focus" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.focus") }}</h3>
+              <div class="inspection-title-row">
+                <h4 id="module-title-focus" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.focus") }}</h4>
+                <span class="badge rounded-pill inspection-intent-chip">
+                  {{ t("toolPanel.inspection.intents.validation") }}
+                </span>
+                <span class="badge rounded-pill inspection-intent-chip">
+                  {{ t("toolPanel.inspection.intents.remediationExplore") }}
+                </span>
+              </div>
               <p class="small text-body-secondary mb-0 text-truncate">{{ focusSummary }}</p>
             </div>
 
@@ -1169,7 +1188,12 @@ onUnmounted(() => {
             </div>
 
             <div class="inspection-module-headline">
-              <h3 id="module-title-contrast" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.contrast") }}</h3>
+              <div class="inspection-title-row">
+                <h4 id="module-title-contrast" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.contrast") }}</h4>
+                <span class="badge rounded-pill inspection-intent-chip">
+                  {{ t("toolPanel.inspection.intents.validation") }}
+                </span>
+              </div>
               <p class="small text-body-secondary mb-0 text-truncate">{{ contrastSummary }}</p>
             </div>
 
@@ -1232,6 +1256,19 @@ onUnmounted(() => {
           </div>
         </section>
 
+            </div>
+          </section>
+
+          <section class="inspection-section">
+            <header class="inspection-section-header">
+              <h3 class="inspection-section-title">{{ t("toolPanel.inspection.sections.remediations.title") }}</h3>
+              <p class="inspection-section-description">
+                {{ t("toolPanel.inspection.sections.remediations.description") }}
+              </p>
+            </header>
+
+            <div class="list-group inspection-modules">
+
         <section
           class="list-group-item inspection-module"
           :class="{ 'list-group-item-active': isToolActive('typography') }"
@@ -1252,7 +1289,15 @@ onUnmounted(() => {
             </div>
 
             <div class="inspection-module-headline">
-              <h3 id="module-title-typography" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.typography") }}</h3>
+              <div class="inspection-title-row">
+                <h4 id="module-title-typography" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.typography") }}</h4>
+                <span class="badge rounded-pill inspection-intent-chip">
+                  {{ t("toolPanel.inspection.intents.validation") }}
+                </span>
+                <span class="badge rounded-pill inspection-intent-chip">
+                  {{ t("toolPanel.inspection.intents.experimentation") }}
+                </span>
+              </div>
               <p class="small text-body-secondary mb-0 text-truncate">{{ typographySummary }}</p>
             </div>
 
@@ -1307,6 +1352,19 @@ onUnmounted(() => {
           </div>
         </section>
 
+            </div>
+          </section>
+
+          <section class="inspection-section">
+            <header class="inspection-section-header">
+              <h3 class="inspection-section-title">{{ t("toolPanel.inspection.sections.simulations.title") }}</h3>
+              <p class="inspection-section-description">
+                {{ t("toolPanel.inspection.sections.simulations.description") }}
+              </p>
+            </header>
+
+            <div class="list-group inspection-modules">
+
         <section
           class="list-group-item inspection-module"
           :class="{ 'list-group-item-active': isToolActive('visual-sim') }"
@@ -1327,7 +1385,12 @@ onUnmounted(() => {
             </div>
 
             <div class="inspection-module-headline">
-              <h3 id="module-title-visual-sim" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.visualSim") }}</h3>
+              <div class="inspection-title-row">
+                <h4 id="module-title-visual-sim" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.visualSim") }}</h4>
+                <span class="badge rounded-pill inspection-intent-chip">
+                  {{ t("toolPanel.inspection.intents.simulation") }}
+                </span>
+              </div>
               <p class="small text-body-secondary mb-0 text-truncate">{{ visualSimSummary }}</p>
             </div>
 
@@ -1366,6 +1429,8 @@ onUnmounted(() => {
           </div>
         </section>
 
+            </div>
+          </section>
         </div>
       </div>
 
@@ -1594,6 +1659,28 @@ onUnmounted(() => {
   --config-highlight: #ffbf47;
 }
 
+.inspection-sections {
+  display: grid;
+  gap: 1rem;
+}
+
+.inspection-section-header {
+  margin-bottom: 0.45rem;
+}
+
+.inspection-section-title {
+  margin: 0 0 0.1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.inspection-section-description {
+  margin: 0;
+  color: var(--bs-secondary-color);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
 .inspection-modules {
   border-radius: 0.75rem;
   overflow: hidden;
@@ -1658,6 +1745,25 @@ onUnmounted(() => {
 
 .inspection-module-headline {
   min-width: 0;
+}
+
+.inspection-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.4rem;
+  min-width: 0;
+}
+
+.inspection-intent-chip {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+  background: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
 }
 
 .inspection-switch-wrap {

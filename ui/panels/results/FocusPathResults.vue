@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { nextTick, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import type { FocusEventRecordedEvent } from "../../../shared/messages"
 import { downloadFocusPathExport } from "../../state/toolExport"
@@ -8,10 +9,23 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
+const listRef = ref<HTMLOListElement | null>(null)
 
 function exportJSON(): void {
   void downloadFocusPathExport(props.events)
 }
+
+watch(
+  () => props.events.length,
+  async (count) => {
+    if (count === 0) return
+    await nextTick()
+    const list = listRef.value
+    if (!list) return
+    list.scrollTop = list.scrollHeight
+  },
+  { flush: "post" },
+)
 </script>
 
 <template>
@@ -26,6 +40,7 @@ function exportJSON(): void {
     </div>
 
     <ol
+      ref="listRef"
       class="list-group list-group-flush list-group-numbered"
       style="max-height: 240px; overflow-y: auto"
     >

@@ -34,6 +34,15 @@ export default defineConfig({
         '48': 'icon/48.png',
       },
     },
+    commands: {
+      _execute_action: {
+        suggested_key: {
+          default: 'Alt+Shift+A',
+          mac: 'Command+Shift+A',
+        },
+        description: 'Ouvrir ou basculer le panneau A11y Buddy',
+      },
+    },
     permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
     host_permissions: ['<all_urls>'],
     optional_host_permissions: ['<all_urls>'],
@@ -44,6 +53,12 @@ export default defineConfig({
 
       if ('browser_action' in manifest && manifest.browser_action) {
         delete manifest.browser_action.default_popup
+      }
+
+      const firefoxCommands = manifest.commands as Record<string, unknown> | undefined
+      if (firefoxCommands?._execute_action && !firefoxCommands._execute_browser_action) {
+        firefoxCommands._execute_browser_action = firefoxCommands._execute_action
+        delete firefoxCommands._execute_action
       }
     },
   },

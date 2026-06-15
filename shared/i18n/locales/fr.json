@@ -42,6 +42,26 @@
       "title": "Inspection",
       "subtitle": "Chaque module peut etre actif sans etre ouvert, et ouvert sans etre actif.",
       "collapseAll": "Tout replier",
+      "sections": {
+        "validations": {
+          "title": "Validations",
+          "description": "Constats plus factuels pour reperer des ecarts, signaux ou comportements a verifier pendant l'evaluation."
+        },
+        "remediations": {
+          "title": "Remediations / experimentations",
+          "description": "Ajustements temporaires pour explorer des pistes de correction sans modifier le site inspecte."
+        },
+        "simulations": {
+          "title": "Simulations",
+          "description": "Approximations pedagogiques pour soutenir la discussion; elles ne remplacent pas une validation normative."
+        }
+      },
+      "intents": {
+        "validation": "Validation",
+        "remediationExplore": "Remediation a explorer",
+        "experimentation": "Experimentation",
+        "simulation": "Simulation"
+      },
       "actions": {
         "expand": "Afficher",
         "collapse": "Masquer"

@@ -14,11 +14,6 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Ajouter des tests cibles pour la typographie.
 - Ajouter des tests cibles pour le protocole de messages runtime.
 - Ajouter des tests cibles pour les flux UI critiques.
-- Creuser la structure produit des outils: distinguer les validations factuelles, les experimentations de remediation et les simulations subjectives, sans forcer un outil a vivre dans une seule categorie.
-  - Texte/polices: comporte a la fois des validations factuelles (normes, debordements, lisibilite mesurable) et des experimentations de recettes typographiques.
-  - Focus: comporte a la fois des validations factuelles (ordre, visibilite, pieges possibles) et des experimentations de recettes CSS eprouvees pour ameliorer les indicateurs.
-  - Simulations visuelles: plutot subjectives/pedagogiques, a presenter comme approximation et non comme validation normative.
-- shortcut clavier pour toggle du paneau de l'extension
 
 ## Nice to have
 
@@ -47,6 +42,10 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Retours clavier vers un element deja visite signales comme avertissement.
 - Premiere amelioration de l'heuristique de focus visible pour les indicateurs portes par la surface du controle.
 - Tests de regression ajoutes pour la couleur de contraste par defaut et le retour clavier du focus.
+- Vue Inspection restructuree en sections par intention: validations, remediations / experimentations et simulations.
+- Badges d'intention ajoutes aux modules pour distinguer validation, experimentation et simulation.
+- Raccourci clavier declare pour ouvrir/basculer le panneau (`Alt+Shift+A`, `Command+Shift+A` sur macOS).
+- Log du parcours du focus defile automatiquement vers la derniere entree.
 
 ## Idees / plus tard
 
@@ -55,6 +54,10 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Ajouter une checklist de validation manuelle par navigateur.
 - Preparer une documentation de publication marketplace.
 - Clarifier les limites methodologiques des simulations visuelles et de l'inspection automatique.
+- Approfondir la structure produit des outils sans forcer un outil a vivre dans une seule categorie:
+  - Texte/polices: validations factuelles (normes, debordements, lisibilite mesurable) et experimentations de recettes typographiques.
+  - Focus: validations factuelles (ordre, visibilite, pieges possibles) et experimentations de recettes CSS eprouvees pour ameliorer les indicateurs.
+  - Simulations visuelles: approximations subjectives/pedagogiques, a presenter comme support de discussion.
 
 ## Bugs
 
@@ -62,11 +65,12 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 
 Je constate que le panel de l'extension s'affiche par défaut à droite dans Chrome et à gauche dans Firefox. Est-ce que c'est possible (ou souhaitable) de normaliser?
 
+Note: non traite dans la passe structure produit. Chrome et Firefox exposent surtout ce choix via l'UI ou la disposition du navigateur; a garder comme decision produit avant d'ajouter une logique specifique.
+
 ### Parcours focus
 
 - Raffiner l'heuristique de focus visible avec des cas reels apres validation manuelle.
 - Documenter les limites du signal de retour/boucle clavier.
-- le log du parcours du focus devrait toujours être scrollé en bas, pour présenter la dernière entrée.
 
 ### Contrastes
 

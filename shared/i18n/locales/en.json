@@ -41,6 +41,26 @@
       "title": "Inspection",
       "subtitle": "Each module can be active without being open, and open without being active.",
       "collapseAll": "Collapse all",
+      "sections": {
+        "validations": {
+          "title": "Validations",
+          "description": "More factual checks used to spot gaps, signals, or behaviors to verify during evaluation."
+        },
+        "remediations": {
+          "title": "Remediations / experiments",
+          "description": "Temporary adjustments to explore possible fixes without changing the inspected site."
+        },
+        "simulations": {
+          "title": "Simulations",
+          "description": "Educational approximations that support discussion; they do not replace normative validation."
+        }
+      },
+      "intents": {
+        "validation": "Validation",
+        "remediationExplore": "Remediation to explore",
+        "experimentation": "Experiment",
+        "simulation": "Simulation"
+      },
       "actions": {
         "expand": "Show",
         "collapse": "Hide"
