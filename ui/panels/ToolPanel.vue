@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, watch } from "vue"
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import type { ToolId, ToolState, AnalysisResult } from "../../shared/types"
 import {
@@ -207,6 +207,8 @@ const expandedModules = ref<ExpandedModules>({
 })
 const moduleErrors = ref<ModuleErrors>({})
 const hasInitializedExpansion = ref(false)
+const focusPathHandoffPending = ref(false)
+const pageHandoffButton = ref<HTMLButtonElement | null>(null)
 
 const visualSimOptions = ref<VisualSimPanelOptions>({
   preset: "grayscale",
@@ -245,6 +247,7 @@ const configFileInput = ref<HTMLInputElement | null>(null)
 const configPanelStyle = computed<Record<string, string>>(() => ({
   "--config-highlight": extensionConfigState.highlightColor,
 }))
+const isChromeBuild = import.meta.env.BROWSER === "chrome"
 
 function isToolActive(id: ToolId): boolean {
   return tools.value.find((tool) => tool.id === id)?.active ?? false
@@ -473,6 +476,30 @@ async function handoffFocusToPage(): Promise<void> {
   await sendCommandToActiveTab({ type: "FOCUS_HANDOFF_REQUEST", toolId: "focus-path" })
 }
 
+function scheduleFocusPathHandoffAttempts(): void {
+  focusPathHandoffPending.value = true
+  const delays = [0, 80, 180, 360, 720, 1100]
+
+  for (const delay of delays) {
+    window.setTimeout(() => {
+      if (!focusPathActive.value || !focusPathHandoffPending.value) return
+      void handoffFocusToPage().catch(() => undefined)
+    }, delay)
+  }
+
+  window.setTimeout(() => {
+    focusPathHandoffPending.value = false
+  }, 1400)
+}
+
+async function focusPanelExitButton(): Promise<void> {
+  await nextTick()
+  await new Promise<void>((resolve) => {
+    window.requestAnimationFrame(() => resolve())
+  })
+  pageHandoffButton.value?.focus({ preventScroll: true })
+}
+
 async function handleToggle(id: ToolId, active: boolean): Promise<void> {
   const tool = tools.value.find((entry) => entry.id === id)
   if (!tool) return
@@ -530,7 +557,7 @@ async function handleToggle(id: ToolId, active: boolean): Promise<void> {
   }
 }
 
-async function activateFocusPath(): Promise<void> {
+async function activateFocusPath(options: { keepPanelFocus?: boolean } = {}): Promise<void> {
   if (focusPathActive.value) return
 
   if (document.activeElement instanceof HTMLElement) {
@@ -555,15 +582,16 @@ async function activateFocusPath(): Promise<void> {
       },
     }).catch(() => undefined)
 
-    void handoffFocusToPage().catch(() => undefined)
-    window.setTimeout(() => {
-      void handoffFocusToPage().catch(() => undefined)
-    }, 80)
-    window.setTimeout(() => {
-      void handoffFocusToPage().catch(() => undefined)
-    }, 180)
+    if (options.keepPanelFocus || isChromeBuild) {
+      await handoffFocusToPage().catch(() => undefined)
+      focusPathHandoffPending.value = false
+      await focusPanelExitButton()
+    } else {
+      scheduleFocusPathHandoffAttempts()
+    }
   } catch (err) {
     focusPathActive.value = false
+    focusPathHandoffPending.value = false
 
     if (err instanceof Error && err.message === "BLOCKED_URL") {
       const message = t("toolPanel.errors.blockedUrl")
@@ -585,12 +613,22 @@ async function activateFocusPath(): Promise<void> {
   }
 }
 
+async function startFocusPathFromPanelExit(): Promise<void> {
+  if (!focusPathActive.value) {
+    await activateFocusPath({ keepPanelFocus: true })
+  } else {
+    await handoffFocusToPage().catch(() => undefined)
+    await focusPanelExitButton()
+  }
+}
+
 async function deactivateFocusPath(): Promise<void> {
   if (!focusPathActive.value) return
 
   try {
     await sendCommandToActiveTab({ type: "TOOL_STOP", toolId: "focus-path" })
     focusPathActive.value = false
+    focusPathHandoffPending.value = false
     setModuleExpanded("focus-path", false)
     clearModuleError("focus-path")
     toolActionError.value = null
@@ -679,12 +717,16 @@ function onRuntimeMessage(message: unknown): void {
 
   if (message.type === "FOCUS_EVENT_RECORDED") {
     focusEvents.value.push(message)
+    if (message.pageHasFocus !== false) {
+      focusPathHandoffPending.value = false
+    }
     return
   }
 
   if (message.type === "TOOL_STOPPED") {
     if (message.toolId === "focus-path") {
       focusPathActive.value = false
+      focusPathHandoffPending.value = false
       setModuleExpanded("focus-path", false)
       return
     }
@@ -1042,7 +1084,7 @@ onUnmounted(() => {
       </li>
     </ul>
 
-    <div class="flex-grow-1 overflow-auto px-3 py-2 my-3">
+    <div class="panel-scroll flex-grow-1 overflow-auto px-3 py-2 my-3">
       <div v-if="toolActionError" class="alert alert-warning py-2 px-2 small" role="alert">
         {{ toolActionError }}
       </div>
@@ -1137,7 +1179,7 @@ onUnmounted(() => {
               <button
                 v-if="!focusPathActive"
                 class="btn btn-sm btn-primary"
-                @click="activateFocusPath"
+                @click="activateFocusPath()"
               >
                 {{ t("toolPanel.focus.startTracking") }}
               </button>
@@ -1651,12 +1693,52 @@ onUnmounted(() => {
         </section>
       </div>
     </div>
+
+    <footer v-if="activeView === 'inspection'" class="panel-exit-footer px-3 py-2">
+      <button
+        ref="pageHandoffButton"
+        type="button"
+        class="btn btn-primary w-100"
+        aria-describedby="panel-exit-help"
+        @click="startFocusPathFromPanelExit"
+      >
+        {{
+          focusPathActive
+            ? t("toolPanel.focus.panelExit.continue")
+            : t("toolPanel.focus.panelExit.start")
+        }}
+      </button>
+      <p id="panel-exit-help" class="panel-exit-help mb-0 mt-1">
+        {{
+          isChromeBuild
+            ? t("toolPanel.focus.panelExit.chromeHelp")
+            : t("toolPanel.focus.panelExit.defaultHelp")
+        }}
+      </p>
+    </footer>
   </div>
 </template>
 
 <style scoped>
 .tool-panel {
   --config-highlight: #ffbf47;
+}
+
+.panel-exit-footer {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--bs-body-bg);
+  box-shadow: 0 -0.35rem 0.8rem rgba(0, 0, 0, 0.04);
+}
+
+.panel-scroll {
+  min-height: 0;
+}
+
+.panel-exit-help {
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 .inspection-sections {

@@ -10,6 +10,7 @@ export interface FocusRecord {
   isInViewport: boolean
   inputSource: FocusInputSource
   keyboardTrapLikely?: boolean
+  pageHasFocus?: boolean
 }
 
 export type FocusInputSource = 'tab' | 'pointer' | 'keyboard-other' | 'programmatic'
@@ -61,6 +62,7 @@ function onFocusIn(event: FocusEvent): void {
     isVisible: hasFocusIndicator(el),
     isInViewport: isInViewport(el),
     inputSource: inferInputSource(),
+    pageHasFocus: document.hasFocus(),
   }
 
   history.push(record)
@@ -78,7 +80,9 @@ function onFocusIn(event: FocusEvent): void {
     timestamp: record.timestamp,
     isVisible: record.isVisible,
     isInViewport: record.isInViewport,
+    inputSource: record.inputSource,
     keyboardTrapLikely: record.keyboardTrapLikely,
+    pageHasFocus: record.pageHasFocus,
   }).catch(() => {
     // L'UI n'est peut-être pas ouverte — on ignore silencieusement
   })

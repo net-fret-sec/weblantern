@@ -594,20 +594,21 @@ function focusFirstInteractiveInContent(): boolean {
   const first = candidates.find((el) => isEligibleInteractive(el))
   if (!first) return false
 
-  first.focus()
+  window.focus()
+  first.focus({ preventScroll: true })
   if (typeof first.scrollIntoView === 'function') {
     first.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 
-  return document.activeElement === first
+  return document.activeElement === first && document.hasFocus()
 }
 
 function scheduleFocusHandoff(attempt = 0): void {
   // Tente de sortir le focus de l'UI extension puis de le poser dans la page.
   window.focus()
   const focused = focusFirstInteractiveInContent()
-  if (focused || attempt >= 5) return
-  window.setTimeout(() => scheduleFocusHandoff(attempt + 1), 80)
+  if (focused || attempt >= 10) return
+  window.setTimeout(() => scheduleFocusHandoff(attempt + 1), 90)
 }
 
 export function requestFocusPathHandoff(): void {

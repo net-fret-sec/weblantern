@@ -115,7 +115,13 @@
       "stopTracking": "Stop tracking",
       "trackingActive": "Tracking active",
       "trackingInactive": "Tracking inactive",
-      "empty": "Enable tracking, then navigate through the page with the keyboard."
+      "empty": "Enable tracking, then navigate through the page with the keyboard.",
+      "panelExit": {
+        "start": "Start the path in the page",
+        "continue": "Move to the path in the page",
+        "chromeHelp": "Press Tab next to leave the panel. In Chrome, focus may pass through browser UI before reaching the page; Ctrl+F6 can be faster.",
+        "defaultHelp": "Press Tab next to leave the panel and continue the path in the page."
+      }
     },
     "contrast": {
       "title": "Contrast inspector",
@@ -220,7 +226,8 @@
     "exportJson": "Export JSON",
     "focusInvisible": "Invisible focus",
     "outOfViewport": "Out of viewport",
-    "keyboardReturn": "Possible return or loop"
+    "keyboardReturn": "Possible return or loop",
+    "pointerFocus": "Pointer focus"
   },
   "typographyResults": {
     "title": "Typography stress test ({count})"

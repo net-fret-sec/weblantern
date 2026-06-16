@@ -116,7 +116,13 @@
       "stopTracking": "Arreter le suivi",
       "trackingActive": "Suivi actif",
       "trackingInactive": "Suivi inactif",
-      "empty": "Activez le suivi puis naviguez au clavier dans la page."
+      "empty": "Activez le suivi puis naviguez au clavier dans la page.",
+      "panelExit": {
+        "start": "Demarrer le parcours dans la page",
+        "continue": "Passer au parcours dans la page",
+        "chromeHelp": "Appuyez ensuite sur Tab pour quitter le panneau. Sous Chrome, le focus peut passer par l'interface du navigateur avant d'atteindre la page; Ctrl+F6 peut aller plus vite.",
+        "defaultHelp": "Appuyez ensuite sur Tab pour quitter le panneau et continuer le parcours dans la page."
+      }
     },
     "contrast": {
       "title": "Inspecteur de contraste",
@@ -221,7 +227,8 @@
     "exportJson": "Exporter JSON",
     "focusInvisible": "Focus invisible",
     "outOfViewport": "Hors viewport",
-    "keyboardReturn": "Retour ou boucle possible"
+    "keyboardReturn": "Retour ou boucle possible",
+    "pointerFocus": "Focus par pointeur"
   },
   "typographyResults": {
     "title": "Stress-test typographique ({count})"

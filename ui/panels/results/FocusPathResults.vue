@@ -77,6 +77,12 @@ watch(
           style="font-size: 0.75rem"
           >{{ t("focusPathResults.keyboardReturn") }}</span
         >
+        <span
+          v-if="ev.inputSource === 'pointer'"
+          class="badge bg-secondary ms-1"
+          style="font-size: 0.75rem"
+          >{{ t("focusPathResults.pointerFocus") }}</span
+        >
       </li>
     </ol>
   </section>

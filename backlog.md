@@ -46,6 +46,11 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Badges d'intention ajoutes aux modules pour distinguer validation, experimentation et simulation.
 - Raccourci clavier declare pour ouvrir/basculer le panneau (`Alt+Shift+A`, `Command+Shift+A` sur macOS).
 - Log du parcours du focus defile automatiquement vers la derniere entree.
+- Largeur minimale du side panel augmentee a `540px` cote contenu.
+- Handoff du parcours focus renforce pour Chrome avec un bouton final explicite: preparer la cible dans la page, garder le panneau visible et laisser le prochain `Tab` sortir naturellement.
+- Regression de navigation clavier corrigee: la mitigation Chrome n'intercepte plus la touche `Tab` dans le panneau.
+- Footer d'Inspection stabilise pour garder le bouton de sortie visible et focusable comme derniere action du panneau.
+- Badge ajoute dans l'historique focus pour signaler les evenements declenches au pointeur.
 
 ## Idees / plus tard
 
@@ -69,8 +74,10 @@ Note: non traite dans la passe structure produit. Chrome et Firefox exposent sur
 
 ### Parcours focus
 
+- La détection des retours/boucles potentielles ne fait pas son travail. On détecte les retours/répétitions de position du focus mais il est important de faire la distinction entre les boucles programmatiques: si on appuie sur tab à répétition, on est bloqué en boucle sur les mêmes deux contrôles quand on navigue dans une même direction au clavier (juste des Tab à répétition ou juste des Shift+tab à répétition.) Il faudrait que la détection tienne compte des événements dans l'ordre. Le fait d'être réactivé dans une boucle de focus n'est pas un problème, ce qu'il faut éviter c'est les boucles serrées et les impasses pour revenir en arrière ou an avant d'une zone interactive.
 - Raffiner l'heuristique de focus visible avec des cas reels apres validation manuelle.
 - Documenter les limites du signal de retour/boucle clavier.
+- Valider manuellement le bouton final de sortie du panneau sous Chrome et Firefox.
 
 ### Contrastes
 

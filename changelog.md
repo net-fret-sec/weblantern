@@ -8,6 +8,11 @@ Format leger inspire de Keep a Changelog. Ce fichier documente l'evolution du pr
 - Ajoute des badges d'intention aux modules pour clarifier validation, experimentation et simulation.
 - Ajoute l'auto-scroll du log du parcours focus vers la derniere entree.
 - Declare un raccourci clavier d'action pour ouvrir ou basculer le panneau (`Alt+Shift+A`, `Command+Shift+A` sur macOS).
+- Augmente la largeur minimale du side panel cote contenu.
+- Ajoute un bouton final dans la vue Inspection pour demarrer/preparer le parcours focus puis laisser le prochain `Tab` quitter naturellement le panneau.
+- Stabilise le footer d'Inspection pour garder ce bouton visible et focusable comme derniere action du panneau.
+- Corrige une regression ou la mitigation Chrome pouvait bloquer la navigation au clavier dans le panneau.
+- Ajoute un badge dans l'historique focus pour signaler les evenements declenches au pointeur.
 - Corrige la couleur de surlignage par defaut de l'inspecteur de contrastes.
 - Ameliore la lisibilite du panneau en remontant la taille de base et plusieurs micro-textes.
 - Renomme les libelles visibles de visualisation vers simulation, sans changer l'identifiant interne `visual-sim`.

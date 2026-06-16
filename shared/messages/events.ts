@@ -13,7 +13,9 @@ export interface FocusEventRecordedEvent {
   timestamp: number
   isVisible: boolean
   isInViewport: boolean
+  inputSource?: 'tab' | 'pointer' | 'keyboard-other' | 'programmatic'
   keyboardTrapLikely?: boolean
+  pageHasFocus?: boolean
 }
 
 export interface ToolStoppedEvent {

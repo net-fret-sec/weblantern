@@ -146,7 +146,13 @@ export function isContentToUIEvent(value: unknown): value is ContentToUIEvent {
       typeof value.timestamp === 'number' &&
       typeof value.isVisible === 'boolean' &&
       typeof value.isInViewport === 'boolean' &&
-      (!('keyboardTrapLikely' in value) || typeof value.keyboardTrapLikely === 'boolean')
+      (!('inputSource' in value) ||
+        value.inputSource === 'tab' ||
+        value.inputSource === 'pointer' ||
+        value.inputSource === 'keyboard-other' ||
+        value.inputSource === 'programmatic') &&
+      (!('keyboardTrapLikely' in value) || typeof value.keyboardTrapLikely === 'boolean') &&
+      (!('pageHasFocus' in value) || typeof value.pageHasFocus === 'boolean')
     )
   }
 
