@@ -16,6 +16,9 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Ajouter des tests cibles pour les flux UI critiques.
 - Valider manuellement le bouton final de sortie du panneau sous Chrome et Firefox.
 - Documenter les limites du handoff focus sous Chrome et la recommandation `Ctrl+F6`.
+- Les tests doivent être affichés exclusivement (onglets?) Un seul outil de validation peut être affiché et actif à la fois.
+- Les remediations/experimentations/simulations peuvent, elles, être combinés en tout temps. Ce sont des overrides temporaires
+- Important: raccourcis clavier pour l'essentiel des fonctions. Idéalement qui évitent les collisions entre fonctionnalité/module/mode. Bien documenté et présenté dans l'application.
 
 ## Nice to have
 
@@ -23,6 +26,7 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Dans le parcours du focus, indiquer, représenter les cibles hors vue de manière distincte. Ex:. Si pas visible, pastille en forme de nuage
 - Parcours focus, capture visuelle pour l'historique des cibles qui peut disparaitre (display:none, mais dont il faudrait préserver la trace)
 - diagrame en graphe?
+- Module qui analyse les raccourcis clavier implémentés live?
 
 ## En cours
 
@@ -80,6 +84,9 @@ Note: non traite dans la passe structure produit. Chrome et Firefox exposent sur
 
 - Raffiner l'heuristique de focus visible avec des cas reels apres validation manuelle.
 - Verifier sur cas reels la sensibilite de l'heuristique `keyboard-loop` (motifs courts repetes) pour ajuster le seuil si besoin.
+- Si je clique et redémarre le parcours du focus (déjà actif), les prochaines navigations par tabulation son détectées comme un retour ou boucle possible. Il faudrait afiner notre détection ici. Premièrement, si le focus a été replacé avec un curseur/souris/touch, on oublie essentiellement tout ce qui a été fait avant comme répétition, plus de répétition systématique possible. Il faut également empêcher que le simple passage de plus sur un élément ne soit pas consdéré comme un retour/répétition si ça fait plus de 5 événements tab/shift+tab depuis le premier passage.
+- Si le mode de parcours du focus est actif lors de la saisie du focus par le panel de l'application, Interrompre le parcours du focus normal pour placer le focus sur le toggle/switch de l'outil de parcours du focus. (pas certain de cette idée, il faut mijoter)
+- Remplacer "visites" par passages/tabulations (au mieux)
 
 ### Contrastes
 
