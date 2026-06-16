@@ -14,6 +14,8 @@ export interface FocusEventRecordedEvent {
   isVisible: boolean
   isInViewport: boolean
   inputSource?: 'tab' | 'pointer' | 'keyboard-other' | 'programmatic'
+  keyboardDirection?: 'forward' | 'backward'
+  focusSignal?: 'keyboard-return' | 'keyboard-loop' | 'pointer' | 'programmatic'
   keyboardTrapLikely?: boolean
   pageHasFocus?: boolean
 }

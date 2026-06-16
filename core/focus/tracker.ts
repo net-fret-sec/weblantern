@@ -9,11 +9,19 @@ export interface FocusRecord {
   isVisible: boolean
   isInViewport: boolean
   inputSource: FocusInputSource
+  keyboardDirection?: KeyboardDirection
+  focusSignal?: FocusSignal
   keyboardTrapLikely?: boolean
   pageHasFocus?: boolean
 }
 
 export type FocusInputSource = 'tab' | 'pointer' | 'keyboard-other' | 'programmatic'
+export type KeyboardDirection = 'forward' | 'backward'
+export type FocusSignal =
+  | 'keyboard-return'
+  | 'keyboard-loop'
+  | 'pointer'
+  | 'programmatic'
 
 export type FocusRecordListener = (record: FocusRecord) => void
 
@@ -25,6 +33,7 @@ const TRAP_DETECTION_WINDOW = 5
 const INPUT_SOURCE_WINDOW_MS = 700
 let lastInputSource: Exclude<FocusInputSource, 'programmatic'> | null = null
 let lastInputAt = 0
+let lastKeyboardDirection: KeyboardDirection | null = null
 
 function markInputSource(source: Exclude<FocusInputSource, 'programmatic'>): void {
   lastInputSource = source
@@ -40,15 +49,83 @@ function inferInputSource(): FocusInputSource {
 function onKeyDown(event: KeyboardEvent): void {
   if (!active) return
   if (event.key === 'Tab') {
+    lastKeyboardDirection = event.shiftKey ? 'backward' : 'forward'
     markInputSource('tab')
     return
   }
+  lastKeyboardDirection = null
   markInputSource('keyboard-other')
 }
 
 function onPointerDown(): void {
   if (!active) return
+  lastKeyboardDirection = null
   markInputSource('pointer')
+}
+
+function inferKeyboardDirection(source: FocusInputSource): KeyboardDirection | undefined {
+  if (source !== 'tab') return undefined
+  if (!lastKeyboardDirection) return undefined
+  return lastKeyboardDirection
+}
+
+function isKeyboardInputSource(source: FocusInputSource): boolean {
+  return source === 'tab' || source === 'keyboard-other'
+}
+
+function hasLoopPatternWithSameDirection(records: FocusRecord[]): boolean {
+  if (records.length < 4) return false
+  const recent = records.slice(-4)
+  if (recent.some((record) => record.keyboardDirection === undefined)) return false
+
+  const [a, b, c, d] = recent
+  return (
+    a.element.selector === c.element.selector &&
+    b.element.selector === d.element.selector &&
+    a.element.selector !== b.element.selector &&
+    a.keyboardDirection === b.keyboardDirection &&
+    b.keyboardDirection === c.keyboardDirection &&
+    c.keyboardDirection === d.keyboardDirection
+  )
+}
+
+function hasRepeatedElementWithoutProgress(records: FocusRecord[]): boolean {
+  if (records.length < TRAP_DETECTION_WINDOW) return false
+  const recent = records.slice(-TRAP_DETECTION_WINDOW)
+  const current = recent[recent.length - 1]
+  if (!current) return false
+
+  const repeatCount = recent.filter(
+    (record) => record.element.selector === current.element.selector,
+  ).length
+  return repeatCount >= 3
+}
+
+function inferFocusSignal(): FocusSignal | undefined {
+  const current = history[history.length - 1]
+  if (!current) return undefined
+
+  if (current.inputSource === 'pointer') return 'pointer'
+  if (current.inputSource === 'programmatic') return 'programmatic'
+  if (!isKeyboardInputSource(current.inputSource)) return undefined
+
+  const keyboardRecords = history.filter((record) => isKeyboardInputSource(record.inputSource))
+  if (hasLoopPatternWithSameDirection(keyboardRecords)) {
+    return 'keyboard-loop'
+  }
+  if (hasRepeatedElementWithoutProgress(keyboardRecords)) {
+    return 'keyboard-loop'
+  }
+
+  const previous = keyboardRecords.slice(0, -1)
+  const hasVisited = previous.some(
+    (record) => record.element.selector === current.element.selector,
+  )
+  if (hasVisited) {
+    return 'keyboard-return'
+  }
+
+  return undefined
 }
 
 function onFocusIn(event: FocusEvent): void {
@@ -64,9 +141,12 @@ function onFocusIn(event: FocusEvent): void {
     inputSource: inferInputSource(),
     pageHasFocus: document.hasFocus(),
   }
+  record.keyboardDirection = inferKeyboardDirection(record.inputSource)
 
   history.push(record)
-  record.keyboardTrapLikely = detectKeyboardTrap()
+  record.focusSignal = inferFocusSignal()
+  record.keyboardTrapLikely =
+    record.focusSignal === 'keyboard-return' || record.focusSignal === 'keyboard-loop'
 
   for (const listener of listeners) {
     listener(record)
@@ -81,6 +161,8 @@ function onFocusIn(event: FocusEvent): void {
     isVisible: record.isVisible,
     isInViewport: record.isInViewport,
     inputSource: record.inputSource,
+    keyboardDirection: record.keyboardDirection,
+    focusSignal: record.focusSignal,
     keyboardTrapLikely: record.keyboardTrapLikely,
     pageHasFocus: record.pageHasFocus,
   }).catch(() => {
@@ -94,19 +176,7 @@ function onFocusIn(event: FocusEvent): void {
 export function detectKeyboardTrap(): boolean {
   const current = history[history.length - 1]
   if (!current) return false
-  if (current.inputSource !== 'tab' && current.inputSource !== 'keyboard-other') {
-    return false
-  }
-
-  const previous = history.slice(0, -1)
-  if (previous.some((record) => record.element.selector === current.element.selector)) {
-    return true
-  }
-
-  if (history.length < TRAP_DETECTION_WINDOW) return false
-  const recent = history.slice(-TRAP_DETECTION_WINDOW)
-  const selectors = new Set(recent.map((r) => r.element.selector))
-  return selectors.size <= 2
+  return current.focusSignal === 'keyboard-return' || current.focusSignal === 'keyboard-loop'
 }
 
 export function getHistory(): FocusRecord[] {
@@ -118,6 +188,7 @@ export function clearHistory(): void {
   sequence = 0
   lastInputSource = null
   lastInputAt = 0
+  lastKeyboardDirection = null
 }
 
 export function onFocusRecord(listener: FocusRecordListener): () => void {

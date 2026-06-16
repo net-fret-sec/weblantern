@@ -151,6 +151,14 @@ export function isContentToUIEvent(value: unknown): value is ContentToUIEvent {
         value.inputSource === 'pointer' ||
         value.inputSource === 'keyboard-other' ||
         value.inputSource === 'programmatic') &&
+      (!('keyboardDirection' in value) ||
+        value.keyboardDirection === 'forward' ||
+        value.keyboardDirection === 'backward') &&
+      (!('focusSignal' in value) ||
+        value.focusSignal === 'keyboard-return' ||
+        value.focusSignal === 'keyboard-loop' ||
+        value.focusSignal === 'pointer' ||
+        value.focusSignal === 'programmatic') &&
       (!('keyboardTrapLikely' in value) || typeof value.keyboardTrapLikely === 'boolean') &&
       (!('pageHasFocus' in value) || typeof value.pageHasFocus === 'boolean')
     )

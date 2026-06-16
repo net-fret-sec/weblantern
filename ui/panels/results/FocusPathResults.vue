@@ -11,6 +11,17 @@ const props = defineProps<{
 const { t } = useI18n()
 const listRef = ref<HTMLOListElement | null>(null)
 
+function hasKeyboardWarning(ev: FocusEventRecordedEvent): boolean {
+  if (ev.focusSignal === "keyboard-return" || ev.focusSignal === "keyboard-loop") {
+    return true
+  }
+  return !ev.focusSignal && Boolean(ev.keyboardTrapLikely)
+}
+
+function isWarningRow(ev: FocusEventRecordedEvent): boolean {
+  return !ev.isVisible || !ev.isInViewport || hasKeyboardWarning(ev)
+}
+
 function exportJSON(): void {
   void downloadFocusPathExport(props.events)
 }
@@ -49,7 +60,7 @@ watch(
         :key="ev.sequence"
         class="list-group-item px-2 py-1 small"
         :class="{
-          'list-group-item-warning': !ev.isVisible || !ev.isInViewport || ev.keyboardTrapLikely,
+          'list-group-item-warning': isWarningRow(ev),
         }"
       >
         <span class="fw-medium">{{ ev.element.tagName }}</span>
@@ -72,16 +83,34 @@ watch(
           >{{ t("focusPathResults.outOfViewport") }}</span
         >
         <span
-          v-if="ev.keyboardTrapLikely"
+          v-if="ev.focusSignal === 'keyboard-return'"
           class="badge bg-warning ms-1"
           style="font-size: 0.75rem"
           >{{ t("focusPathResults.keyboardReturn") }}</span
         >
         <span
-          v-if="ev.inputSource === 'pointer'"
+          v-if="ev.focusSignal === 'keyboard-loop'"
+          class="badge bg-danger ms-1"
+          style="font-size: 0.75rem"
+          >{{ t("focusPathResults.keyboardLoop") }}</span
+        >
+        <span
+          v-if="!ev.focusSignal && ev.keyboardTrapLikely"
+          class="badge bg-warning ms-1"
+          style="font-size: 0.75rem"
+          >{{ t("focusPathResults.keyboardReturn") }}</span
+        >
+        <span
+          v-if="ev.focusSignal === 'pointer' || (!ev.focusSignal && ev.inputSource === 'pointer')"
           class="badge bg-secondary ms-1"
           style="font-size: 0.75rem"
           >{{ t("focusPathResults.pointerFocus") }}</span
+        >
+        <span
+          v-if="ev.focusSignal === 'programmatic' || (!ev.focusSignal && ev.inputSource === 'programmatic')"
+          class="badge bg-info ms-1"
+          style="font-size: 0.75rem"
+          >{{ t("focusPathResults.programmaticFocus") }}</span
         >
       </li>
     </ol>

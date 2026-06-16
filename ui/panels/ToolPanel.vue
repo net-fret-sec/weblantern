@@ -786,7 +786,12 @@ function showInspectionStatus(status: ModuleStatus): boolean {
 
 const focusSignals = computed<number>(() =>
   focusEvents.value.filter(
-    (event) => !event.isVisible || !event.isInViewport || event.keyboardTrapLikely,
+    (event) => {
+      const keyboardSignal =
+        event.focusSignal === "keyboard-return" || event.focusSignal === "keyboard-loop"
+      const legacyKeyboardSignal = !event.focusSignal && Boolean(event.keyboardTrapLikely)
+      return !event.isVisible || !event.isInViewport || keyboardSignal || legacyKeyboardSignal
+    },
   ).length,
 )
 

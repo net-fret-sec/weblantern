@@ -12,6 +12,7 @@ Format leger inspire de Keep a Changelog. Ce fichier documente l'evolution du pr
 - Declare un raccourci clavier d'action pour ouvrir ou basculer le panneau (`Alt+Shift+A`, `Command+Shift+A` sur macOS).
 - Ajoute un bouton final dans la vue Inspection pour demarrer/preparer le parcours focus puis laisser le prochain `Tab` quitter naturellement le panneau.
 - Ajoute un badge dans l'historique focus pour signaler les evenements declenches au pointeur.
+- Ajoute des signaux focus detailles dans l'historique: `keyboard-return`, `keyboard-loop`, `pointer`, `programmatic`.
 - Ajoute au README l'intention produit, la structure par intentions et la mitigation focus Chrome.
 
 ### Modifie
@@ -20,7 +21,8 @@ Format leger inspire de Keep a Changelog. Ce fichier documente l'evolution du pr
 - Stabilise le footer d'Inspection pour garder ce bouton visible et focusable comme derniere action du panneau.
 - Ameliore la lisibilite du panneau en remontant la taille de base et plusieurs micro-textes.
 - Renomme les libelles visibles de visualisation vers simulation, sans changer l'identifiant interne `visual-sim`.
-- Ameliore le parcours focus: pastilles contraintes dans le viewport et avertissement sur retour clavier vers un element deja visite.
+- Ameliore le parcours focus: pastilles contraintes dans le viewport et distinction entre retour clavier et boucle clavier possible.
+- Conserve `keyboardTrapLikely` comme indicateur legacy derive pour la compatibilite UI/export.
 
 ### Corrige
 
@@ -29,7 +31,7 @@ Format leger inspire de Keep a Changelog. Ce fichier documente l'evolution du pr
 
 ### Tests et documentation
 
-- Ajoute des tests de regression pour la couleur de contraste par defaut et le retour clavier du focus.
+- Ajoute des tests du tracker focus pour parcours lineaire, retour simple, boucle serree, Shift+Tab, focus pointeur et focus programmatique.
 - Documentation de reprise en cours.
 - Backlog de stabilisation ajoute a la racine.
 - Suivi des changements ajoute a la racine.

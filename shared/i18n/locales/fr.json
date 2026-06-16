@@ -228,7 +228,9 @@
     "focusInvisible": "Focus invisible",
     "outOfViewport": "Hors viewport",
     "keyboardReturn": "Retour ou boucle possible",
-    "pointerFocus": "Focus par pointeur"
+    "keyboardLoop": "Boucle clavier possible",
+    "pointerFocus": "Focus par pointeur",
+    "programmaticFocus": "Focus programmatique"
   },
   "typographyResults": {
     "title": "Stress-test typographique ({count})"
@@ -319,6 +321,9 @@
       "tabTriggered": "Focus declenche par Tab",
       "focusInvisible": "Focus invisible",
       "outOfViewport": "Hors viewport",
+      "keyboardReturn": "Retour clavier",
+      "keyboardLoop": "Boucle clavier possible",
+      "programmaticTriggered": "Focus declenche programmatiquement",
       "keyboardTrapLikely": "Retour ou boucle possible"
     },
     "contrastInspector": {

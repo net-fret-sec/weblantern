@@ -14,7 +14,6 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Ajouter des tests cibles pour la typographie.
 - Ajouter des tests cibles pour le protocole de messages runtime.
 - Ajouter des tests cibles pour les flux UI critiques.
-- Raffiner la detection des retours/boucles focus pour distinguer une boucle clavier bloquante d'un retour normal.
 - Valider manuellement le bouton final de sortie du panneau sous Chrome et Firefox.
 - Documenter les limites du handoff focus sous Chrome et la recommandation `Ctrl+F6`.
 
@@ -54,6 +53,7 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Regression de navigation clavier corrigee: la mitigation Chrome n'intercepte plus la touche `Tab` dans le panneau.
 - Footer d'Inspection stabilise pour garder le bouton de sortie visible et focusable comme derniere action du panneau.
 - Badge ajoute dans l'historique focus pour signaler les evenements declenches au pointeur.
+- Signal focus detaille ajoute dans l'historique: retour clavier, boucle clavier possible, focus par pointeur et focus programmatique, avec fallback legacy `keyboardTrapLikely`.
 - README mis a jour avec la structure produit par intention et la mitigation focus Chrome.
 
 ## Idees / plus tard
@@ -79,7 +79,7 @@ Note: non traite dans la passe structure produit. Chrome et Firefox exposent sur
 ### Parcours focus
 
 - Raffiner l'heuristique de focus visible avec des cas reels apres validation manuelle.
-- Tester les cas de focus par pointeur, focus programmatique et navigation clavier dans les exports JSON.
+- Verifier sur cas reels la sensibilite de l'heuristique `keyboard-loop` (motifs courts repetes) pour ajuster le seuil si besoin.
 
 ### Contrastes
 

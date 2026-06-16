@@ -227,7 +227,9 @@
     "focusInvisible": "Invisible focus",
     "outOfViewport": "Out of viewport",
     "keyboardReturn": "Possible return or loop",
-    "pointerFocus": "Pointer focus"
+    "keyboardLoop": "Possible keyboard loop",
+    "pointerFocus": "Pointer focus",
+    "programmaticFocus": "Programmatic focus"
   },
   "typographyResults": {
     "title": "Typography stress test ({count})"
@@ -318,6 +320,9 @@
       "tabTriggered": "Focus triggered by Tab",
       "focusInvisible": "Invisible focus",
       "outOfViewport": "Out of viewport",
+      "keyboardReturn": "Keyboard return",
+      "keyboardLoop": "Possible keyboard loop",
+      "programmaticTriggered": "Programmatic focus triggered",
       "keyboardTrapLikely": "Possible return or loop"
     },
     "contrastInspector": {

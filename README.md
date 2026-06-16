@@ -39,7 +39,7 @@ Certains modules peuvent appartenir a plusieurs intentions. Le parcours focus, p
 
 ## Outils disponibles
 
-- Parcours du focus: suivi des deplacements de focus, marqueurs visuels, signaux de focus invisible, element hors viewport, retour/boucle possible et source de l'evenement (clavier ou pointeur).
+- Parcours du focus: suivi des deplacements de focus, marqueurs visuels, signaux de focus invisible, element hors viewport, retour clavier, boucle clavier possible, focus par pointeur, focus programmatique et source de l'evenement.
 - Inspecteur de contrastes: inspection au clic, ratio WCAG, gestion de transparence, capture de zone, palette rendue, export JSON.
 - Typographie: simulation de taille, interlignage, espacements, largeur de ligne, police alternative, suppression de justification et detection de debordements.
 - Simulations visuelles: niveaux de gris, contraste reduit, flou, tunnel de vision, flou peripherique, eblouissement, corps flottants, protanopie, deuteranopie et tritanopie.
@@ -141,4 +141,4 @@ Cette approche evite de capturer `Tab`, car une interception fragile peut creer 
 - Le build Firefox doit etre valide avec les exigences recentes de declaration de collecte de donnees.
 - Les tests automatises couvrent deja des morceaux du contraste, des simulations visuelles et du parcours focus; il manque encore des tests cibles sur la typographie, les messages runtime, les flux UI critiques et les heuristiques focus plus fines.
 - Une validation manuelle Chrome et Firefox sur `public/dev-playground.html` reste necessaire avant de considerer le MVP stable.
-- Le signal de retour/boucle focus reste a raffiner: il detecte des repetitions, mais doit mieux distinguer une boucle clavier bloquante d'un retour normal ou d'une navigation programmatiquement reactive.
+- Le signal focus detaille est desormais prioritaire dans l'UI (retour clavier, boucle clavier possible, pointeur, programmatique). `keyboardTrapLikely` reste present comme indicateur legacy derive pour compatibilite export/UI.
