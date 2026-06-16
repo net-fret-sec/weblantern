@@ -14,6 +14,9 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Ajouter des tests cibles pour la typographie.
 - Ajouter des tests cibles pour le protocole de messages runtime.
 - Ajouter des tests cibles pour les flux UI critiques.
+- Raffiner la detection des retours/boucles focus pour distinguer une boucle clavier bloquante d'un retour normal.
+- Valider manuellement le bouton final de sortie du panneau sous Chrome et Firefox.
+- Documenter les limites du handoff focus sous Chrome et la recommandation `Ctrl+F6`.
 
 ## Nice to have
 
@@ -24,7 +27,7 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 
 ## En cours
 
-- Stabilisation documentaire de reprise.
+- Stabilisation du parcours focus et de l'ergonomie du panneau Inspection.
 
 ## Fait
 
@@ -51,6 +54,7 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Regression de navigation clavier corrigee: la mitigation Chrome n'intercepte plus la touche `Tab` dans le panneau.
 - Footer d'Inspection stabilise pour garder le bouton de sortie visible et focusable comme derniere action du panneau.
 - Badge ajoute dans l'historique focus pour signaler les evenements declenches au pointeur.
+- README mis a jour avec la structure produit par intention et la mitigation focus Chrome.
 
 ## Idees / plus tard
 
@@ -74,10 +78,8 @@ Note: non traite dans la passe structure produit. Chrome et Firefox exposent sur
 
 ### Parcours focus
 
-- La détection des retours/boucles potentielles ne fait pas son travail. On détecte les retours/répétitions de position du focus mais il est important de faire la distinction entre les boucles programmatiques: si on appuie sur tab à répétition, on est bloqué en boucle sur les mêmes deux contrôles quand on navigue dans une même direction au clavier (juste des Tab à répétition ou juste des Shift+tab à répétition.) Il faudrait que la détection tienne compte des événements dans l'ordre. Le fait d'être réactivé dans une boucle de focus n'est pas un problème, ce qu'il faut éviter c'est les boucles serrées et les impasses pour revenir en arrière ou an avant d'une zone interactive.
 - Raffiner l'heuristique de focus visible avec des cas reels apres validation manuelle.
-- Documenter les limites du signal de retour/boucle clavier.
-- Valider manuellement le bouton final de sortie du panneau sous Chrome et Firefox.
+- Tester les cas de focus par pointeur, focus programmatique et navigation clavier dans les exports JSON.
 
 ### Contrastes
 

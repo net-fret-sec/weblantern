@@ -16,12 +16,30 @@ Le projet est actuellement en phase de reprise et de stabilisation. Le nom publi
   - `pnpm test`
   - `pnpm build`
   - `pnpm build:firefox`
+- Validation recente de la passe de stabilisation en cours:
+  - `pnpm compile`
+  - `pnpm test`
+  - `pnpm build`
+  - `pnpm build:firefox`
+  - `git diff --check`
 
 Note Firefox: le build signale que les nouvelles extensions Firefox doivent declarer leurs permissions de collecte de donnees depuis le 3 novembre 2025. Ce point doit etre traite avant une publication.
 
+## Intention produit
+
+A11y Buddy n'est pas pense comme un outil qui remplace le jugement d'une personne evaluatrice. L'objectif est d'assister une evaluation humaine en rendant plus visibles certains signaux, en accelerant les tests repetitifs et en donnant des supports d'experimentation.
+
+La vue Inspection est maintenant organisee par intention:
+
+- Validations: signaux plus factuels a verifier pendant l'evaluation, par exemple parcours focus et contrastes.
+- Remediations / experimentations: ajustements temporaires pour explorer des pistes de correction, par exemple les tests typographiques.
+- Simulations: approximations pedagogiques pour soutenir la discussion, sans pretendre produire une validation normative.
+
+Certains modules peuvent appartenir a plusieurs intentions. Le parcours focus, par exemple, releve a la fois de la validation (ordre, visibilite, retours/boucles possibles) et de futures experimentations de recettes CSS.
+
 ## Outils disponibles
 
-- Parcours du focus: suivi des deplacements de focus, marqueurs visuels, signaux de focus invisible, element hors viewport et piege clavier probable.
+- Parcours du focus: suivi des deplacements de focus, marqueurs visuels, signaux de focus invisible, element hors viewport, retour/boucle possible et source de l'evenement (clavier ou pointeur).
 - Inspecteur de contrastes: inspection au clic, ratio WCAG, gestion de transparence, capture de zone, palette rendue, export JSON.
 - Typographie: simulation de taille, interlignage, espacements, largeur de ligne, police alternative, suppression de justification et detection de debordements.
 - Simulations visuelles: niveaux de gris, contraste reduit, flou, tunnel de vision, flou peripherique, eblouissement, corps flottants, protanopie, deuteranopie et tritanopie.
@@ -91,12 +109,29 @@ Quand le navigateur expose l'API Side Panel, le clic sur l'action de l'extension
 Le panneau principal contient actuellement:
 
 - une vue d'accueil;
-- une vue d'inspection avec modules activables et repliables;
+- une vue d'inspection structuree par intentions avec modules activables et repliables;
 - une vue de configuration;
 - la persistance locale de la configuration;
 - l'import/export de configuration;
 - l'i18n francais/anglais;
-- l'export JSON des resultats de contraste.
+- l'export JSON des resultats de contraste;
+- l'export JSON de l'historique du parcours focus.
+
+### Parcours focus et Chrome
+
+Firefox permet actuellement un comportement plus direct: quand le suivi du parcours focus est active, le focus peut etre place immediatement dans la page.
+
+Chrome, avec son Side Panel, isole davantage le focus clavier entre l'UI de l'extension et le contenu web. Le content script peut preparer et focaliser un candidat dans le DOM de la page, mais Chrome ne garantit pas que le clavier quitte aussitot le side panel.
+
+La mitigation actuelle sous Chrome est volontairement prudente:
+
+- preparer la cible initiale dans la page;
+- garder le panneau visible pour conserver le journal d'observation;
+- placer le focus sur un bouton final stable dans la vue Inspection;
+- laisser le prochain `Tab` quitter naturellement le panneau;
+- mentionner `Ctrl+F6` comme raccourci Chrome possible pour passer plus vite au contenu web.
+
+Cette approche evite de capturer `Tab`, car une interception fragile peut creer une trappe clavier dans l'extension.
 
 ## Notes de stabilisation
 
@@ -104,5 +139,6 @@ Le panneau principal contient actuellement:
 - Le naming produit doit etre uniformise.
 - Les titres/manifeste/popup doivent etre relus avant packaging.
 - Le build Firefox doit etre valide avec les exigences recentes de declaration de collecte de donnees.
-- Les tests automatises couvrent surtout le contraste et les simulations visuelles; il manque encore des tests cibles sur le parcours du focus, la typographie, les messages runtime et certains flux UI.
+- Les tests automatises couvrent deja des morceaux du contraste, des simulations visuelles et du parcours focus; il manque encore des tests cibles sur la typographie, les messages runtime, les flux UI critiques et les heuristiques focus plus fines.
 - Une validation manuelle Chrome et Firefox sur `public/dev-playground.html` reste necessaire avant de considerer le MVP stable.
+- Le signal de retour/boucle focus reste a raffiner: il detecte des repetitions, mais doit mieux distinguer une boucle clavier bloquante d'un retour normal ou d'une navigation programmatiquement reactive.
