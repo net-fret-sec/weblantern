@@ -382,6 +382,8 @@
     "empty": "Activez l'explorateur puis survolez un element de la page.",
     "addToLog": "Ajouter au journal",
     "addToLogAria": "Ajouter {selector} au journal",
+    "removeFromLog": "Retirer du journal",
+    "removeFromLogAria": "Retirer {selector} du journal",
     "auditSummary": "Nom accessible a verifier: {role} · {name}",
     "role": "Role",
     "name": "Nom",

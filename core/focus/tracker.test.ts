@@ -150,4 +150,47 @@ describe('focus tracker', () => {
     expect(history[0].keyboardTrapLikely).toBe(false)
     expect(detectKeyboardTrap()).toBe(false)
   })
+
+  it('oublie les repetitions precedentes apres un focus par pointeur', () => {
+    const first = document.createElement('button')
+    first.id = 'a'
+    const second = document.createElement('button')
+    second.id = 'b'
+    const third = document.createElement('button')
+    third.id = 'c'
+    document.body.append(first, second, third)
+
+    startTracking()
+    tabTo(first)
+    tabTo(second)
+    pointerFocusTo(third)
+    tabTo(first)
+
+    const history = getHistory()
+    expect(history).toHaveLength(4)
+    expect(history[2].focusSignal).toBe('pointer')
+    expect(history[3].focusSignal).toBeUndefined()
+    expect(history[3].keyboardTrapLikely).toBe(false)
+  })
+
+  it('ne signale pas un retour apres plus de cinq tabulations de progression', () => {
+    const elements = Array.from({ length: 7 }, (_, index) => {
+      const button = document.createElement('button')
+      button.id = String.fromCharCode(97 + index)
+      return button
+    })
+    document.body.append(...elements)
+
+    startTracking()
+    for (const element of elements) {
+      tabTo(element)
+    }
+    tabTo(elements[0])
+
+    const history = getHistory()
+    expect(history).toHaveLength(8)
+    expect(history[7].element.selector).toBe('#a')
+    expect(history[7].focusSignal).toBeUndefined()
+    expect(history[7].keyboardTrapLikely).toBe(false)
+  })
 })

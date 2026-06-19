@@ -37,6 +37,7 @@ describe('runtime message guards', () => {
           capturedAt: '2026-06-16T12:00:00Z',
           headings: [],
           landmarks: [],
+          forms: [],
           regions: [],
           dialogs: [],
           iframes: [],
@@ -70,5 +71,22 @@ describe('runtime message guards', () => {
         },
       }),
     ).toBe(true)
+  })
+
+  it('rejects invalid runtime messages', () => {
+    expect(isUIToContentCommand({ type: 'TOOL_START', toolId: 'unknown-tool' })).toBe(false)
+    expect(isUIToContentCommand({ type: 'TOOL_UPDATE', toolId: 'typography' })).toBe(false)
+    expect(isContentToUIEvent({ type: 'TOOL_RESULT_READY', toolId: 'typography' })).toBe(false)
+    expect(
+      isContentToUIEvent({
+        type: 'FOCUS_EVENT_RECORDED',
+        sequence: 1,
+        element: {},
+        timestamp: Date.now(),
+        isVisible: true,
+        isInViewport: true,
+        inputSource: 'voice',
+      }),
+    ).toBe(false)
   })
 })

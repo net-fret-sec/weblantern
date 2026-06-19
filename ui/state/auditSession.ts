@@ -8,6 +8,7 @@ import type {
   AuditTarget,
   AuditWcagRef,
   SerializedElement,
+  ToolId,
 } from '../../shared/types'
 
 export const AUDIT_STORAGE_KEY = 'weblantern.auditSession.v1'
@@ -26,6 +27,15 @@ export interface AuditEntryDraft {
   severity: AuditSeverity
   comment: string
   screenshotDataUrl?: string
+}
+
+export interface AuditEntryElementOptions {
+  toolId?: ToolId | string
+}
+
+export interface AuditEntryToggleResult {
+  action: 'added' | 'removed'
+  entry: AuditEntry
 }
 
 function nowIso(): string {
@@ -243,6 +253,35 @@ export function ensureTargetForPage(session: AuditSession, page: ActiveAuditPage
   return target
 }
 
+function targetMatchesPage(target: AuditTarget, page?: ActiveAuditPage): boolean {
+  if (!page) return true
+  if (page.url) return target.url === page.url
+  return target.label === page.title
+}
+
+function entryHasToolEvidence(entry: AuditEntry, toolId?: ToolId | string): boolean {
+  if (!toolId) return true
+  return entry.evidence.some((item) => item.toolId === toolId)
+}
+
+export function findAuditEntryForElement(
+  session: AuditSession,
+  element: SerializedElement,
+  page?: ActiveAuditPage,
+  toolId?: ToolId | string,
+): AuditEntry | null {
+  const selector = element.selector.trim()
+  if (!selector) return null
+
+  return session.entries.find((entry) => {
+    if (entry.locator?.selector !== selector) return false
+    if (!entryHasToolEvidence(entry, toolId)) return false
+
+    const target = session.targets.find((item) => item.id === entry.targetId)
+    return target ? targetMatchesPage(target, page) : !page
+  }) ?? null
+}
+
 export function createAuditEntry(
   draft: AuditEntryDraft,
   targetId: string,
@@ -382,6 +421,7 @@ export async function addAuditEntryFromElement(
   element: SerializedElement,
   summary: string,
   payload?: unknown,
+  options: AuditEntryElementOptions = {},
 ): Promise<AuditEntry> {
   const page = await getActivePage()
   const target = ensureTargetForPage(auditSessionState, page)
@@ -404,6 +444,7 @@ export async function addAuditEntryFromElement(
         type: 'dom-snapshot',
         createdAt: timestamp,
         label: 'Element inspecte',
+        ...(options.toolId ? { toolId: options.toolId } : {}),
         payload: payload ?? element,
       },
     ],
@@ -414,6 +455,59 @@ export async function addAuditEntryFromElement(
   auditSessionState.updatedAt = timestamp
   await persistNow().catch(() => undefined)
   return entry
+}
+
+export async function toggleAuditEntryFromElement(
+  element: SerializedElement,
+  summary: string,
+  payload?: unknown,
+  options: AuditEntryElementOptions = {},
+): Promise<AuditEntryToggleResult> {
+  const page = await getActivePage()
+  const existing = findAuditEntryForElement(auditSessionState, element, page, options.toolId)
+
+  if (existing) {
+    await removeAuditEntry(existing.id)
+    return {
+      action: 'removed',
+      entry: existing,
+    }
+  }
+
+  const target = ensureTargetForPage(auditSessionState, page)
+  const timestamp = nowIso()
+  const entry: AuditEntry = {
+    id: makeAuditId('entry', summary),
+    summary,
+    targetId: target.id,
+    locator: {
+      selector: element.selector,
+      ...(element.textContent ? { textQuote: element.textContent } : {}),
+    },
+    assessment: 'needs-attention',
+    confidence: 'not-set',
+    impact: 'undetermined',
+    notes: [],
+    evidence: [
+      {
+        id: makeAuditId('evidence', 'dom'),
+        type: 'dom-snapshot',
+        createdAt: timestamp,
+        label: 'Element inspecte',
+        ...(options.toolId ? { toolId: options.toolId } : {}),
+        payload: payload ?? element,
+      },
+    ],
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  }
+  auditSessionState.entries.unshift(entry)
+  auditSessionState.updatedAt = timestamp
+  await persistNow().catch(() => undefined)
+  return {
+    action: 'added',
+    entry,
+  }
 }
 
 export async function removeAuditEntry(id: string): Promise<void> {
@@ -443,6 +537,7 @@ export function useAuditSession() {
     resetAuditSession,
     addAuditEntryFromDraft,
     addAuditEntryFromElement,
+    toggleAuditEntryFromElement,
     removeAuditEntry,
     buildAuditExportPayload,
   }

@@ -4,10 +4,11 @@ import type { AccessibleNameInspection } from '../../../shared/types'
 
 defineProps<{
   inspection: AccessibleNameInspection | null
+  inLog?: boolean
 }>()
 
 const emit = defineEmits<{
-  addInspection: [inspection: AccessibleNameInspection]
+  toggleInspection: [inspection: AccessibleNameInspection]
 }>()
 
 const { t } = useI18n()
@@ -19,7 +20,20 @@ const { t } = useI18n()
       {{ t('accessibleNameExplorer.empty') }}
     </div>
 
-    <article v-else class="border rounded px-2 py-2 small">
+    <article
+      v-else
+      class="border rounded px-2 py-2 small accessible-name-card"
+      :class="{ 'accessible-name-card-saved': inLog }"
+      role="button"
+      tabindex="0"
+      :aria-pressed="inLog"
+      :aria-label="inLog
+        ? t('accessibleNameExplorer.removeFromLogAria', { selector: inspection.element.selector })
+        : t('accessibleNameExplorer.addToLogAria', { selector: inspection.element.selector })"
+      @click="emit('toggleInspection', inspection)"
+      @keydown.enter.prevent="emit('toggleInspection', inspection)"
+      @keydown.space.prevent="emit('toggleInspection', inspection)"
+    >
       <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
         <div>
           <div class="fw-semibold">{{ inspection.element.selector }}</div>
@@ -28,11 +42,13 @@ const { t } = useI18n()
         <button
           class="btn btn-sm btn-outline-secondary py-0"
           type="button"
-          :aria-label="t('accessibleNameExplorer.addToLogAria', { selector: inspection.element.selector })"
-          :title="t('accessibleNameExplorer.addToLog')"
-          @click="emit('addInspection', inspection)"
+          :aria-label="inLog
+            ? t('accessibleNameExplorer.removeFromLogAria', { selector: inspection.element.selector })
+            : t('accessibleNameExplorer.addToLogAria', { selector: inspection.element.selector })"
+          :title="inLog ? t('accessibleNameExplorer.removeFromLog') : t('accessibleNameExplorer.addToLog')"
+          @click.stop="emit('toggleInspection', inspection)"
         >
-          <i class="bi bi-flag" aria-hidden="true" />
+          <i class="bi" :class="inLog ? 'bi-flag-fill' : 'bi-flag'" aria-hidden="true" />
         </button>
       </div>
 
@@ -75,3 +91,18 @@ const { t } = useI18n()
     </article>
   </section>
 </template>
+
+<style scoped>
+.accessible-name-card {
+  cursor: pointer;
+}
+
+.accessible-name-card:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.accessible-name-card-saved {
+  border-color: var(--bs-primary) !important;
+}
+</style>

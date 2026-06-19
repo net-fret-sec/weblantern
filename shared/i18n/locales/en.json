@@ -381,6 +381,8 @@
     "empty": "Enable the explorer, then hover an element in the page.",
     "addToLog": "Add to log",
     "addToLogAria": "Add {selector} to the log",
+    "removeFromLog": "Remove from log",
+    "removeFromLogAria": "Remove {selector} from the log",
     "auditSummary": "Accessible name to verify: {role} · {name}",
     "role": "Role",
     "name": "Name",

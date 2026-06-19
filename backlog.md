@@ -8,16 +8,9 @@ Suivi de reprise et de stabilisation de WebLantern. Ce fichier est le backlog ca
 
 ## Priorite MVP
 
-- Traiter l'avertissement Firefox `data_collection_permissions`.
 - Valider manuellement Chrome/Edge sur `public/dev-playground.html`.
 - Valider manuellement Firefox sur `public/dev-playground.html`.
 - Valider le bouton final de sortie du panneau sous Chrome et Firefox.
-- Completer les tests cibles pour le parcours du focus.
-- Ajouter des tests cibles pour la typographie.
-- Ajouter des tests cibles pour le protocole de messages runtime.
-- Ajouter des tests cibles pour les flux UI critiques.
-- Dans le mode noms accessibles, permettre qu'un clic sur l'element ajoute ou retire le constat du Journal.
-
 ## Decisions produit a trancher
 
 - Determiner si les outils de validation doivent etre affiches exclusivement, par exemple avec des onglets ou un seul outil actif a la fois.
@@ -101,3 +94,7 @@ Suivi de reprise et de stabilisation de WebLantern. Ce fichier est le backlog ca
 - Carte de page enrichie avec une section Formulaires.
 - Libelles du parcours focus ajustes de visites vers passages.
 - Documentation consolidee: un seul README, un seul backlog, et principes du catalogue deplaces dans le design.
+- Declaration Firefox `data_collection_permissions` ajoutee avec `required: ["none"]`.
+- Typographie alignee avec la declaration sans transmission de donnees: plus de chargement distant Google Fonts.
+- Toggle Journal ajoute depuis l'explorateur de noms accessibles.
+- Tests cibles ajoutes pour le parcours focus, la typographie, le protocole runtime et le toggle Journal.

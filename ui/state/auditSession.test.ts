@@ -3,6 +3,7 @@ import {
   createAuditEntry,
   createDefaultAuditSession,
   ensureTargetForPage,
+  findAuditEntryForElement,
   LEGACY_AUDIT_STORAGE_KEY,
   normalizeAuditSession,
   AUDIT_STORAGE_KEY,
@@ -117,5 +118,89 @@ describe('audit session state helpers', () => {
 
     expect(target.id).toBe(session.targets[0].id)
     expect(session.targets).toHaveLength(1)
+  })
+
+  it('finds journal entries by selector, page and tool evidence without crossing pages', () => {
+    const session = createDefaultAuditSession({
+      url: 'https://example.test/a',
+      title: 'A',
+    })
+    const otherTarget = ensureTargetForPage(session, {
+      url: 'https://example.test/b',
+      title: 'B',
+    })
+    const element: SerializedElement = {
+      tagName: 'button',
+      classList: [],
+      selector: '#save',
+      rect: {
+        top: 0,
+        left: 0,
+        width: 1,
+        height: 1,
+        bottom: 1,
+        right: 1,
+      },
+    }
+
+    session.entries.push(
+      {
+        id: 'entry-a',
+        summary: 'Nom accessible a verifier',
+        targetId: session.targets[0].id,
+        locator: { selector: '#save' },
+        assessment: 'needs-attention',
+        confidence: 'not-set',
+        impact: 'undetermined',
+        notes: [],
+        evidence: [
+          {
+            id: 'evidence-a',
+            type: 'dom-snapshot',
+            createdAt: '2026-06-19T12:00:00Z',
+            toolId: 'accessible-name-explorer',
+          },
+        ],
+        createdAt: '2026-06-19T12:00:00Z',
+        updatedAt: '2026-06-19T12:00:00Z',
+      },
+      {
+        id: 'entry-b',
+        summary: 'Autre page',
+        targetId: otherTarget.id,
+        locator: { selector: '#save' },
+        assessment: 'needs-attention',
+        confidence: 'not-set',
+        impact: 'undetermined',
+        notes: [],
+        evidence: [
+          {
+            id: 'evidence-b',
+            type: 'dom-snapshot',
+            createdAt: '2026-06-19T12:00:00Z',
+            toolId: 'accessible-name-explorer',
+          },
+        ],
+        createdAt: '2026-06-19T12:00:00Z',
+        updatedAt: '2026-06-19T12:00:00Z',
+      },
+    )
+
+    expect(
+      findAuditEntryForElement(
+        session,
+        element,
+        { url: 'https://example.test/a', title: 'A' },
+        'accessible-name-explorer',
+      )?.id,
+    ).toBe('entry-a')
+    expect(
+      findAuditEntryForElement(
+        session,
+        element,
+        { url: 'https://example.test/a', title: 'A' },
+        'page-outline',
+      ),
+    ).toBeNull()
   })
 })

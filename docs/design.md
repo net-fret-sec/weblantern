@@ -396,6 +396,19 @@ Vision v2:
 - Journal enrichi ou chaque constat peut avoir une ou plusieurs preuves;
 - selection directe de la cible depuis les constats.
 
+## Decisions produit ouvertes
+
+- Determiner si les outils de validation doivent etre affiches ou actifs
+  exclusivement, par exemple par onglets ou par activation unique.
+- Confirmer que les remediations, experimentations et simulations peuvent etre
+  combinees librement comme overrides temporaires.
+- Definir les raccourcis clavier essentiels, leurs collisions possibles et leur
+  presentation dans l'application.
+- Decider si le positionnement du panneau doit etre normalise entre
+  Chrome/Edge et Firefox, malgre les limites imposees par chaque navigateur.
+- Revoir la strategie de demarrage du parcours focus pour eviter le bouton
+  final visible dans le panneau sans creer de trappe clavier.
+
 ## Decisions de conception a proteger
 
 Les futures contributions devraient conserver ces decisions:

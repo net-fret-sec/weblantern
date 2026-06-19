@@ -33,18 +33,11 @@ const TYPO_STYLE_ID = 'a11y-typo-dynamic'
 const TYPO_CURSOR_STYLE_ID = 'a11y-typo-cursor'
 const TYPO_PICK_HIGHLIGHT_STYLE_ID = 'a11y-typo-pick-highlight'
 const TYPO_PICK_HIGHLIGHT_CLASS = 'a11y-typo-picked-element'
-const FONT_LINK_ID = 'a11y-typo-font-import'
 
 const FONT_FAMILY_CSS: Record<TypographyFontFamily, string | null> = {
   default: null,
   atkinson: '"Atkinson Hyperlegible", "Arial", system-ui, sans-serif',
   lexend: '"Lexend", "Arial", system-ui, sans-serif',
-}
-
-const FONT_HREF: Partial<Record<TypographyFontFamily, string>> = {
-  atkinson:
-    'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap',
-  lexend: 'https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap',
 }
 
 const DEFAULT_OPTIONS: TypographyRuntimeOptions = {
@@ -103,27 +96,6 @@ function formatNumber(value: number, digits = 2): string {
   return Number(value.toFixed(digits)).toString()
 }
 
-function ensureFontLink(fontFamily: TypographyFontFamily): void {
-  const href = FONT_HREF[fontFamily]
-  if (!href) {
-    document.getElementById(FONT_LINK_ID)?.remove()
-    return
-  }
-
-  const existing = document.getElementById(FONT_LINK_ID) as HTMLLinkElement | null
-  if (existing) {
-    if (existing.href === href) return
-    existing.href = href
-    return
-  }
-
-  const link = document.createElement('link')
-  link.id = FONT_LINK_ID
-  link.rel = 'stylesheet'
-  link.href = href
-  document.head.appendChild(link)
-}
-
 function removeDynamicStyle(): void {
   document.getElementById(TYPO_STYLE_ID)?.remove()
 }
@@ -135,7 +107,6 @@ function applyDynamicStyle(options: TypographyRuntimeOptions): void {
   }
 
   const fontCss = FONT_FAMILY_CSS[options.fontFamily]
-  ensureFontLink(options.fontFamily)
 
   const styleContent = `
     html { font-size: ${formatNumber(options.textScalePercent, 0)}% !important; }
@@ -284,7 +255,6 @@ function startElementPickMode(): void {
 
 function clearTypographyStyles(): void {
   removeDynamicStyle()
-  document.getElementById(FONT_LINK_ID)?.remove()
   clearPickHighlight()
 }
 

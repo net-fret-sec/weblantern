@@ -33,7 +33,7 @@ import PageOutlineResults from "./results/PageOutlineResults.vue"
 import AccessibleNameResults from "./results/AccessibleNameResults.vue"
 import AuditPanel from "./AuditPanel.vue"
 import { useExtensionConfig } from "../state/extensionConfig"
-import { useAuditSession } from "../state/auditSession"
+import { findAuditEntryForElement, useAuditSession } from "../state/auditSession"
 import { applyInterfaceLanguage } from "../../shared/i18n"
 import { resolveLocaleFromPreference } from "../../shared/i18n/runtime"
 
@@ -271,7 +271,12 @@ const {
   importConfigFromJsonString,
   markExportDone,
 } = useExtensionConfig()
-const { addAuditEntryFromElement, hydrateAuditSession } = useAuditSession()
+const {
+  auditSessionState,
+  addAuditEntryFromElement,
+  toggleAuditEntryFromElement,
+  hydrateAuditSession,
+} = useAuditSession()
 const configFileInput = ref<HTMLInputElement | null>(null)
 const configPanelStyle = computed<Record<string, string>>(() => ({
   "--config-highlight": extensionConfigState.highlightColor,
@@ -1071,8 +1076,38 @@ function addAccessibleInspectionToAudit(inspection: AccessibleNameInspection): v
       name: inspection.name || t("contrastResults.na"),
     }),
     inspection,
+    { toolId: "accessible-name-explorer" },
   )
   activeView.value = "audit"
+}
+
+function accessibleInspectionSummary(inspection: AccessibleNameInspection): string {
+  return t("accessibleNameExplorer.auditSummary", {
+    role: inspection.role || t("contrastResults.na"),
+    name: inspection.name || t("contrastResults.na"),
+  })
+}
+
+const accessibleNameEntryInLog = computed(() => {
+  if (!accessibleNameInspection.value) return null
+  return findAuditEntryForElement(
+    auditSessionState,
+    accessibleNameInspection.value.element,
+    undefined,
+    "accessible-name-explorer",
+  )
+})
+
+async function toggleAccessibleInspectionInAudit(inspection: AccessibleNameInspection): Promise<void> {
+  const result = await toggleAuditEntryFromElement(
+    inspection.element,
+    accessibleInspectionSummary(inspection),
+    inspection,
+    { toolId: "accessible-name-explorer" },
+  )
+  if (result.action === "added") {
+    activeView.value = "audit"
+  }
 }
 
 const visualSimSummary = computed<string>(() => {
@@ -1627,7 +1662,8 @@ onUnmounted(() => {
 
             <AccessibleNameResults
               :inspection="accessibleNameInspection"
-              @add-inspection="addAccessibleInspectionToAudit"
+              :in-log="Boolean(accessibleNameEntryInLog)"
+              @toggle-inspection="toggleAccessibleInspectionInAudit"
             />
           </div>
         </section>

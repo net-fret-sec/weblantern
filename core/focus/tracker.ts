@@ -73,6 +73,19 @@ function isKeyboardInputSource(source: FocusInputSource): boolean {
   return source === 'tab' || source === 'keyboard-other'
 }
 
+function keyboardRecordsSinceLastNonKeyboardInput(): FocusRecord[] {
+  let lastNonKeyboardIndex = -1
+  for (let index = history.length - 1; index >= 0; index -= 1) {
+    if (!isKeyboardInputSource(history[index].inputSource)) {
+      lastNonKeyboardIndex = index
+      break
+    }
+  }
+  return history.slice(lastNonKeyboardIndex + 1).filter(
+    (record) => isKeyboardInputSource(record.inputSource),
+  )
+}
+
 function hasLoopPatternWithSameDirection(records: FocusRecord[]): boolean {
   if (records.length < 4) return false
   const recent = records.slice(-4)
@@ -109,7 +122,7 @@ function inferFocusSignal(): FocusSignal | undefined {
   if (current.inputSource === 'programmatic') return 'programmatic'
   if (!isKeyboardInputSource(current.inputSource)) return undefined
 
-  const keyboardRecords = history.filter((record) => isKeyboardInputSource(record.inputSource))
+  const keyboardRecords = keyboardRecordsSinceLastNonKeyboardInput()
   if (hasLoopPatternWithSameDirection(keyboardRecords)) {
     return 'keyboard-loop'
   }
@@ -117,7 +130,7 @@ function inferFocusSignal(): FocusSignal | undefined {
     return 'keyboard-loop'
   }
 
-  const previous = keyboardRecords.slice(0, -1)
+  const previous = keyboardRecords.slice(-TRAP_DETECTION_WINDOW - 1, -1)
   const hasVisited = previous.some(
     (record) => record.element.selector === current.element.selector,
   )

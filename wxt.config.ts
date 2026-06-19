@@ -46,6 +46,13 @@ export default defineConfig({
     permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
     host_permissions: ['<all_urls>'],
     optional_host_permissions: ['<all_urls>'],
+    browser_specific_settings: {
+      gecko: {
+        data_collection_permissions: {
+          required: ['none'],
+        },
+      },
+    },
   },
   hooks: {
     'build:manifestGenerated': (wxt, manifest) => {
