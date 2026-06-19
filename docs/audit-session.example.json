@@ -1,0 +1,159 @@
+{
+  "$schema": "./schemas/audit-session.schema.json",
+  "id": "session-demo-portail-citoyen-2026-06-16",
+  "catalog": {
+    "id": "a11y-buddy-observation-catalog-fr-ca",
+    "version": "0.1.0",
+    "locale": "fr-CA"
+  },
+  "project": {
+    "name": "Portail citoyen — démonstration",
+    "auditor": "Dave",
+    "notes": "Exemple illustratif; les constats ne représentent pas un audit réel."
+  },
+  "scope": {
+    "type": "flow",
+    "label": "Connexion et récupération de compte",
+    "notes": "Parcours évalué au clavier, à 200 % et avec espacement du texte."
+  },
+  "status": "in-progress",
+  "startedAt": "2026-06-16T18:00:00-04:00",
+  "updatedAt": "2026-06-16T18:35:00-04:00",
+  "completedAt": null,
+  "targets": [
+    {
+      "id": "login-page",
+      "kind": "url",
+      "label": "Connexion",
+      "url": "https://example.test/connexion"
+    },
+    {
+      "id": "recovery-dialog",
+      "kind": "component",
+      "label": "Dialogue de récupération du compte",
+      "url": "https://example.test/connexion"
+    }
+  ],
+  "entries": [
+    {
+      "id": "entry-focus-visible-submit",
+      "summary": "Focus invisible",
+      "observationId": "focus-is-visible",
+      "targetId": "login-page",
+      "locator": {
+        "selector": "#login-submit",
+        "textQuote": "Se connecter",
+        "component": "Formulaire de connexion"
+      },
+      "assessment": "issue-observed",
+      "confidence": "high",
+      "impact": "major",
+      "notes": [
+        {
+          "id": "note-1",
+          "text": "Le bouton conserve le focus, mais aucun indicateur n’est perceptible sur le fond bleu.",
+          "createdAt": "2026-06-16T18:12:00-04:00",
+          "author": "Dave"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence-1",
+          "type": "focus-path",
+          "createdAt": "2026-06-16T18:13:00-04:00",
+          "label": "Parcours du focus — formulaire de connexion",
+          "toolId": "focus-path",
+          "payload": {
+            "step": 5,
+            "inputMethod": "keyboard",
+            "focusVisible": false
+          }
+        },
+        {
+          "id": "evidence-2",
+          "type": "screenshot",
+          "createdAt": "2026-06-16T18:14:00-04:00",
+          "label": "Bouton au focus sans indicateur perceptible",
+          "uri": "evidence/focus-login-submit.png"
+        }
+      ],
+      "createdAt": "2026-06-16T18:12:00-04:00",
+      "updatedAt": "2026-06-16T18:14:00-04:00"
+    },
+    {
+      "id": "entry-modal-focus",
+      "summary": "Focus sort du dialogue",
+      "observationId": "modal-focus-stays-in-context",
+      "targetId": "recovery-dialog",
+      "locator": {
+        "component": "Dialogue de récupération du compte"
+      },
+      "assessment": "needs-attention",
+      "confidence": "medium",
+      "impact": "moderate",
+      "notes": [
+        {
+          "id": "note-2",
+          "text": "Tab atteint un lien derrière le dialogue après le bouton Annuler. Refaire le test après stabilisation de l’animation d’ouverture.",
+          "createdAt": "2026-06-16T18:24:00-04:00",
+          "author": "Dave"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence-3",
+          "type": "focus-path",
+          "createdAt": "2026-06-16T18:25:00-04:00",
+          "label": "Focus sortant du dialogue",
+          "toolId": "focus-path",
+          "payload": {
+            "sequence": [
+              "#recovery-email",
+              "#recovery-submit",
+              "#recovery-cancel",
+              "#footer-help"
+            ]
+          }
+        }
+      ],
+      "createdAt": "2026-06-16T18:24:00-04:00",
+      "updatedAt": "2026-06-16T18:25:00-04:00"
+    },
+    {
+      "id": "entry-text-zoom",
+      "summary": "Aucune perte observee a 200 %",
+      "observationId": "text-zoom-preserves-content-and-controls",
+      "targetId": "login-page",
+      "locator": {
+        "component": "Formulaire de connexion"
+      },
+      "assessment": "works-as-expected",
+      "confidence": "high",
+      "impact": "undetermined",
+      "notes": [
+        {
+          "id": "note-3",
+          "text": "Aucune perte de contenu ou de fonction observée à 200 %.",
+          "createdAt": "2026-06-16T18:32:00-04:00",
+          "author": "Dave"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "evidence-4",
+          "type": "tool-result",
+          "createdAt": "2026-06-16T18:33:00-04:00",
+          "label": "Résultat du stress test typographique",
+          "toolId": "text-stress-test",
+          "payload": {
+            "zoom": 2,
+            "detectedOverflows": 0,
+            "manualReviewCompleted": true
+          }
+        }
+      ],
+      "createdAt": "2026-06-16T18:32:00-04:00",
+      "updatedAt": "2026-06-16T18:33:00-04:00"
+    }
+  ]
+}

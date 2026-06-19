@@ -21,6 +21,8 @@
       "home": "Home",
       "focus": "Focus path",
       "contrast": "Contrast",
+      "pageOutline": "Page map",
+      "accessibleName": "Accessible names",
       "typography": "Text",
       "visualSim": "Simulation",
       "config": "Configuration"
@@ -28,6 +30,7 @@
     "topNav": {
       "home": "Home",
       "inspection": "Inspection",
+      "audit": "Audit",
       "options": "Options"
     },
     "moduleStatus": {
@@ -79,6 +82,16 @@
           "active": "Active · waiting for analysis",
           "inactive": "Inactive · no result"
         },
+        "pageOutline": {
+          "latest": "{headings} headings · {regions} landmarks",
+          "active": "Active · reading structure",
+          "inactive": "Inactive · no map"
+        },
+        "accessibleName": {
+          "latest": "{role} · {name}",
+          "active": "Active · hover the page",
+          "inactive": "Inactive · no element"
+        },
         "typography": {
           "latest": "{count} results · {signals} signals",
           "active": "Active · waiting for analysis",
@@ -129,6 +142,13 @@
       "directTextOnlyLabel": "Limit text analysis to target element only (direct text only)",
       "directTextOnlyHelp": "Disable this option to include descendant text.",
       "empty": "Enable the tool, then click elements on the page."
+    },
+    "pageOutline": {
+      "description": "Shows headings, landmarks, regions, dialogs, iframes, and hidden zones to understand structure.",
+      "refresh": "Refresh"
+    },
+    "accessibleName": {
+      "description": "Hover the page to display an element's accessible role, name, and description."
     },
     "typography": {
       "title": "Typography stress test",
@@ -183,6 +203,14 @@
       "contrast": {
         "label": "Contrast inspector",
         "description": "Click an element to analyze its text/background contrast ratio."
+      },
+      "pageOutline": {
+        "label": "Page map",
+        "description": "Summarizes headings, landmarks, regions, dialogs, iframes, and hidden zones."
+      },
+      "accessibleNameExplorer": {
+        "label": "Accessible name explorer",
+        "description": "Displays accessible role, name, and description on hover."
       },
       "typography": {
         "label": "Typography stress test",
@@ -288,6 +316,76 @@
       "localMatch": "Local match"
     }
   },
+  "auditPanel": {
+    "title": "Audit log",
+    "subtitle": "Record important observations, associate an element, and export the session.",
+    "form": {
+      "title": "New observation",
+      "summary": "Observation title",
+      "summaryPlaceholder": "Invisible focus",
+      "selector": "Element / selector",
+      "wcag": "WCAG criterion",
+      "severity": "Severity",
+      "comment": "Comment"
+    },
+    "actions": {
+      "pickElement": "Pick",
+      "picking": "Picking...",
+      "capture": "Capture screen",
+      "recapture": "Recapture",
+      "save": "Add to log",
+      "delete": "Delete"
+    },
+    "messages": {
+      "pickStarted": "Hover the page, click the element to associate, or press Escape to cancel.",
+      "pickDone": "Element associated with the observation.",
+      "pickCancelled": "Selection cancelled.",
+      "pickUnavailable": "Selection is not available on this tab.",
+      "captureReady": "Capture added to the observation.",
+      "captureAttached": "A capture will be included with this observation.",
+      "captureFailed": "Unable to capture the current tab.",
+      "saved": "Observation added to the log.",
+      "exported": "File exported: {fileName}"
+    },
+    "severity": {
+      "undetermined": "Undetermined",
+      "minor": "Minor",
+      "moderate": "Moderate",
+      "major": "Major",
+      "blocking": "Blocking"
+    },
+    "entries": {
+      "title": "Observations ({count})",
+      "empty": "No observation yet.",
+      "screenshot": "Capture"
+    }
+  },
+  "pageOutline": {
+    "empty": "Enable the page map to get a snapshot.",
+    "capturedAt": "Snapshot at {date}",
+    "none": "No element found.",
+    "addToAudit": "Add",
+    "auditSummary": "Structure to verify: {label}",
+    "sections": {
+      "headings": "Headings",
+      "landmarks": "Landmarks",
+      "regions": "Regions",
+      "dialogs": "Dialogs",
+      "iframes": "Iframes",
+      "hidden": "Hidden zones"
+    }
+  },
+  "accessibleNameExplorer": {
+    "empty": "Enable the explorer, then hover an element in the page.",
+    "addToAudit": "Add",
+    "auditSummary": "Accessible name to verify: {role} · {name}",
+    "role": "Role",
+    "name": "Name",
+    "description": "Description",
+    "nameSources": "Name sources",
+    "descriptionSources": "Description sources",
+    "noSources": "No source detected."
+  },
   "extensionConfig": {
     "status": {
       "noLocalSaveYet": "No local save yet.",
@@ -336,6 +434,14 @@
       "estimatedRatioMessage": "Estimated rendered ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}{raw}",
       "ratioMessage": "Ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}",
       "rawLabel": "raw"
+    },
+    "pageOutline": {
+      "label": "Page map",
+      "description": "Summarizes page structure without producing an automatic verdict."
+    },
+    "accessibleNameExplorer": {
+      "label": "Accessible name explorer",
+      "description": "Displays accessible role, name, and description on hover."
     },
     "visualSim": {
       "label": "Visual simulation",

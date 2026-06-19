@@ -1,0 +1,2754 @@
+{
+  "$schema": "./schemas/observation-catalog.schema.json",
+  "id": "a11y-buddy-observation-catalog-fr-ca",
+  "version": "0.1.0",
+  "locale": "fr-CA",
+  "status": "draft",
+  "title": "Catalogue d’observations guidées — A11y Buddy",
+  "description": "Catalogue orienté vers les phénomènes à observer et les principes à comprendre. Les références normatives sont secondaires, indicatives et non exhaustives.",
+  "source": {
+    "file": "checklist.json",
+    "sourceItemCount": 59,
+    "transformation": "Reformulation en questions d’observation, regroupement par capacités humaines et correction de formulations trop prescriptives."
+  },
+  "principles": [
+    {
+      "id": "orientation",
+      "label": "S’orienter",
+      "description": "Comprendre où l’on se trouve, comment le contenu est organisé et où l’interaction mène.",
+      "themes": [
+        {
+          "id": "page-context",
+          "label": "Contexte de la page",
+          "description": "Comprendre où l’on se trouve et ce que représente la page courante.",
+          "items": [
+            {
+              "id": "page-title-describes-purpose",
+              "question": "Le titre de la page permet-il de comprendre rapidement son contenu ou sa fonction?",
+              "intent": "Le titre annoncé par le navigateur ou une technologie d’assistance doit fournir un repère utile avant même d’explorer la page.",
+              "scope": [
+                "page"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Comparer le titre de l’onglet au contenu principal de la page.",
+                "Vérifier qu’il demeure compréhensible hors contexte, par exemple dans l’historique ou une liste d’onglets."
+              ],
+              "warningSigns": [
+                "Titre générique comme « Accueil », « Document » ou le nom du produit seulement.",
+                "Titre absent, tronqué ou sans rapport avec le contenu principal."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "page-overview"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.2"
+                }
+              ],
+              "tags": [
+                "page",
+                "title",
+                "orientation"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 1
+              }
+            },
+            {
+              "id": "page-title-distinguishes-page",
+              "question": "Les pages distinctes peuvent-elles être différenciées par leur titre?",
+              "intent": "Des titres distinctifs réduisent l’ambiguïté lorsqu’une personne consulte plusieurs pages, onglets ou étapes.",
+              "scope": [
+                "site",
+                "flow"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Comparer les titres des pages principales et des étapes d’un même parcours.",
+                "Vérifier qu’ils ne reposent pas uniquement sur un suffixe identique."
+              ],
+              "warningSigns": [
+                "Plusieurs pages portent exactement le même titre.",
+                "Le titre ne permet pas d’identifier l’étape ou le contenu particulier."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "page-overview"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.2"
+                }
+              ],
+              "tags": [
+                "page",
+                "title",
+                "consistency"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 2
+              }
+            },
+            {
+              "id": "current-step-is-identifiable",
+              "question": "Dans un processus, l’étape courante est-elle perceptible visuellement et communiquée aux technologies d’assistance?",
+              "intent": "Une personne doit pouvoir situer sa progression et comprendre ce qui précède ou suit.",
+              "scope": [
+                "page",
+                "flow",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les indicateurs d’étape, fil d’Ariane ou onglets de progression.",
+                "Vérifier l’état courant au clavier et avec l’arbre d’accessibilité."
+              ],
+              "warningSigns": [
+                "L’étape courante est indiquée seulement par la couleur.",
+                "L’état courant est visible, mais absent du nom ou de l’état accessible."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "accessible-name-explorer",
+                  "page-outline"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "process",
+                "step",
+                "orientation",
+                "aria-current"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 13
+              }
+            }
+          ]
+        },
+        {
+          "id": "page-structure",
+          "label": "Structure et repères",
+          "description": "Repérer rapidement les grandes régions et la hiérarchie du contenu.",
+          "items": [
+            {
+              "id": "landmarks-reflect-page-structure",
+              "question": "Les grandes régions de la page sont-elles structurées et ordonnées de façon logique?",
+              "intent": "Les régions principales facilitent le repérage et permettent de naviguer directement entre des zones significatives.",
+              "scope": [
+                "page"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Examiner l’ordre du DOM, les éléments structurants et les rôles de région.",
+                "Comparer la structure exposée avec l’organisation visuelle de la page."
+              ],
+              "warningSigns": [
+                "Contenu principal difficile à distinguer de l’en-tête, de la navigation ou du pied de page.",
+                "Régions dupliquées ou nommées de manière ambiguë.",
+                "Ordre structurel différent de l’ordre de lecture attendu."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "page-outline"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.1"
+                }
+              ],
+              "tags": [
+                "landmarks",
+                "structure",
+                "reading-order"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 4
+              }
+            },
+            {
+              "id": "headings-express-hierarchy",
+              "question": "Les titres décrivent-ils les sections et rendent-ils leur hiérarchie compréhensible?",
+              "intent": "Une hiérarchie de titres cohérente permet de parcourir rapidement le contenu et d’en comprendre l’organisation.",
+              "scope": [
+                "page"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Lire uniquement la liste des titres de la page.",
+                "Comparer leur niveau et leur formulation avec la structure visuelle."
+              ],
+              "warningSigns": [
+                "Titres vides, vagues ou purement décoratifs.",
+                "Sauts de niveau qui rendent la structure difficile à comprendre.",
+                "Texte visuellement présenté comme un titre sans rôle structurel équivalent."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "page-outline"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.6"
+                }
+              ],
+              "tags": [
+                "headings",
+                "structure",
+                "navigation"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 5
+              }
+            },
+            {
+              "id": "repeated-components-stay-consistent",
+              "question": "Les composants et régions récurrents apparaissent-ils de manière cohérente d’une page à l’autre?",
+              "intent": "La stabilité de l’emplacement, du nom et du comportement réduit l’effort d’orientation.",
+              "scope": [
+                "site",
+                "flow"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Comparer les en-têtes, navigations, recherches et actions récurrentes sur plusieurs pages.",
+                "Noter les changements d’ordre, de nom ou de comportement non justifiés."
+              ],
+              "warningSigns": [
+                "Une même fonction change de nom ou de position sans raison apparente.",
+                "La navigation principale varie fortement entre des pages comparables."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.2.3"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.2.4"
+                }
+              ],
+              "tags": [
+                "consistency",
+                "navigation",
+                "predictability"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 8
+              }
+            },
+            {
+              "id": "bypass-repeated-content",
+              "question": "Une personne au clavier peut-elle atteindre rapidement le contenu principal ou contourner les blocs répétés?",
+              "intent": "Les mécanismes d’évitement réduisent les parcours répétitifs et rendent les pages longues plus efficaces à utiliser.",
+              "scope": [
+                "page",
+                "site"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Commencer la navigation au clavier depuis le début de la page.",
+                "Vérifier les liens d’évitement, régions et autres raccourcis structuraux."
+              ],
+              "warningSigns": [
+                "Il faut parcourir une longue navigation répétée sur chaque page.",
+                "Le lien d’évitement existe, mais sa cible est absente ou ne reçoit pas correctement le focus."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": [
+                  "page-outline"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.1"
+                }
+              ],
+              "tags": [
+                "keyboard",
+                "skip-link",
+                "landmarks"
+              ],
+              "source": {
+                "group": "Clavier et focus",
+                "index": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "focus-orientation",
+          "label": "Orientation par le focus",
+          "description": "Savoir à tout moment quel élément est actif et comment le parcours progresse.",
+          "items": [
+            {
+              "id": "focus-is-visible",
+              "question": "Puis-je toujours repérer l’élément qui possède le focus clavier?",
+              "intent": "Le focus est le principal repère spatial d’une personne qui navigue au clavier.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Parcourir tous les éléments interactifs au clavier.",
+                "Observer le focus sur différents fonds, états et zones défilées."
+              ],
+              "warningSigns": [
+                "Aucun indicateur visible.",
+                "Indicateur trop subtil ou masqué par un autre élément.",
+                "Focus visible seulement avec la souris ou dans certains thèmes."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.7"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.11"
+                }
+              ],
+              "tags": [
+                "focus",
+                "keyboard",
+                "orientation"
+              ],
+              "source": {
+                "group": "Clavier et focus",
+                "index": 2
+              }
+            },
+            {
+              "id": "focus-and-hover-remain-distinguishable",
+              "question": "Les états de focus et de survol restent-ils perceptibles indépendamment l’un de l’autre?",
+              "intent": "Une personne au clavier ne doit pas dépendre d’un style conçu uniquement pour le pointeur.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Comparer les états normal, survol, focus et focus-visible.",
+                "Tester les composants sur leurs différents arrière-plans."
+              ],
+              "warningSigns": [
+                "Le focus n’est perceptible que lorsqu’il coïncide avec le survol.",
+                "Le style de focus disparaît dès que le pointeur quitte le composant."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.7"
+                }
+              ],
+              "tags": [
+                "focus",
+                "hover",
+                "states"
+              ],
+              "source": {
+                "group": "Clavier et focus",
+                "index": 3
+              }
+            },
+            {
+              "id": "focus-order-matches-task",
+              "question": "L’ordre du focus suit-il une progression compréhensible pour la tâche?",
+              "intent": "Le parcours clavier doit préserver les relations logiques entre les contenus et les commandes.",
+              "scope": [
+                "page",
+                "flow",
+                "component"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Parcourir l’interface avec Tab et Maj+Tab.",
+                "Comparer l’ordre observé à la structure, aux groupes visuels et à la tâche attendue."
+              ],
+              "warningSigns": [
+                "Sauts inattendus entre des régions éloignées.",
+                "Retour vers des éléments déjà parcourus sans raison.",
+                "Ordre déterminé par la mise en page plutôt que par la logique de la tâche."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.3"
+                }
+              ],
+              "tags": [
+                "focus",
+                "order",
+                "keyboard",
+                "flow"
+              ],
+              "source": {
+                "group": "Clavier et focus",
+                "index": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perception",
+      "label": "Percevoir",
+      "description": "Distinguer les informations, les états et les contenus, avec ou sans vision ou audition complète.",
+      "themes": [
+        {
+          "id": "visual-readability",
+          "label": "Lisibilité visuelle",
+          "description": "Distinguer le texte, les contrôles et les états importants.",
+          "items": [
+            {
+              "id": "body-text-is-readable",
+              "question": "Le texte courant est-il lisible dans son contexte d’utilisation et peut-il être agrandi?",
+              "intent": "La lisibilité dépend de plusieurs facteurs — taille, police, espacement, contraste et contexte — plutôt que d’un seuil typographique unique.",
+              "scope": [
+                "page",
+                "component",
+                "site"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Examiner le texte courant sur différents écrans et niveaux de zoom.",
+                "Vérifier les petits textes secondaires, aides, libellés et mentions légales."
+              ],
+              "warningSigns": [
+                "Texte excessivement petit ou dense.",
+                "Taille imposée qui empêche l’agrandissement.",
+                "Informations importantes moins lisibles que le reste du contenu."
+              ],
+              "toolSupport": {
+                "available": [
+                  "text-stress-test"
+                ],
+                "candidates": []
+              },
+              "references": [],
+              "tags": [
+                "text",
+                "readability",
+                "typography"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 1
+              },
+              "editorialNotes": "La formulation d’origine imposait 12 pt ou 16 px, ce qui n’est pas conservé comme règle universelle."
+            },
+            {
+              "id": "text-contrast-supports-reading",
+              "question": "Le texte se distingue-t-il suffisamment de son arrière-plan réel?",
+              "intent": "Un contraste adéquat améliore la lecture dans des conditions variées et avec différentes capacités visuelles.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Mesurer le contraste à partir du rendu réel.",
+                "Examiner les états, textes superposés à des images, transparences et arrière-plans variables."
+              ],
+              "warningSigns": [
+                "Texte difficile à lire sur certaines portions du fond.",
+                "Résultat instable selon l’animation, le dégradé ou l’image.",
+                "Contraste suffisant seulement dans un état particulier."
+              ],
+              "toolSupport": {
+                "available": [
+                  "contrast-inspector"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.3"
+                }
+              ],
+              "tags": [
+                "contrast",
+                "text",
+                "visual"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 2
+              }
+            },
+            {
+              "id": "interactive-elements-are-identifiable",
+              "question": "Les éléments interactifs peuvent-ils être reconnus comme tels avant de les utiliser?",
+              "intent": "Les affordances visuelles et contextuelles aident à distinguer les actions du contenu statique.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Repérer les liens, boutons, champs et zones cliquables sans les survoler.",
+                "Comparer les composants ayant la même apparence mais des comportements différents."
+              ],
+              "warningSigns": [
+                "Texte cliquable indistinguable du texte ordinaire.",
+                "Contrôles identifiés seulement au survol.",
+                "Composants visuellement semblables avec des fonctions incompatibles."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "interactive-elements-map"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.11"
+                }
+              ],
+              "tags": [
+                "affordance",
+                "controls",
+                "visual"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 3
+              }
+            },
+            {
+              "id": "errors-not-shown-by-color-alone",
+              "question": "Les erreurs de formulaire sont-elles repérables autrement que par la couleur?",
+              "intent": "Une couleur seule peut être imperceptible ou ambiguë; un texte, une icône expliquée ou un autre indice doit compléter l’information.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Déclencher les erreurs de validation.",
+                "Examiner les champs, messages, résumés et états sans se fier uniquement à la couleur."
+              ],
+              "warningSigns": [
+                "Seule la bordure rouge distingue un champ en erreur.",
+                "La légende ou l’icône d’erreur n’a pas d’équivalent textuel."
+              ],
+              "toolSupport": {
+                "available": [
+                  "visual-simulation"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.1"
+                }
+              ],
+              "tags": [
+                "forms",
+                "errors",
+                "color"
+              ],
+              "source": {
+                "group": "Formulaires",
+                "index": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "non-text-content",
+          "label": "Contenus non textuels",
+          "description": "Rendre l’information portée par les images et graphiques disponible sous une autre forme.",
+          "items": [
+            {
+              "id": "informative-images-have-equivalent",
+              "question": "Les images informatives possèdent-elles un équivalent textuel qui transmet leur fonction ou leur information?",
+              "intent": "Une personne qui ne perçoit pas l’image doit pouvoir comprendre ce qu’elle apporte au contexte.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Identifier les images qui ajoutent une information ou déclenchent une action.",
+                "Comparer leur texte alternatif au contexte et à l’information réellement utile."
+              ],
+              "warningSigns": [
+                "Texte alternatif absent, redondant ou limité au nom du fichier.",
+                "L’image contient du texte ou des données non repris ailleurs."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "content-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.1.1"
+                }
+              ],
+              "tags": [
+                "images",
+                "alternative-text",
+                "content"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 5
+              }
+            },
+            {
+              "id": "meaningful-svg-has-accessible-equivalent",
+              "question": "Les SVG significatifs exposent-ils un nom ou un équivalent compréhensible lorsque nécessaire?",
+              "intent": "Le mécanisme précis dépend du contexte; l’objectif est que la fonction ou l’information du SVG soit disponible aux technologies d’assistance.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Examiner les SVG informatifs et interactifs dans l’arbre d’accessibilité.",
+                "Vérifier le nom, le rôle et le contexte de l’élément qui les contient."
+              ],
+              "warningSigns": [
+                "Icône seule sans nom accessible.",
+                "SVG annoncé comme un élément générique ou avec un contenu interne incompréhensible.",
+                "Nom accessible dupliqué ou contradictoire avec le libellé visible."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.1.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "svg",
+                "icons",
+                "accessible-name"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 6
+              },
+              "editorialNotes": "La formulation ne prescrit pas systématiquement role=\"img\" et aria-label; la technique dépend du contexte."
+            },
+            {
+              "id": "complex-visuals-have-usable-description",
+              "question": "Les graphiques, schémas et autres visuels complexes ont-ils une description ou une représentation équivalente exploitable?",
+              "intent": "L’équivalent doit transmettre les relations et données nécessaires, pas seulement nommer le visuel.",
+              "scope": [
+                "page",
+                "component",
+                "document"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Identifier l’objectif du visuel et les informations nécessaires pour l’atteindre.",
+                "Vérifier la description à proximité, la table de données ou le mécanisme associé."
+              ],
+              "warningSigns": [
+                "Description limitée à « graphique » ou « schéma ».",
+                "Données uniquement disponibles dans l’image.",
+                "Association technique présente, mais contenu descriptif insuffisant."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "content-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.1.1"
+                }
+              ],
+              "tags": [
+                "charts",
+                "complex-images",
+                "description"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 7
+              },
+              "editorialNotes": "aria-describedby est une option parmi plusieurs, pas une exigence universelle."
+            },
+            {
+              "id": "decorative-images-are-ignored",
+              "question": "Les images purement décoratives sont-elles ignorées par les technologies d’assistance?",
+              "intent": "Un contenu décoratif annoncé ajoute du bruit sans améliorer la compréhension.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les images qui n’ajoutent ni information ni fonction.",
+                "Vérifier qu’elles ne produisent pas d’annonce inutile."
+              ],
+              "warningSigns": [
+                "Nom de fichier ou description inutile annoncé.",
+                "Icône décorative répétée dans le nom accessible d’un contrôle."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "content-inspector",
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.1.1"
+                }
+              ],
+              "tags": [
+                "images",
+                "decorative",
+                "screen-reader"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 8
+              }
+            },
+            {
+              "id": "visually-hidden-content-is-intentional",
+              "question": "Le contenu visuellement masqué destiné aux technologies d’assistance demeure-t-il disponible et pertinent?",
+              "intent": "Le contenu hors écran ou visuellement masqué peut être utile, mais il doit être intentionnel, synchronisé et ne pas créer d’informations contradictoires.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Comparer le contenu visible avec le texte exposé dans l’arbre d’accessibilité.",
+                "Vérifier les variantes responsive, les états masqués et les libellés réservés aux lecteurs d’écran."
+              ],
+              "warningSigns": [
+                "Contenu utile masqué à la fois visuellement et aux technologies d’assistance.",
+                "Texte caché obsolète ou contradictoire.",
+                "Éléments visuellement absents qui restent atteignables au clavier."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "content-inspector",
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "hidden-content",
+                "screen-reader",
+                "responsive"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 10
+              }
+            }
+          ]
+        },
+        {
+          "id": "color-and-symbols",
+          "label": "Couleur, icônes et symboles",
+          "description": "Éviter qu’une information dépende d’un seul indice visuel.",
+          "items": [
+            {
+              "id": "color-is-not-the-only-cue",
+              "question": "Une information importante demeure-t-elle compréhensible sans dépendre uniquement de la couleur?",
+              "intent": "La couleur doit compléter d’autres indices comme le texte, la forme, la position ou un motif.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Activer une vue en niveaux de gris ou une simulation de perception des couleurs.",
+                "Examiner les états, légendes, erreurs, sélections et graphiques."
+              ],
+              "warningSigns": [
+                "Deux états ne diffèrent que par leur couleur.",
+                "Une légende de graphique repose sur des teintes difficiles à distinguer.",
+                "Les liens ne se distinguent du texte que par la couleur."
+              ],
+              "toolSupport": {
+                "available": [
+                  "visual-simulation"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.1"
+                }
+              ],
+              "tags": [
+                "color",
+                "states",
+                "charts"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 9
+              }
+            },
+            {
+              "id": "significant-icons-are-explained",
+              "question": "Les icônes et symboles importants sont-ils compréhensibles dans leur contexte ou expliqués dans la documentation du service?",
+              "intent": "Les symboles non conventionnels peuvent être interprétés différemment selon l’expérience, la culture ou le contexte.",
+              "scope": [
+                "site",
+                "page",
+                "component"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Repérer les icônes utilisées seules ou porteuses d’un sens particulier.",
+                "Vérifier leur libellé, leur contexte et, au besoin, la documentation accessible."
+              ],
+              "warningSigns": [
+                "Icône ambiguë utilisée sans texte ni aide.",
+                "Même icône employée pour plusieurs fonctions.",
+                "Documentation d’accessibilité qui décrit des symboles absents ou obsolètes."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "SGQRI-008 2.0",
+                  "criterion": "Déclaration d’accessibilité — icônes significatives"
+                }
+              ],
+              "tags": [
+                "icons",
+                "symbols",
+                "documentation"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "media-alternatives",
+          "label": "Médias et alternatives",
+          "description": "Fournir des moyens équivalents pour les contenus audio, vidéo et animés.",
+          "items": [
+            {
+              "id": "media-has-text-alternative",
+              "question": "Les contenus audio et vidéo disposent-ils des sous-titres, transcriptions ou descriptions nécessaires?",
+              "intent": "Les alternatives doivent permettre d’accéder aux informations sonores et visuelles importantes selon la nature du média.",
+              "scope": [
+                "page",
+                "component",
+                "media"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Identifier les informations transmises par la parole, les sons et l’image.",
+                "Vérifier la présence, la synchronisation et la qualité des alternatives proposées."
+              ],
+              "warningSigns": [
+                "Sous-titres absents, automatiques non révisés ou désynchronisés.",
+                "Transcription qui omet les informations sonores importantes.",
+                "Information visuelle essentielle sans description équivalente."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.2.2"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.2.3"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.2.4"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.2.5"
+                }
+              ],
+              "tags": [
+                "media",
+                "captions",
+                "transcript",
+                "audio-description"
+              ],
+              "source": {
+                "group": "Média temporels et animations",
+                "index": 4
+              }
+            },
+            {
+              "id": "rapid-flashing-is-avoided",
+              "question": "Le contenu évite-t-il les clignotements rapides susceptibles de provoquer une réaction?",
+              "intent": "Les effets lumineux rapides peuvent créer un risque réel; ils doivent être évités ou évalués avec prudence.",
+              "scope": [
+                "page",
+                "component",
+                "media"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les animations, publicités, vidéos et transitions comportant des éclairs.",
+                "Mesurer ou faire analyser les séquences douteuses plutôt que de se fier uniquement à l’impression visuelle."
+              ],
+              "warningSigns": [
+                "Éclairs ou alternances lumineuses rapides.",
+                "Animation plein écran avec contrastes intenses.",
+                "Absence de mécanisme pour arrêter un effet préoccupant."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "motion-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.3.1"
+                }
+              ],
+              "tags": [
+                "flashing",
+                "animation",
+                "safety"
+              ],
+              "source": {
+                "group": "Média temporels et animations",
+                "index": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "understanding",
+      "label": "Comprendre",
+      "description": "Interpréter la langue, les structures, les commandes, les instructions et les rétroactions.",
+      "themes": [
+        {
+          "id": "language",
+          "label": "Langue et formulation",
+          "description": "Comprendre la langue, le vocabulaire et les messages de l’interface.",
+          "items": [
+            {
+              "id": "page-language-is-identified",
+              "question": "La langue principale de la page est-elle correctement identifiée?",
+              "intent": "La langue déclarée aide les technologies d’assistance à choisir la bonne prononciation et les bons traitements linguistiques.",
+              "scope": [
+                "page"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Comparer la langue déclarée avec la langue dominante du contenu.",
+                "Tester les pages traduites et les changements de locale."
+              ],
+              "warningSigns": [
+                "Langue absente, invalide ou différente du contenu.",
+                "Même langue déclarée pour toutes les versions linguistiques."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "page-overview"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.1.1"
+                }
+              ],
+              "tags": [
+                "language",
+                "html",
+                "screen-reader"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 3
+              }
+            },
+            {
+              "id": "language-changes-are-identified",
+              "question": "Les passages rédigés dans une autre langue sont-ils identifiés lorsque la prononciation ou l’interprétation en dépend?",
+              "intent": "Un changement de langue correctement exposé améliore la prononciation et la compréhension.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les citations, noms de fonctions, messages ou blocs dans une autre langue.",
+                "Vérifier le balisage uniquement là où le changement est significatif."
+              ],
+              "warningSigns": [
+                "Long passage prononcé avec les règles de la mauvaise langue.",
+                "Balises de langue appliquées de manière incohérente ou excessive."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "content-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.1.2"
+                }
+              ],
+              "tags": [
+                "language",
+                "multilingual",
+                "screen-reader"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 14
+              }
+            },
+            {
+              "id": "language-matches-audience",
+              "question": "Le niveau de langue, le vocabulaire et la densité du contenu conviennent-ils au public visé?",
+              "intent": "Un contenu compréhensible réduit l’effort cognitif et les erreurs, surtout dans les tâches importantes.",
+              "scope": [
+                "page",
+                "site",
+                "flow"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Identifier le public, la tâche et les connaissances présumées.",
+                "Examiner les termes spécialisés, phrases longues, abréviations et instructions."
+              ],
+              "warningSigns": [
+                "Jargon non expliqué.",
+                "Instructions inutilement complexes.",
+                "Informations essentielles noyées dans un texte dense."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [],
+              "tags": [
+                "plain-language",
+                "content",
+                "cognitive"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "semantic-relationships",
+          "label": "Relations et structures",
+          "description": "Préserver dans le code les relations qui sont évidentes visuellement.",
+          "items": [
+            {
+              "id": "visual-lists-are-structured-as-lists",
+              "question": "Les groupes d’éléments présentés comme une liste exposent-ils cette relation structurelle?",
+              "intent": "Une structure de liste communique le regroupement et le nombre d’éléments, sans imposer nécessairement une apparence visuelle particulière.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les séries d’éléments de même nature.",
+                "Comparer leur présentation visuelle à la structure exposée."
+              ],
+              "warningSigns": [
+                "Suite de paragraphes ou de div utilisée pour une liste manifeste.",
+                "Liste sémantique brisée par une structure invalide."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "page-outline"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                }
+              ],
+              "tags": [
+                "lists",
+                "semantics",
+                "structure"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 6
+              }
+            },
+            {
+              "id": "embedded-content-has-context",
+              "question": "Les contenus intégrés, comme les iframes, sont-ils identifiables et compréhensibles dans leur contexte?",
+              "intent": "Un contenu intégré doit fournir assez d’information pour que sa fonction ou sa provenance puisse être reconnue.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les contenus intégrés et vérifier leur nom accessible.",
+                "Examiner aussi le contexte visible autour de l’intégration."
+              ],
+              "warningSigns": [
+                "Cadre annoncé sans nom ou avec un nom générique.",
+                "Plusieurs contenus intégrés impossibles à distinguer.",
+                "Titre technique qui ne décrit pas la fonction."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "iframe",
+                "embedded-content",
+                "accessible-name"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 7
+              }
+            },
+            {
+              "id": "data-tables-use-table-semantics",
+              "question": "Les tableaux sont-ils réservés aux données tabulaires plutôt qu’à la mise en page?",
+              "intent": "La sémantique de tableau crée des relations entre lignes, colonnes et cellules; elle devient nuisible lorsqu’elle sert seulement à positionner le contenu.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les éléments de tableau et déterminer s’ils présentent réellement des données croisées.",
+                "Tester la navigation de tableau avec une technologie d’assistance."
+              ],
+              "warningSigns": [
+                "Tableau utilisé uniquement pour aligner des blocs.",
+                "Données tabulaires construites avec des div sans relations exposées."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "table-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                }
+              ],
+              "tags": [
+                "tables",
+                "semantics",
+                "data"
+              ],
+              "source": {
+                "group": "Tableaux et grilles",
+                "index": 1
+              }
+            },
+            {
+              "id": "data-table-has-purposeful-label",
+              "question": "Chaque tableau de données peut-il être identifié par un titre, une légende ou un contexte suffisamment clair?",
+              "intent": "Une personne doit comprendre le sujet du tableau avant d’explorer ses cellules.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Lire le tableau hors du contexte visuel immédiat.",
+                "Vérifier la légende, le nom accessible et le texte qui l’introduit."
+              ],
+              "warningSigns": [
+                "Plusieurs tableaux impossibles à distinguer.",
+                "Légende générique ou uniquement visuelle.",
+                "Titre éloigné sans association compréhensible."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "table-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                }
+              ],
+              "tags": [
+                "tables",
+                "caption",
+                "accessible-name"
+              ],
+              "source": {
+                "group": "Tableaux et grilles",
+                "index": 2
+              }
+            },
+            {
+              "id": "data-table-complexity-is-justified",
+              "question": "La structure du tableau est-elle aussi simple que les données le permettent?",
+              "intent": "Une structure inutilement complexe rend les relations entre cellules plus difficiles à comprendre et à annoncer.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Examiner les cellules fusionnées, en-têtes imbriqués et tableaux dans des tableaux.",
+                "Évaluer si une décomposition ou une autre représentation préserverait mieux le sens."
+              ],
+              "warningSigns": [
+                "En-têtes à plusieurs niveaux sans associations fiables.",
+                "Tableau très large ou dense utilisé pour plusieurs sujets distincts.",
+                "Relations compréhensibles visuellement mais difficiles à parcourir séquentiellement."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "table-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                }
+              ],
+              "tags": [
+                "tables",
+                "complexity",
+                "data"
+              ],
+              "source": {
+                "group": "Tableaux et grilles",
+                "index": 3
+              }
+            },
+            {
+              "id": "table-headers-express-relationships",
+              "question": "Les en-têtes de lignes et de colonnes permettent-ils de comprendre chaque cellule de données?",
+              "intent": "Les relations d’en-tête doivent être exposées de façon fiable, particulièrement lorsque le tableau devient complexe.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Naviguer cellule par cellule avec une technologie d’assistance.",
+                "Vérifier les éléments d’en-tête et leurs associations."
+              ],
+              "warningSigns": [
+                "Cellules annoncées sans leur contexte.",
+                "En-têtes visuels codés comme cellules ordinaires.",
+                "Attributs d’association présents mais incorrects."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "table-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                }
+              ],
+              "tags": [
+                "tables",
+                "headers",
+                "semantics"
+              ],
+              "source": {
+                "group": "Tableaux et grilles",
+                "index": 4
+              }
+            }
+          ]
+        },
+        {
+          "id": "controls-and-actions",
+          "label": "Commandes et actions",
+          "description": "Comprendre ce qu’un contrôle fait et ce qui se produira lorsqu’il est activé.",
+          "items": [
+            {
+              "id": "links-have-real-destinations",
+              "question": "Les éléments présentés comme des liens possèdent-ils une destination réelle et utilisable?",
+              "intent": "Un lien doit conserver les comportements attendus de navigation, y compris l’ouverture dans un nouvel onglet, la copie d’adresse et l’historique.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Inspecter les liens et tester leur activation au clavier.",
+                "Vérifier les liens sans destination, avec href vide ou détournés pour une action locale."
+              ],
+              "warningSigns": [
+                "Lien sans destination ou avec un script comme pseudo-adresse.",
+                "Comportement de bouton implémenté avec un lien sans justification."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "interactive-elements-map"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "links",
+                "semantics",
+                "navigation"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 1
+              }
+            },
+            {
+              "id": "control-name-explains-purpose",
+              "question": "Le nom visible et accessible des liens et boutons explique-t-il leur destination ou leur action?",
+              "intent": "Un nom clair réduit les essais, les erreurs et l’ambiguïté, y compris lorsque le contrôle est consulté hors contexte.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Lire les noms des contrôles sans le contenu environnant.",
+                "Comparer le libellé visible, le nom accessible et le résultat de l’activation."
+              ],
+              "warningSigns": [
+                "Libellés vagues comme « Cliquer ici », « Plus » ou plusieurs « Modifier » indifférenciés.",
+                "Nom accessible différent ou contradictoire avec le texte visible.",
+                "Icône seule sans nom compréhensible."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.4"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.6"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "links",
+                "buttons",
+                "accessible-name",
+                "purpose"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 2
+              }
+            },
+            {
+              "id": "links-are-used-for-navigation",
+              "question": "Les liens sont-ils utilisés pour naviguer vers une ressource ou une position identifiable?",
+              "intent": "Respecter le modèle attendu d’un lien rend le comportement prévisible au clavier, au pointeur et avec les technologies d’assistance.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Activer les liens avec Entrée et examiner leur destination.",
+                "Repérer les liens qui ouvrent ou modifient seulement un composant local."
+              ],
+              "warningSigns": [
+                "Lien utilisé pour soumettre, ouvrir un dialogue ou basculer un état local.",
+                "Destination artificielle comme « # » sans cible pertinente."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "interactive-elements-map"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "links",
+                "semantics",
+                "predictability"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 3
+              }
+            },
+            {
+              "id": "buttons-are-used-for-actions",
+              "question": "Les boutons sont-ils utilisés pour déclencher des actions dans l’interface?",
+              "intent": "Le rôle de bouton communique un comportement attendu et des modalités d’activation cohérentes.",
+              "scope": [
+                "page",
+                "component"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les contrôles qui soumettent, ouvrent, ferment ou modifient un état.",
+                "Comparer leur rôle, leur activation clavier et leur comportement réel."
+              ],
+              "warningSigns": [
+                "Élément générique cliquable sans rôle ni support clavier.",
+                "Bouton utilisé comme lien vers une nouvelle ressource sans justification."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "interactive-elements-map",
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "buttons",
+                "semantics",
+                "actions"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 4
+              }
+            },
+            {
+              "id": "interaction-pattern-is-understandable",
+              "question": "Le mode d’utilisation de chaque composant est-il cohérent avec son apparence, son rôle et les conventions attendues?",
+              "intent": "Les interactions prévisibles réduisent l’apprentissage et évitent que certaines fonctions restent invisibles.",
+              "scope": [
+                "component",
+                "flow",
+                "page"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Tester les composants au clavier avec les touches attendues pour leur rôle.",
+                "Comparer le comportement réel au nom, au rôle et aux instructions disponibles."
+              ],
+              "warningSigns": [
+                "Touches de flèches, Espace ou Entrée produisent des résultats inattendus.",
+                "Composant personnalisé sans indication de son mode d’emploi.",
+                "Interaction différente pour des composants visuellement identiques."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": [
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.1.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "patterns",
+                "keyboard",
+                "predictability"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "forms-and-feedback",
+          "label": "Formulaires et rétroaction",
+          "description": "Comprendre les champs, les attentes, les erreurs et les changements d’état.",
+          "items": [
+            {
+              "id": "instructions-and-errors-are-clear",
+              "question": "Les instructions et messages d’erreur expliquent-ils clairement ce qui est attendu et comment poursuivre?",
+              "intent": "Un message utile décrit le problème dans un langage compréhensible et propose une action lorsque possible.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Déclencher les principaux cas d’erreur.",
+                "Lire les messages hors du contexte visuel immédiat et vérifier qu’ils permettent d’agir."
+              ],
+              "warningSigns": [
+                "Message générique comme « Erreur » ou « Valeur invalide ».",
+                "Cause ou méthode de correction absente.",
+                "Terminologie technique destinée au système plutôt qu’à l’utilisateur."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.3"
+                }
+              ],
+              "tags": [
+                "errors",
+                "instructions",
+                "feedback"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 5
+              }
+            },
+            {
+              "id": "status-changes-are-communicated",
+              "question": "Les changements d’état, confirmations et notifications importantes sont-ils communiqués sans exiger que la personne les repère visuellement?",
+              "intent": "Une mise à jour dynamique doit être disponible au bon moment sans interrompre inutilement la tâche.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Déclencher les chargements, ajouts, suppressions, sauvegardes et erreurs asynchrones.",
+                "Vérifier ce qui est annoncé et à quel moment."
+              ],
+              "warningSigns": [
+                "Confirmation uniquement visuelle.",
+                "Message annoncé trop tard, plusieurs fois ou de façon intrusive.",
+                "Changement important sans déplacement du focus ni annonce."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "live-region-monitor"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.3"
+                }
+              ],
+              "tags": [
+                "status",
+                "live-region",
+                "feedback"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 6
+              }
+            },
+            {
+              "id": "form-controls-have-labels",
+              "question": "Chaque champ possède-t-il un libellé visible ou un nom accessible qui décrit l’information attendue?",
+              "intent": "Un champ doit être identifiable sans dépendre uniquement de sa position, de son placeholder ou de son apparence.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Parcourir les champs avec une technologie d’assistance.",
+                "Comparer le libellé visible, le nom accessible et le contexte."
+              ],
+              "warningSigns": [
+                "Champ annoncé sans nom.",
+                "Placeholder utilisé comme seul libellé.",
+                "Nom accessible différent du libellé visible."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "form-inspector",
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.2"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "forms",
+                "labels",
+                "accessible-name"
+              ],
+              "source": {
+                "group": "Formulaires",
+                "index": 1
+              }
+            },
+            {
+              "id": "form-help-is-near-relevant-control",
+              "question": "Les libellés, instructions et messages apparaissent-ils à un endroit où leur relation avec le champ est claire?",
+              "intent": "La proximité visuelle et structurelle réduit l’ambiguïté, particulièrement dans les formulaires denses ou responsive.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Examiner le formulaire à différents niveaux de zoom et largeurs.",
+                "Vérifier l’emplacement des aides, formats attendus et messages d’erreur."
+              ],
+              "warningSigns": [
+                "Message éloigné ou placé après plusieurs autres champs.",
+                "Relation claire visuellement à grande largeur mais perdue sur petit écran."
+              ],
+              "toolSupport": {
+                "available": [
+                  "text-stress-test"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.2"
+                }
+              ],
+              "tags": [
+                "forms",
+                "proximity",
+                "instructions"
+              ],
+              "source": {
+                "group": "Formulaires",
+                "index": 2
+              }
+            },
+            {
+              "id": "form-help-is-programmatically-associated",
+              "question": "Les instructions et erreurs propres à un champ sont-elles associées de façon que les technologies d’assistance puissent les retrouver?",
+              "intent": "La relation doit rester disponible même lorsque la mise en page ou l’ordre visuel change.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Parcourir les champs et écouter les informations associées.",
+                "Inspecter les relations utilisées par le composant."
+              ],
+              "warningSigns": [
+                "Message visible mais jamais annoncé avec le champ.",
+                "Association vers un identifiant absent ou vers un message incorrect.",
+                "Toutes les aides sont annoncées pour chaque champ."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "form-inspector",
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "forms",
+                "descriptions",
+                "errors"
+              ],
+              "source": {
+                "group": "Formulaires",
+                "index": 3
+              },
+              "editorialNotes": "aria-describedby est courant, mais d’autres mécanismes peuvent être appropriés."
+            },
+            {
+              "id": "invalid-state-is-communicated",
+              "question": "L’état invalide d’un champ est-il communiqué visuellement et aux technologies d’assistance?",
+              "intent": "Le message d’erreur et l’état du champ doivent se compléter pour aider à retrouver et corriger le problème.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Soumettre une valeur invalide et revenir sur le champ.",
+                "Vérifier l’état exposé, le message associé et le comportement après correction."
+              ],
+              "warningSigns": [
+                "Champ visuellement en erreur, mais annoncé comme normal.",
+                "État invalide persistant après correction.",
+                "Attribut d’état présent avant toute validation."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "form-inspector",
+                  "accessible-name-explorer"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "forms",
+                "invalid",
+                "errors"
+              ],
+              "source": {
+                "group": "Formulaires",
+                "index": 5
+              }
+            },
+            {
+              "id": "required-fields-are-identified",
+              "question": "Les champs obligatoires sont-ils identifiés visuellement et programmatiquement?",
+              "intent": "La personne doit savoir avant la soumission quelles informations sont requises.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Repérer les champs obligatoires avant toute interaction.",
+                "Vérifier le texte, la légende et l’état exposé aux technologies d’assistance."
+              ],
+              "warningSigns": [
+                "Astérisque non expliqué.",
+                "Champ annoncé comme facultatif alors qu’il est requis.",
+                "Champ requis seulement révélé après l’échec de la soumission."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "form-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.2"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "4.1.2"
+                }
+              ],
+              "tags": [
+                "forms",
+                "required",
+                "instructions"
+              ],
+              "source": {
+                "group": "Formulaires",
+                "index": 6
+              },
+              "editorialNotes": "La formulation d’origine associait à tort les champs obligatoires à disabled/aria-disabled."
+            },
+            {
+              "id": "related-form-controls-are-grouped",
+              "question": "Les ensembles de choix et champs apparentés exposent-ils clairement leur question ou leur contexte commun?",
+              "intent": "Le regroupement permet de comprendre ce que chaque option représente, surtout lorsque les libellés sont courts.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "mixed",
+              "howToCheck": [
+                "Parcourir les groupes de boutons radio, cases à cocher et champs liés.",
+                "Vérifier que le contexte commun est annoncé avec chaque option lorsque nécessaire."
+              ],
+              "warningSigns": [
+                "Options annoncées sans la question associée.",
+                "Groupes visuels non représentés dans la structure.",
+                "Légende présente mais vide ou non pertinente."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "form-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.3.1"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.2"
+                }
+              ],
+              "tags": [
+                "forms",
+                "fieldset",
+                "grouping"
+              ],
+              "source": {
+                "group": "Formulaires",
+                "index": 7
+              }
+            },
+            {
+              "id": "validation-rules-are-known-in-advance",
+              "question": "Les critères de saisie et de validation sont-ils présentés avant qu’une erreur ne survienne?",
+              "intent": "Connaître le format, les contraintes et les conséquences à l’avance réduit les essais et les erreurs.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Examiner les champs avec formats, limites, mots de passe ou données sensibles.",
+                "Vérifier si les contraintes sont disponibles avant ou pendant la saisie."
+              ],
+              "warningSigns": [
+                "Exigences révélées seulement après la soumission.",
+                "Format implicite ou exemple ambigu.",
+                "Règles contradictoires entre l’aide et la validation."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "3.3.2"
+                }
+              ],
+              "tags": [
+                "forms",
+                "validation",
+                "instructions"
+              ],
+              "source": {
+                "group": "Formulaires",
+                "index": 8
+              }
+            }
+          ]
+        },
+        {
+          "id": "accessibility-information",
+          "label": "Information sur l’accessibilité",
+          "description": "Permettre de trouver les engagements, méthodes de vérification et informations utiles sur le service.",
+          "items": [
+            {
+              "id": "accessibility-information-is-reachable",
+              "question": "L’information sur l’accessibilité du site ou du service est-elle facile à trouver depuis les pages pertinentes?",
+              "intent": "Une voie claire permet de connaître les engagements, limites connues et moyens de signaler un obstacle.",
+              "scope": [
+                "site"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Chercher l’information depuis plusieurs pages et dans les zones de navigation récurrentes.",
+                "Vérifier la stabilité du lien et la pertinence de sa destination."
+              ],
+              "warningSigns": [
+                "Page introuvable depuis la navigation courante.",
+                "Lien brisé ou libellé ambigu.",
+                "Information limitée à un document externe difficile à utiliser."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "SGQRI-008 2.0",
+                  "criterion": "Lien vers la page Accessibilité"
+                }
+              ],
+              "tags": [
+                "documentation",
+                "accessibility-statement",
+                "site"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 9
+              }
+            },
+            {
+              "id": "accessibility-information-references-standard",
+              "question": "La documentation d’accessibilité indique-t-elle clairement le référentiel ou les engagements utilisés lorsqu’une telle déclaration est requise?",
+              "intent": "La référence aide à comprendre la portée de l’évaluation sans transformer l’interface en liste de critères.",
+              "scope": [
+                "site"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Examiner la déclaration d’accessibilité et ses références.",
+                "Vérifier que les liens et versions mentionnés sont compréhensibles."
+              ],
+              "warningSigns": [
+                "Référentiel non nommé ou lien obsolète.",
+                "Déclaration absolue sans portée, date ni contexte."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "SGQRI-008 2.0",
+                  "criterion": "Lien vers le standard"
+                }
+              ],
+              "tags": [
+                "documentation",
+                "standard",
+                "governance"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 10
+              }
+            },
+            {
+              "id": "accessibility-verification-context-is-documented",
+              "question": "La documentation explique-t-elle dans quel contexte et avec quelles technologies l’accessibilité a été vérifiée?",
+              "intent": "Le contexte de test rend les constats plus interprétables et évite de présenter une couverture partielle comme universelle.",
+              "scope": [
+                "site"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Vérifier la présence des navigateurs, technologies d’assistance, versions ou méthodes pertinentes.",
+                "Examiner la date et la portée de la vérification."
+              ],
+              "warningSigns": [
+                "Liste de technologies sans date ni version.",
+                "Aucune indication sur les pages ou parcours évalués.",
+                "Déclaration de conformité sans contexte de test."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "SGQRI-008 2.0",
+                  "criterion": "Technologies utilisées pour la vérification"
+                }
+              ],
+              "tags": [
+                "documentation",
+                "testing",
+                "governance"
+              ],
+              "source": {
+                "group": "Page et structure",
+                "index": 11
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interaction",
+      "label": "Interagir",
+      "description": "Atteindre, activer et contrôler les fonctions avec des moyens d’entrée variés.",
+      "themes": [
+        {
+          "id": "keyboard-operation",
+          "label": "Utilisation au clavier",
+          "description": "Atteindre et utiliser les fonctions sans dépendre d’un pointeur.",
+          "items": [
+            {
+              "id": "interactive-elements-are-keyboard-reachable",
+              "question": "Tous les éléments interactifs utiles sont-ils atteignables et utilisables au clavier?",
+              "intent": "Une fonction disponible au pointeur doit généralement rester disponible sans souris.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Parcourir la page avec Tab, Maj+Tab et les touches attendues pour les composants.",
+                "Comparer les fonctions disponibles au pointeur et au clavier."
+              ],
+              "warningSigns": [
+                "Contrôle cliquable absent du parcours clavier.",
+                "Élément masqué ou désactivé qui reçoit encore le focus.",
+                "Fonction accessible seulement par glisser-déposer ou geste du pointeur."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.1.1"
+                }
+              ],
+              "tags": [
+                "keyboard",
+                "focus",
+                "controls"
+              ],
+              "source": {
+                "group": "Clavier et focus",
+                "index": 1
+              }
+            },
+            {
+              "id": "keyboard-focus-does-not-get-trapped",
+              "question": "Le focus peut-il quitter chaque composant ou zone sans procédure imprévisible?",
+              "intent": "Une personne ne doit pas rester bloquée dans un composant lors d’une navigation normale au clavier.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Entrer et sortir de chaque composant complexe au clavier.",
+                "Tester les deux directions du parcours et les mécanismes de fermeture prévus."
+              ],
+              "warningSigns": [
+                "Tab ou Maj+Tab boucle indéfiniment hors d’un contexte modal.",
+                "Il faut recharger la page ou utiliser la souris pour sortir.",
+                "Les instructions de sortie sont absentes ou inopérantes."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.1.2"
+                }
+              ],
+              "tags": [
+                "keyboard",
+                "trap",
+                "focus"
+              ],
+              "source": {
+                "group": "Clavier et focus",
+                "index": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "overlays-and-disclosures",
+          "label": "Dialogues, menus et contenus superposés",
+          "description": "Conserver un focus cohérent et permettre de fermer les couches temporaires.",
+          "items": [
+            {
+              "id": "modal-focus-stays-in-context",
+              "question": "Lorsqu’un dialogue modal est ouvert, le focus reste-t-il dans le dialogue jusqu’à sa fermeture?",
+              "intent": "Le contexte inactif ne doit pas continuer à recevoir le focus pendant qu’une tâche modale exige l’attention.",
+              "scope": [
+                "component",
+                "flow",
+                "page"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Ouvrir le dialogue au clavier et poursuivre avec Tab et Maj+Tab.",
+                "Vérifier le focus initial, la boucle interne et le retour à la fermeture."
+              ],
+              "warningSigns": [
+                "Le focus passe derrière le dialogue.",
+                "Le premier focus est perdu ou placé sur un élément sans rapport.",
+                "Après fermeture, le focus revient à un endroit imprévisible."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.3"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.4.11"
+                }
+              ],
+              "tags": [
+                "modal",
+                "focus",
+                "keyboard"
+              ],
+              "source": {
+                "group": "Clavier et focus",
+                "index": 6
+              }
+            },
+            {
+              "id": "temporary-content-can-be-dismissed",
+              "question": "Les menus, dialogues, listes et autres couches temporaires peuvent-ils être fermés au clavier de manière prévisible?",
+              "intent": "Une commande de fermeture cohérente, souvent Échap, permet de récupérer rapidement le contexte précédent.",
+              "scope": [
+                "component",
+                "flow",
+                "page"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Ouvrir chaque couche temporaire au clavier.",
+                "Tester Échap et le mécanisme de fermeture visible, puis vérifier le retour du focus."
+              ],
+              "warningSigns": [
+                "La couche ne peut être fermée qu’au pointeur.",
+                "Échap ferme plus de niveaux que prévu ou ne fait rien.",
+                "Le focus est perdu après la fermeture."
+              ],
+              "toolSupport": {
+                "available": [
+                  "focus-path"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.1.1"
+                }
+              ],
+              "tags": [
+                "escape",
+                "menus",
+                "dialogs",
+                "combobox"
+              ],
+              "source": {
+                "group": "Clavier et focus",
+                "index": 7
+              }
+            },
+            {
+              "id": "hover-or-focus-content-is-controllable",
+              "question": "Le contenu qui apparaît au survol ou au focus peut-il être conservé, exploré et masqué sans difficulté?",
+              "intent": "Une infobulle ou un panneau temporaire ne doit pas masquer l’information ni disparaître avant de pouvoir être utilisé.",
+              "scope": [
+                "component",
+                "page"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Déclencher le contenu au pointeur et au clavier.",
+                "Tenter de déplacer le pointeur vers le contenu, de le lire et de le fermer."
+              ],
+              "warningSigns": [
+                "Contenu impossible à fermer sans déplacer le focus.",
+                "Panneau qui disparaît dès qu’on tente de le survoler.",
+                "Contenu qui masque un autre élément important."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.13"
+                }
+              ],
+              "tags": [
+                "hover",
+                "focus",
+                "tooltip",
+                "dismiss"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 7
+              }
+            }
+          ]
+        },
+        {
+          "id": "time-and-motion-control",
+          "label": "Temps, mouvement et contrôle",
+          "description": "Permettre de contrôler les délais, les médias et les animations.",
+          "items": [
+            {
+              "id": "session-timeout-is-warned-and-extendable",
+              "question": "Une expiration de session est-elle annoncée assez tôt et peut-elle être prolongée lorsque la sécurité le permet?",
+              "intent": "Une personne peut avoir besoin de plus de temps pour lire, comprendre ou saisir l’information.",
+              "scope": [
+                "flow",
+                "application"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Laisser la session approcher de son expiration.",
+                "Vérifier le délai de l’avertissement, sa perception au clavier et la possibilité de prolonger."
+              ],
+              "warningSigns": [
+                "Déconnexion sans avertissement.",
+                "Avertissement trop bref ou seulement visuel.",
+                "Bouton de prolongation inaccessible au clavier."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.2.1"
+                }
+              ],
+              "tags": [
+                "timeout",
+                "session",
+                "time-limit"
+              ],
+              "source": {
+                "group": "Interactions",
+                "index": 9
+              }
+            },
+            {
+              "id": "autoplay-is-avoided-or-controllable",
+              "question": "Le démarrage automatique de sons, vidéos ou animations est-il évité ou immédiatement contrôlable?",
+              "intent": "Le démarrage imprévu peut distraire, masquer l’audio d’une technologie d’assistance ou rendre la page difficile à utiliser.",
+              "scope": [
+                "page",
+                "component",
+                "media"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Charger la page dans un nouvel onglet sans interaction préalable.",
+                "Vérifier la présence, l’accessibilité et la persistance des contrôles."
+              ],
+              "warningSigns": [
+                "Son inattendu sans contrôle identifiable.",
+                "Vidéo ou animation qui redémarre après chaque navigation.",
+                "Contrôle présent seulement au survol."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "motion-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.2"
+                },
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.2.2"
+                }
+              ],
+              "tags": [
+                "autoplay",
+                "media",
+                "animation"
+              ],
+              "source": {
+                "group": "Média temporels et animations",
+                "index": 1
+              },
+              "editorialNotes": "La formulation évite l’interdiction absolue et privilégie le contrôle effectif."
+            },
+            {
+              "id": "moving-content-can-be-paused",
+              "question": "Les contenus animés ou mis à jour automatiquement peuvent-ils être mis en pause, arrêtés ou masqués?",
+              "intent": "Le contrôle du mouvement et du rythme aide à lire, se concentrer et interagir sans pression.",
+              "scope": [
+                "page",
+                "component",
+                "media"
+              ],
+              "reviewType": "manual",
+              "howToCheck": [
+                "Repérer les carrousels, bandeaux, compteurs, animations et rafraîchissements automatiques.",
+                "Tester les commandes de pause, reprise et masquage au clavier."
+              ],
+              "warningSigns": [
+                "Mouvement continu sans contrôle.",
+                "Pause qui ne s’applique qu’à une partie du contenu.",
+                "Animation qui reprend sans action explicite."
+              ],
+              "toolSupport": {
+                "available": [],
+                "candidates": [
+                  "motion-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.2.2"
+                }
+              ],
+              "tags": [
+                "animation",
+                "carousel",
+                "pause"
+              ],
+              "source": {
+                "group": "Média temporels et animations",
+                "index": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resilience",
+      "label": "Résister aux variations",
+      "description": "Rester utilisable lorsque le texte, l’espace disponible, le contenu ou les préférences changent.",
+      "themes": [
+        {
+          "id": "zoom-and-reflow",
+          "label": "Zoom et réorganisation",
+          "description": "Préserver l’information et les fonctions lorsque l’espace ou la taille du texte change.",
+          "items": [
+            {
+              "id": "text-zoom-preserves-content-and-controls",
+              "question": "L’agrandissement du texte préserve-t-il l’information et l’utilisation des contrôles?",
+              "intent": "Une personne doit pouvoir augmenter la taille du texte sans perdre du contenu ni rendre l’interface inutilisable.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Agrandir le texte jusqu’à 200 % selon le contexte de test.",
+                "Parcourir les composants, formulaires, menus et messages dans cet état."
+              ],
+              "warningSigns": [
+                "Texte coupé, superposé ou masqué.",
+                "Boutons dont le libellé disparaît.",
+                "Zone interactive devenue inaccessible."
+              ],
+              "toolSupport": {
+                "available": [
+                  "text-stress-test"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.4"
+                }
+              ],
+              "tags": [
+                "text-zoom",
+                "overflow",
+                "layout"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 4
+              }
+            },
+            {
+              "id": "content-reflows-without-two-dimensional-scrolling",
+              "question": "À largeur réduite ou fort zoom, le contenu se réorganise-t-il sans exiger un défilement horizontal général?",
+              "intent": "Le reflow permet de lire et d’interagir dans une seule direction, sauf lorsque la nature du contenu exige réellement deux dimensions.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Tester une largeur équivalente à un fort zoom ou une petite fenêtre.",
+                "Repérer les exceptions légitimes comme certains tableaux, cartes ou diagrammes."
+              ],
+              "warningSigns": [
+                "Défilement horizontal de toute la page.",
+                "Contenu ou action hors écran sans moyen de l’atteindre.",
+                "Composant fixe qui masque une grande partie du viewport."
+              ],
+              "toolSupport": {
+                "available": [
+                  "text-stress-test"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.10"
+                }
+              ],
+              "tags": [
+                "reflow",
+                "horizontal-scroll",
+                "responsive"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 11
+              }
+            }
+          ]
+        },
+        {
+          "id": "content-stress",
+          "label": "Robustesse du contenu",
+          "description": "Conserver une interface utilisable lorsque le contenu ou les préférences changent.",
+          "items": [
+            {
+              "id": "layout-tolerates-text-spacing",
+              "question": "La mise en page demeure-t-elle utilisable lorsque l’espacement du texte augmente?",
+              "intent": "Des préférences typographiques plus généreuses ne devraient pas masquer l’information ni casser les contrôles.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Appliquer un espacement accru des lignes, paragraphes, lettres et mots.",
+                "Inspecter les débordements en distinguant les véritables pertes de contenu des contraintes intentionnelles."
+              ],
+              "warningSigns": [
+                "Texte coupé ou chevauché.",
+                "Contrôle dont la hauteur reste fixe.",
+                "Message ou libellé devenu inaccessible."
+              ],
+              "toolSupport": {
+                "available": [
+                  "text-stress-test"
+                ],
+                "candidates": []
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "1.4.12"
+                }
+              ],
+              "tags": [
+                "text-spacing",
+                "layout",
+                "stress-test"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 4
+              },
+              "editorialNotes": "Cet item développe l’intention de robustesse déjà présente dans la checklist d’origine."
+            },
+            {
+              "id": "layout-tolerates-longer-content",
+              "question": "Les composants tolèrent-ils des libellés, nombres et messages plus longs?",
+              "intent": "Les variations de langue, de données et de contenu révèlent souvent des contraintes de mise en page invisibles avec les textes courts.",
+              "scope": [
+                "page",
+                "component",
+                "flow"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Remplacer certains libellés par des variantes plus longues.",
+                "Tester les nombres, noms, messages d’erreur et traductions susceptibles de s’allonger."
+              ],
+              "warningSigns": [
+                "Troncature sans accès au texte complet.",
+                "Bouton ou carte qui chevauche un autre contenu.",
+                "Mise en page dépendante d’une longueur précise."
+              ],
+              "toolSupport": {
+                "available": [
+                  "text-stress-test"
+                ],
+                "candidates": []
+              },
+              "references": [],
+              "tags": [
+                "content-length",
+                "localization",
+                "stress-test"
+              ],
+              "source": {
+                "group": "Contenu et présentation",
+                "index": 4
+              },
+              "editorialNotes": "Il s’agit d’une extension pragmatique de l’intention initiale de résistance à l’agrandissement."
+            },
+            {
+              "id": "reduced-motion-preference-is-respected",
+              "question": "L’interface demeure-t-elle compréhensible et utilisable lorsque les mouvements sont réduits?",
+              "intent": "Les animations décoratives ou transitions fortes devraient pouvoir être réduites sans supprimer l’information ni le contexte.",
+              "scope": [
+                "page",
+                "component",
+                "application"
+              ],
+              "reviewType": "assisted",
+              "howToCheck": [
+                "Activer une préférence de réduction du mouvement ou neutraliser les animations.",
+                "Vérifier que les états, changements et relations restent compréhensibles."
+              ],
+              "warningSigns": [
+                "Information transmise uniquement par une animation.",
+                "Composant inutilisable sans transition.",
+                "Effets importants maintenus malgré la préférence."
+              ],
+              "toolSupport": {
+                "available": [
+                  "visual-simulation"
+                ],
+                "candidates": [
+                  "motion-inspector"
+                ]
+              },
+              "references": [
+                {
+                  "standard": "WCAG",
+                  "criterion": "2.3.3"
+                }
+              ],
+              "tags": [
+                "reduced-motion",
+                "animation",
+                "preferences"
+              ],
+              "source": {
+                "group": "Média temporels et animations",
+                "index": 2
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

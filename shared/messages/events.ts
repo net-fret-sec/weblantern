@@ -1,4 +1,10 @@
-import type { AnalysisResult, SerializedElement, ToolId } from '../types'
+import type {
+  AccessibleNameInspection,
+  AnalysisResult,
+  PageOutlineSnapshot,
+  SerializedElement,
+  ToolId,
+} from '../types'
 
 export interface ToolResultReadyEvent {
   type: 'TOOL_RESULT_READY'
@@ -25,7 +31,30 @@ export interface ToolStoppedEvent {
   toolId: ToolId
 }
 
+export interface AuditElementPickedEvent {
+  type: 'AUDIT_ELEMENT_PICKED'
+  element: SerializedElement
+}
+
+export interface AuditElementPickCancelledEvent {
+  type: 'AUDIT_ELEMENT_PICK_CANCELLED'
+}
+
+export interface PageOutlineSnapshotEvent {
+  type: 'PAGE_OUTLINE_SNAPSHOT_READY'
+  snapshot: PageOutlineSnapshot
+}
+
+export interface AccessibleNameInspectedEvent {
+  type: 'ACCESSIBLE_NAME_INSPECTED'
+  inspection: AccessibleNameInspection
+}
+
 export type ContentToUIEvent =
   | ToolResultReadyEvent
   | FocusEventRecordedEvent
   | ToolStoppedEvent
+  | AuditElementPickedEvent
+  | AuditElementPickCancelledEvent
+  | PageOutlineSnapshotEvent
+  | AccessibleNameInspectedEvent

@@ -21,6 +21,11 @@ export default defineBackground(() => {
         if (typeof senderTab?.windowId === 'number') {
           windowId = senderTab.windowId
         }
+      } else {
+        const [activeTab] = await browser.tabs.query({ active: true, currentWindow: true })
+        if (typeof activeTab?.windowId === 'number') {
+          windowId = activeTab.windowId
+        }
       }
 
       const captureOptions: { format: 'png' } = {
@@ -164,15 +169,6 @@ export default defineBackground(() => {
 
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
     if (isCaptureVisibleTabCommand(message)) {
-      if (!sender.tab) {
-        sendResponse({
-          type: 'RUNTIME_ERROR',
-          code: 'CAPTURE_FAILED',
-          message: 'Capture impossible: onglet introuvable',
-        } satisfies RuntimeErrorMessage)
-        return false
-      }
-
       void captureVisibleTabForSender(sender)
         .then((payload) => {
           sendResponse(payload)

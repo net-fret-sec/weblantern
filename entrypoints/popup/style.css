@@ -11,3 +11,18 @@ html, body, #app {
   display: flex;
   flex-direction: column;
 }
+
+.outline-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 30px;
+  padding: 0.2rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.name-result-label {
+  width: 7.5rem;
+  flex: 0 0 auto;
+  color: var(--bs-secondary-color);
+}

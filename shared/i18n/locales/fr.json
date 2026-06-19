@@ -22,6 +22,8 @@
       "home": "Accueil",
       "focus": "Parcours du focus",
       "contrast": "Contrastes",
+      "pageOutline": "Carte de la page",
+      "accessibleName": "Noms accessibles",
       "typography": "Texte",
       "visualSim": "Simulation",
       "config": "Configuration"
@@ -29,6 +31,7 @@
     "topNav": {
       "home": "Accueil",
       "inspection": "Inspection",
+      "audit": "Audit",
       "options": "Options"
     },
     "moduleStatus": {
@@ -80,6 +83,16 @@
           "active": "Actif · en attente d'analyse",
           "inactive": "Inactif · aucun resultat"
         },
+        "pageOutline": {
+          "latest": "{headings} titres · {regions} repères",
+          "active": "Actif · lecture de la structure",
+          "inactive": "Inactif · aucune carte"
+        },
+        "accessibleName": {
+          "latest": "{role} · {name}",
+          "active": "Actif · survolez la page",
+          "inactive": "Inactif · aucun element"
+        },
         "typography": {
           "latest": "{count} resultats · {signals} signaux",
           "active": "Actif · en attente d'analyse",
@@ -130,6 +143,13 @@
       "directTextOnlyLabel": "Limiter l'analyse texte a l'element cible (texte direct uniquement)",
       "directTextOnlyHelp": "Desactivez cette option pour prendre en compte le texte des descendants.",
       "empty": "Activez l'outil puis cliquez sur des elements de la page."
+    },
+    "pageOutline": {
+      "description": "Affiche les titres, repères, régions, dialogues, iframes et zones masquees pour comprendre la structure.",
+      "refresh": "Actualiser"
+    },
+    "accessibleName": {
+      "description": "Survolez la page pour afficher le role, le nom et la description accessibles d'un element."
     },
     "typography": {
       "title": "Stress-test typographique",
@@ -184,6 +204,14 @@
       "contrast": {
         "label": "Inspecteur de contraste",
         "description": "Cliquez sur un element pour analyser son ratio de contraste texte/fond."
+      },
+      "pageOutline": {
+        "label": "Carte de la page",
+        "description": "Resume les titres, repères, régions, dialogues, iframes et zones masquees."
+      },
+      "accessibleNameExplorer": {
+        "label": "Explorateur de noms accessibles",
+        "description": "Affiche le role, le nom et la description accessibles au survol."
       },
       "typography": {
         "label": "Stress-test typographique",
@@ -289,6 +317,76 @@
       "localMatch": "Match local"
     }
   },
+  "auditPanel": {
+    "title": "Journal d'audit",
+    "subtitle": "Notez les constats importants, associez un element et exportez la session.",
+    "form": {
+      "title": "Nouveau constat",
+      "summary": "Titre du constat",
+      "summaryPlaceholder": "Focus invisible",
+      "selector": "Element / selecteur",
+      "wcag": "Critere WCAG",
+      "severity": "Severite",
+      "comment": "Commentaire"
+    },
+    "actions": {
+      "pickElement": "Selectionner",
+      "picking": "Selection...",
+      "capture": "Capturer l'ecran",
+      "recapture": "Recapturer",
+      "save": "Ajouter au journal",
+      "delete": "Supprimer"
+    },
+    "messages": {
+      "pickStarted": "Survolez la page, cliquez l'element a associer, ou appuyez sur Echap pour annuler.",
+      "pickDone": "Element associe au constat.",
+      "pickCancelled": "Selection annulee.",
+      "pickUnavailable": "Selection impossible sur cet onglet.",
+      "captureReady": "Capture ajoutee au constat.",
+      "captureAttached": "Une capture sera incluse avec ce constat.",
+      "captureFailed": "Capture impossible pour l'onglet courant.",
+      "saved": "Constat ajoute au journal.",
+      "exported": "Fichier exporte: {fileName}"
+    },
+    "severity": {
+      "undetermined": "A determiner",
+      "minor": "Mineure",
+      "moderate": "Moderee",
+      "major": "Majeure",
+      "blocking": "Bloquante"
+    },
+    "entries": {
+      "title": "Constats ({count})",
+      "empty": "Aucun constat pour le moment.",
+      "screenshot": "Capture"
+    }
+  },
+  "pageOutline": {
+    "empty": "Activez la carte de la page pour obtenir un snapshot.",
+    "capturedAt": "Snapshot a {date}",
+    "none": "Aucun element repere.",
+    "addToAudit": "Ajouter",
+    "auditSummary": "Structure a verifier: {label}",
+    "sections": {
+      "headings": "Titres",
+      "landmarks": "Landmarks",
+      "regions": "Regions",
+      "dialogs": "Dialogues",
+      "iframes": "Iframes",
+      "hidden": "Zones masquees"
+    }
+  },
+  "accessibleNameExplorer": {
+    "empty": "Activez l'explorateur puis survolez un element de la page.",
+    "addToAudit": "Ajouter",
+    "auditSummary": "Nom accessible a verifier: {role} · {name}",
+    "role": "Role",
+    "name": "Nom",
+    "description": "Description",
+    "nameSources": "Sources du nom",
+    "descriptionSources": "Sources de la description",
+    "noSources": "Aucune source detectee."
+  },
   "extensionConfig": {
     "status": {
       "noLocalSaveYet": "Aucune sauvegarde locale pour le moment.",
@@ -337,6 +435,14 @@
       "estimatedRatioMessage": "Ratio rendu estime: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}{raw}",
       "ratioMessage": "Ratio: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}",
       "rawLabel": "brut"
+    },
+    "pageOutline": {
+      "label": "Carte de la page",
+      "description": "Resume la structure de la page sans produire de verdict automatique."
+    },
+    "accessibleNameExplorer": {
+      "label": "Explorateur de noms accessibles",
+      "description": "Affiche role, nom et description accessibles au survol."
     },
     "visualSim": {
       "label": "Simulation visuelle",

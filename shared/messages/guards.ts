@@ -1,4 +1,5 @@
 import type {
+  AuditElementPickStartCommand,
   CaptureVisibleTabCommand,
   FocusHandoffCommand,
   RuntimeCommand,
@@ -24,6 +25,8 @@ const TOOL_IDS: ToolId[] = [
   'visual-sim',
   'typography',
   'contrast-inspector',
+  'page-outline',
+  'accessible-name-explorer',
 ]
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -73,13 +76,20 @@ export function isCaptureVisibleTabCommand(
   return hasType(value) && value.type === 'CAPTURE_VISIBLE_TAB'
 }
 
+export function isAuditElementPickStartCommand(
+  value: unknown,
+): value is AuditElementPickStartCommand {
+  return hasType(value) && value.type === 'AUDIT_ELEMENT_PICK_START'
+}
+
 export function isUIToContentCommand(value: unknown): value is UIToContentCommand {
   return (
     isToolStartCommand(value) ||
     isToolStopCommand(value) ||
     isToolUpdateCommand(value) ||
     isToolGetStateCommand(value) ||
-    isFocusHandoffCommand(value)
+    isFocusHandoffCommand(value) ||
+    isAuditElementPickStartCommand(value)
   )
 }
 
@@ -162,6 +172,22 @@ export function isContentToUIEvent(value: unknown): value is ContentToUIEvent {
       (!('keyboardTrapLikely' in value) || typeof value.keyboardTrapLikely === 'boolean') &&
       (!('pageHasFocus' in value) || typeof value.pageHasFocus === 'boolean')
     )
+  }
+
+  if (value.type === 'AUDIT_ELEMENT_PICKED') {
+    return isObject(value.element) && typeof value.element.selector === 'string'
+  }
+
+  if (value.type === 'AUDIT_ELEMENT_PICK_CANCELLED') {
+    return true
+  }
+
+  if (value.type === 'PAGE_OUTLINE_SNAPSHOT_READY') {
+    return isObject(value.snapshot) && typeof value.snapshot.capturedAt === 'string'
+  }
+
+  if (value.type === 'ACCESSIBLE_NAME_INSPECTED') {
+    return isObject(value.inspection) && isObject(value.inspection.element)
   }
 
   return false

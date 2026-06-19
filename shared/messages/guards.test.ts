@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+import { isContentToUIEvent, isUIToContentCommand } from './guards'
+
+describe('runtime message guards', () => {
+  it('accepts audit element pick commands', () => {
+    expect(isUIToContentCommand({ type: 'AUDIT_ELEMENT_PICK_START' })).toBe(true)
+  })
+
+  it('accepts audit picked events with serialized elements', () => {
+    expect(
+      isContentToUIEvent({
+        type: 'AUDIT_ELEMENT_PICKED',
+        element: {
+          tagName: 'button',
+          classList: [],
+          selector: '#save',
+          rect: {
+            top: 0,
+            left: 0,
+            width: 1,
+            height: 1,
+            bottom: 1,
+            right: 1,
+          },
+        },
+      }),
+    ).toBe(true)
+  })
+
+  it('accepts page outline and accessible name events', () => {
+    expect(
+      isContentToUIEvent({
+        type: 'PAGE_OUTLINE_SNAPSHOT_READY',
+        snapshot: {
+          url: 'https://example.test',
+          title: 'Example',
+          capturedAt: '2026-06-16T12:00:00Z',
+          headings: [],
+          landmarks: [],
+          regions: [],
+          dialogs: [],
+          iframes: [],
+          hiddenZones: [],
+        },
+      }),
+    ).toBe(true)
+
+    expect(
+      isContentToUIEvent({
+        type: 'ACCESSIBLE_NAME_INSPECTED',
+        inspection: {
+          element: {
+            tagName: 'button',
+            classList: [],
+            selector: '#save',
+            rect: {
+              top: 0,
+              left: 0,
+              width: 1,
+              height: 1,
+              bottom: 1,
+              right: 1,
+            },
+          },
+          role: 'button',
+          name: 'Save',
+          description: '',
+          nameSources: [],
+          descriptionSources: [],
+        },
+      }),
+    ).toBe(true)
+  })
+})

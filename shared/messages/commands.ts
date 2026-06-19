@@ -29,12 +29,17 @@ export interface CaptureVisibleTabCommand {
   type: 'CAPTURE_VISIBLE_TAB'
 }
 
+export interface AuditElementPickStartCommand {
+  type: 'AUDIT_ELEMENT_PICK_START'
+}
+
 export type UIToContentCommand =
   | ToolStartCommand
   | ToolStopCommand
   | ToolUpdateCommand
   | ToolGetStateCommand
   | FocusHandoffCommand
+  | AuditElementPickStartCommand
 
 export type ContentToBackgroundCommand = CaptureVisibleTabCommand
 

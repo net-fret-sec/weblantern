@@ -2,6 +2,7 @@ import { registry } from '../tools/registry'
 import { tools } from '../tools'
 import {
   isUIToContentCommand,
+  sendEventToUI,
   type CommandAcceptedResult,
   type RuntimeErrorMessage,
   type ToolStateSnapshotResult,
@@ -9,6 +10,81 @@ import {
 } from '../shared/messages'
 import type { ToolId } from '../shared/types'
 import { requestFocusPathHandoff } from '../tools/focus-path/index'
+import { serializeElement } from '../core/dom/utils'
+
+const PICKER_STYLE_ID = 'a11y-audit-picker-style'
+const PICKER_TARGET_CLASS = 'a11y-audit-picker-target'
+let pickerTarget: Element | null = null
+
+function ensurePickerStyle(): void {
+  if (document.getElementById(PICKER_STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = PICKER_STYLE_ID
+  style.textContent = `
+    .${PICKER_TARGET_CLASS} {
+      outline: 3px solid #ffbf47 !important;
+      outline-offset: 2px !important;
+      cursor: crosshair !important;
+    }
+  `
+  document.head.appendChild(style)
+}
+
+function clearPickerTarget(): void {
+  pickerTarget?.classList.remove(PICKER_TARGET_CLASS)
+  pickerTarget = null
+}
+
+function stopAuditElementPicker(): void {
+  document.removeEventListener('pointerover', onAuditPickerPointerOver, true)
+  document.removeEventListener('click', onAuditPickerClick, true)
+  document.removeEventListener('keydown', onAuditPickerKeydown, true)
+  clearPickerTarget()
+  document.getElementById(PICKER_STYLE_ID)?.remove()
+}
+
+function onAuditPickerPointerOver(event: PointerEvent): void {
+  const target = event.target
+  if (!(target instanceof Element)) return
+  clearPickerTarget()
+  pickerTarget = target
+  target.classList.add(PICKER_TARGET_CLASS)
+}
+
+function onAuditPickerClick(event: MouseEvent): void {
+  const target = event.target
+  if (!(target instanceof Element)) return
+
+  event.preventDefault()
+  event.stopPropagation()
+  stopAuditElementPicker()
+
+  void sendEventToUI({
+    type: 'AUDIT_ELEMENT_PICKED',
+    element: serializeElement(target),
+  }).catch(() => {
+    // L'UI n'est peut-être pas ouverte.
+  })
+}
+
+function onAuditPickerKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Escape') return
+
+  event.preventDefault()
+  event.stopPropagation()
+  stopAuditElementPicker()
+  void sendEventToUI({ type: 'AUDIT_ELEMENT_PICK_CANCELLED' }).catch(() => {
+    // L'UI n'est peut-être pas ouverte.
+  })
+}
+
+function startAuditElementPicker(): void {
+  stopAuditElementPicker()
+  ensurePickerStyle()
+  document.addEventListener('pointerover', onAuditPickerPointerOver, true)
+  document.addEventListener('click', onAuditPickerClick, true)
+  document.addEventListener('keydown', onAuditPickerKeydown, true)
+}
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -64,5 +140,9 @@ async function handleMessage(
     case 'FOCUS_HANDOFF_REQUEST':
       requestFocusPathHandoff()
       return { type: 'COMMAND_ACCEPTED', commandType: 'FOCUS_HANDOFF_REQUEST' }
+
+    case 'AUDIT_ELEMENT_PICK_START':
+      startAuditElementPicker()
+      return { type: 'COMMAND_ACCEPTED', commandType: 'AUDIT_ELEMENT_PICK_START' }
   }
 }

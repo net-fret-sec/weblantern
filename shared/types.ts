@@ -5,6 +5,8 @@ export type ToolId =
   | 'visual-sim'
   | 'typography'
   | 'contrast-inspector'
+  | 'page-outline'
+  | 'accessible-name-explorer'
 
 export interface ToolStartCommand {
   toolId: ToolId
@@ -149,6 +151,165 @@ export interface DOMRectLike {
   height: number
   bottom: number
   right: number
+}
+
+// ─── Journal d'audit ─────────────────────────────────────────────────────────
+
+export type AuditSeverity = 'undetermined' | 'minor' | 'moderate' | 'major' | 'blocking'
+
+export type AuditAssessment =
+  | 'not-reviewed'
+  | 'works-as-expected'
+  | 'needs-attention'
+  | 'issue-observed'
+  | 'not-applicable'
+  | 'blocked'
+
+export type AuditConfidence = 'low' | 'medium' | 'high' | 'not-set'
+
+export interface AuditCatalogRef {
+  id: string
+  version: string
+  locale: string
+}
+
+export interface AuditProject {
+  name: string
+  auditor?: string
+  notes?: string
+}
+
+export interface AuditScope {
+  type: 'page' | 'site' | 'flow' | 'component' | 'application'
+  label?: string
+  notes?: string
+}
+
+export interface AuditTarget {
+  id: string
+  kind: 'url' | 'route' | 'flow' | 'component' | 'document'
+  label: string
+  url?: string
+  route?: string
+  notes?: string
+}
+
+export interface AuditLocator {
+  selector?: string
+  textQuote?: string
+  component?: string
+  domPath?: string
+}
+
+export interface AuditWcagRef {
+  standard: 'WCAG' | string
+  criterion: string
+}
+
+export interface AuditNote {
+  id: string
+  text: string
+  createdAt: string
+  author?: string
+}
+
+export type AuditEvidenceType =
+  | 'screenshot'
+  | 'focus-path'
+  | 'dom-snapshot'
+  | 'tool-result'
+  | 'text-note'
+  | 'video'
+  | 'external-link'
+
+export interface AuditEvidence {
+  id: string
+  type: AuditEvidenceType
+  createdAt: string
+  label?: string
+  uri?: string
+  dataUrl?: string
+  toolId?: ToolId | string
+  payload?: unknown
+}
+
+export interface AuditEntry {
+  id: string
+  summary: string
+  observationId?: string
+  targetId: string
+  locator?: AuditLocator
+  wcagRefs?: AuditWcagRef[]
+  assessment: AuditAssessment
+  confidence: AuditConfidence
+  impact: AuditSeverity
+  notes: AuditNote[]
+  evidence: AuditEvidence[]
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AuditSession {
+  $schema?: string
+  id: string
+  catalog: AuditCatalogRef
+  project: AuditProject
+  scope: AuditScope
+  status: 'planned' | 'in-progress' | 'paused' | 'completed' | 'archived'
+  startedAt: string
+  updatedAt?: string
+  completedAt?: string | null
+  targets: AuditTarget[]
+  entries: AuditEntry[]
+}
+
+// ─── Carte de page ───────────────────────────────────────────────────────────
+
+export type PageOutlineItemKind =
+  | 'heading'
+  | 'landmark'
+  | 'region'
+  | 'dialog'
+  | 'iframe'
+  | 'hidden'
+
+export interface PageOutlineItem {
+  id: string
+  kind: PageOutlineItemKind
+  label: string
+  selector: string
+  level?: number
+  role?: string
+  hiddenReason?: string
+  children?: PageOutlineItem[]
+}
+
+export interface PageOutlineSnapshot {
+  url: string
+  title: string
+  capturedAt: string
+  headings: PageOutlineItem[]
+  landmarks: PageOutlineItem[]
+  regions: PageOutlineItem[]
+  dialogs: PageOutlineItem[]
+  iframes: PageOutlineItem[]
+  hiddenZones: PageOutlineItem[]
+}
+
+// ─── Accessible Name Explorer ────────────────────────────────────────────────
+
+export interface AccessibleNameSource {
+  source: string
+  value: string
+}
+
+export interface AccessibleNameInspection {
+  element: SerializedElement
+  role: string
+  name: string
+  description: string
+  nameSources: AccessibleNameSource[]
+  descriptionSources: AccessibleNameSource[]
 }
 
 // ─── Export stable ────────────────────────────────────────────────────────────

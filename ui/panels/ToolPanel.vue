@@ -1,7 +1,15 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import type { ToolId, ToolState, AnalysisResult } from "../../shared/types"
+import type {
+  AccessibleNameInspection,
+  AnalysisResult,
+  PageOutlineItem,
+  PageOutlineSnapshot,
+  SerializedElement,
+  ToolId,
+  ToolState,
+} from "../../shared/types"
 import {
   isContentToUIEvent,
   isRuntimeErrorMessage,
@@ -21,7 +29,11 @@ import TypographyOptions from "./options/TypographyOptions.vue"
 import FocusPathResults from "./results/FocusPathResults.vue"
 import ContrastResults from "./results/ContrastResults.vue"
 import TypographyResults from "./results/TypographyResults.vue"
+import PageOutlineResults from "./results/PageOutlineResults.vue"
+import AccessibleNameResults from "./results/AccessibleNameResults.vue"
+import AuditPanel from "./AuditPanel.vue"
 import { useExtensionConfig } from "../state/extensionConfig"
+import { useAuditSession } from "../state/auditSession"
 import { applyInterfaceLanguage } from "../../shared/i18n"
 import { resolveLocaleFromPreference } from "../../shared/i18n/runtime"
 
@@ -49,7 +61,7 @@ interface ContrastInspectorPanelOptions {
 
 type TypographyPanelAction = "analyze-overflows" | "start-element-pick"
 
-type TopLevelView = "home" | "inspection" | "config"
+type TopLevelView = "home" | "inspection" | "audit" | "config"
 type ModuleStatus = "active" | "inactive" | "results" | "attention" | "error"
 
 type ModuleErrors = Partial<Record<ToolId, string>>
@@ -181,6 +193,18 @@ const tools = ref<ToolEntry[]>([
     active: false,
   },
   {
+    id: "page-outline",
+    label: t("toolPanel.tools.pageOutline.label"),
+    description: t("toolPanel.tools.pageOutline.description"),
+    active: false,
+  },
+  {
+    id: "accessible-name-explorer",
+    label: t("toolPanel.tools.accessibleNameExplorer.label"),
+    description: t("toolPanel.tools.accessibleNameExplorer.description"),
+    active: false,
+  },
+  {
     id: "typography",
     label: t("toolPanel.tools.typography.label"),
     description: t("toolPanel.tools.typography.description"),
@@ -197,11 +221,15 @@ const tools = ref<ToolEntry[]>([
 const focusEvents = ref<FocusEventRecordedEvent[]>([])
 const contrastResults = ref<AnalysisResult[]>([])
 const typographyResults = ref<AnalysisResult[]>([])
+const pageOutlineSnapshot = ref<PageOutlineSnapshot | null>(null)
+const accessibleNameInspection = ref<AccessibleNameInspection | null>(null)
 const activeView = ref<TopLevelView>("home")
 const focusPathActive = ref(false)
 const expandedModules = ref<ExpandedModules>({
   "focus-path": false,
   "contrast-inspector": false,
+  "page-outline": false,
+  "accessible-name-explorer": false,
   typography: false,
   "visual-sim": false,
 })
@@ -243,6 +271,7 @@ const {
   importConfigFromJsonString,
   markExportDone,
 } = useExtensionConfig()
+const { addAuditEntryFromElement, hydrateAuditSession } = useAuditSession()
 const configFileInput = ref<HTMLInputElement | null>(null)
 const configPanelStyle = computed<Record<string, string>>(() => ({
   "--config-highlight": extensionConfigState.highlightColor,
@@ -264,6 +293,8 @@ function toggleModuleExpanded(id: ToolId): void {
 function collapseAllModules(): void {
   setModuleExpanded("focus-path", false)
   setModuleExpanded("contrast-inspector", false)
+  setModuleExpanded("page-outline", false)
+  setModuleExpanded("accessible-name-explorer", false)
   setModuleExpanded("typography", false)
   setModuleExpanded("visual-sim", false)
 }
@@ -280,6 +311,8 @@ function syncExpandedModules(activeStates: Record<ToolId, boolean>): void {
   if (!hasInitializedExpansion.value) {
     setModuleExpanded("focus-path", activeStates["focus-path"])
     setModuleExpanded("contrast-inspector", activeStates["contrast-inspector"])
+    setModuleExpanded("page-outline", activeStates["page-outline"])
+    setModuleExpanded("accessible-name-explorer", activeStates["accessible-name-explorer"])
     setModuleExpanded("typography", activeStates.typography)
     setModuleExpanded("visual-sim", activeStates["visual-sim"])
     hasInitializedExpansion.value = true
@@ -288,6 +321,8 @@ function syncExpandedModules(activeStates: Record<ToolId, boolean>): void {
 
   if (activeStates["focus-path"]) setModuleExpanded("focus-path", true)
   if (activeStates["contrast-inspector"]) setModuleExpanded("contrast-inspector", true)
+  if (activeStates["page-outline"]) setModuleExpanded("page-outline", true)
+  if (activeStates["accessible-name-explorer"]) setModuleExpanded("accessible-name-explorer", true)
   if (activeStates.typography) setModuleExpanded("typography", true)
   if (activeStates["visual-sim"]) setModuleExpanded("visual-sim", true)
 }
@@ -400,6 +435,8 @@ function applyToolStates(states: ToolState[]): void {
   syncExpandedModules({
     "focus-path": focusPathActive.value,
     "contrast-inspector": isToolActive("contrast-inspector"),
+    "page-outline": isToolActive("page-outline"),
+    "accessible-name-explorer": isToolActive("accessible-name-explorer"),
     typography: isToolActive("typography"),
     "visual-sim": isToolActive("visual-sim"),
   })
@@ -750,6 +787,17 @@ function onRuntimeMessage(message: unknown): void {
       setModuleExpanded("typography", true)
     }
   }
+
+  if (message.type === "PAGE_OUTLINE_SNAPSHOT_READY") {
+    pageOutlineSnapshot.value = message.snapshot
+    setModuleExpanded("page-outline", true)
+    return
+  }
+
+  if (message.type === "ACCESSIBLE_NAME_INSPECTED") {
+    accessibleNameInspection.value = message.inspection
+    setModuleExpanded("accessible-name-explorer", true)
+  }
 }
 
 function clearContrastResults(): void {
@@ -758,6 +806,14 @@ function clearContrastResults(): void {
 
 function clearTypographyResults(): void {
   typographyResults.value = []
+}
+
+function clearPageOutlineSnapshot(): void {
+  pageOutlineSnapshot.value = null
+}
+
+function clearAccessibleNameInspection(): void {
+  accessibleNameInspection.value = null
 }
 
 function clearFocusEvents(): void {
@@ -864,6 +920,60 @@ const contrastSummary = computed<string>(() => {
   return t("toolPanel.inspection.summaries.contrast.inactive")
 })
 
+const pageOutlineStatus = computed<ModuleStatus>(() => {
+  const hasError = Boolean(moduleErrors.value["page-outline"])
+  if (hasError) return "error"
+  if (pageOutlineSnapshot.value) return "results"
+  if (isToolActive("page-outline")) return "active"
+  return "inactive"
+})
+
+const pageOutlineSummary = computed<string>(() => {
+  const snapshot = pageOutlineSnapshot.value
+  if (snapshot) {
+    const count =
+      snapshot.landmarks.length +
+      snapshot.regions.length +
+      snapshot.dialogs.length +
+      snapshot.iframes.length +
+      snapshot.hiddenZones.length
+    return t("toolPanel.inspection.summaries.pageOutline.latest", {
+      headings: countHeadings(snapshot.headings),
+      regions: count,
+    })
+  }
+
+  if (isToolActive("page-outline")) {
+    return t("toolPanel.inspection.summaries.pageOutline.active")
+  }
+
+  return t("toolPanel.inspection.summaries.pageOutline.inactive")
+})
+
+const accessibleNameStatus = computed<ModuleStatus>(() => {
+  const hasError = Boolean(moduleErrors.value["accessible-name-explorer"])
+  if (hasError) return "error"
+  if (accessibleNameInspection.value) return "results"
+  if (isToolActive("accessible-name-explorer")) return "active"
+  return "inactive"
+})
+
+const accessibleNameSummary = computed<string>(() => {
+  const inspection = accessibleNameInspection.value
+  if (inspection) {
+    return t("toolPanel.inspection.summaries.accessibleName.latest", {
+      role: inspection.role || t("contrastResults.na"),
+      name: inspection.name || t("contrastResults.na"),
+    })
+  }
+
+  if (isToolActive("accessible-name-explorer")) {
+    return t("toolPanel.inspection.summaries.accessibleName.active")
+  }
+
+  return t("toolPanel.inspection.summaries.accessibleName.inactive")
+})
+
 const typographySignals = computed<number>(() =>
   typographyResults.value.filter((result) => result.type === "warning" || result.type === "error").length,
 )
@@ -922,6 +1032,49 @@ function setActiveView(view: TopLevelView): void {
   activeView.value = view
 }
 
+function countHeadings(items: PageOutlineItem[]): number {
+  return items.reduce((count, item) => count + 1 + countHeadings(item.children ?? []), 0)
+}
+
+function outlineItemToSerializedElement(item: PageOutlineItem): SerializedElement {
+  return {
+    tagName: item.kind,
+    classList: [],
+    role: item.role,
+    textContent: item.label,
+    selector: item.selector,
+    rect: {
+      top: 0,
+      left: 0,
+      width: 0,
+      height: 0,
+      bottom: 0,
+      right: 0,
+    },
+  }
+}
+
+function addOutlineItemToAudit(item: PageOutlineItem): void {
+  void addAuditEntryFromElement(
+    outlineItemToSerializedElement(item),
+    t("pageOutline.auditSummary", { label: item.label }),
+    item,
+  )
+  activeView.value = "audit"
+}
+
+function addAccessibleInspectionToAudit(inspection: AccessibleNameInspection): void {
+  void addAuditEntryFromElement(
+    inspection.element,
+    t("accessibleNameExplorer.auditSummary", {
+      role: inspection.role || t("contrastResults.na"),
+      name: inspection.name || t("contrastResults.na"),
+    }),
+    inspection,
+  )
+  activeView.value = "audit"
+}
+
 const visualSimSummary = computed<string>(() => {
   const percent = Math.round(visualSimOptions.value.intensity * 100)
   return t("toolPanel.inspection.summaries.visualSim.current", {
@@ -938,6 +1091,7 @@ onMounted(() => {
   void syncToolStatesFromActiveTab()
   void (async () => {
     await hydrateExtensionConfig()
+    await hydrateAuditSession()
     applyInterfaceLanguage(extensionConfigState.language)
     applyVisualSimDefaultsFromConfig()
   })()
@@ -967,6 +1121,26 @@ watch(
         options: {
           highlightColor: extensionConfigState.highlightColor,
           directTextOnly: contrastInspectorOptions.value.directTextOnly,
+          uiLocale: locale,
+        },
+      }).catch(() => undefined)
+    }
+
+    if (isToolActive("page-outline")) {
+      void sendCommandToActiveTab({
+        type: "TOOL_UPDATE",
+        toolId: "page-outline",
+        options: {
+          uiLocale: locale,
+        },
+      }).catch(() => undefined)
+    }
+
+    if (isToolActive("accessible-name-explorer")) {
+      void sendCommandToActiveTab({
+        type: "TOOL_UPDATE",
+        toolId: "accessible-name-explorer",
+        options: {
           uiLocale: locale,
         },
       }).catch(() => undefined)
@@ -1073,6 +1247,18 @@ onUnmounted(() => {
           @click="setActiveView('inspection')"
         >
           {{ t("toolPanel.topNav.inspection") }}
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button
+          type="button"
+          class="nav-link py-1 px-2"
+          :class="{ active: activeView === 'audit' }"
+          role="tab"
+          :aria-selected="activeView === 'audit'"
+          @click="setActiveView('audit')"
+        >
+          {{ t("toolPanel.topNav.audit") }}
         </button>
       </li>
       <li class="nav-item ms-auto" role="presentation">
@@ -1303,6 +1489,149 @@ onUnmounted(() => {
           </div>
         </section>
 
+        <section
+          class="list-group-item inspection-module"
+          :class="{ 'list-group-item-active': isToolActive('page-outline') }"
+          :data-status="pageOutlineStatus"
+        >
+          <header class="inspection-module-header px-2 py-2">
+            <div class="form-check form-switch inspection-switch-wrap mb-0">
+              <input
+                id="module-check-page-outline"
+                class="form-check-input inspection-module-switch"
+                type="checkbox"
+                role="switch"
+                :checked="isToolActive('page-outline')"
+                :aria-checked="isToolActive('page-outline')"
+                aria-labelledby="module-title-page-outline"
+                @change="handleToggle('page-outline', !isToolActive('page-outline'))"
+              />
+            </div>
+
+            <div class="inspection-module-headline">
+              <div class="inspection-title-row">
+                <h4 id="module-title-page-outline" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.pageOutline") }}</h4>
+                <span class="badge rounded-pill inspection-intent-chip">
+                  {{ t("toolPanel.inspection.intents.validation") }}
+                </span>
+              </div>
+              <p class="small text-body-secondary mb-0 text-truncate">{{ pageOutlineSummary }}</p>
+            </div>
+
+            <span v-if="showInspectionStatus(pageOutlineStatus)" class="badge rounded-pill inspection-status-chip" :class="moduleStatusClass(pageOutlineStatus)">
+              {{ moduleStatusLabel(pageOutlineStatus) }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-sm inspection-module-chevron"
+              aria-labelledby="module-title-page-outline"
+              :aria-expanded="expandedModules['page-outline']"
+              aria-controls="module-body-page-outline"
+              @click="toggleModuleExpanded('page-outline')"
+            >
+              <i class="bi" :class="expandedModules['page-outline'] ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
+            </button>
+          </header>
+
+          <div
+            v-show="expandedModules['page-outline']"
+            id="module-body-page-outline"
+            class="inspection-module-body px-2 pb-2"
+          >
+            <p class="small text-body-secondary mb-2">{{ t("toolPanel.pageOutline.description") }}</p>
+            <div class="d-flex justify-content-end gap-2 mb-2">
+              <button
+                class="btn btn-sm btn-outline-secondary py-0"
+                :disabled="!isToolActive('page-outline')"
+                @click="handleUpdate('page-outline', { refresh: true })"
+              >
+                {{ t("toolPanel.pageOutline.refresh") }}
+              </button>
+              <button
+                class="btn btn-sm btn-outline-secondary py-0"
+                :disabled="!pageOutlineSnapshot"
+                @click="clearPageOutlineSnapshot"
+              >
+                {{ t("common.actions.clear") }}
+              </button>
+            </div>
+
+            <PageOutlineResults
+              :snapshot="pageOutlineSnapshot"
+              @add-item="addOutlineItemToAudit"
+            />
+          </div>
+        </section>
+
+        <section
+          class="list-group-item inspection-module"
+          :class="{ 'list-group-item-active': isToolActive('accessible-name-explorer') }"
+          :data-status="accessibleNameStatus"
+        >
+          <header class="inspection-module-header px-2 py-2">
+            <div class="form-check form-switch inspection-switch-wrap mb-0">
+              <input
+                id="module-check-accessible-name"
+                class="form-check-input inspection-module-switch"
+                type="checkbox"
+                role="switch"
+                :checked="isToolActive('accessible-name-explorer')"
+                :aria-checked="isToolActive('accessible-name-explorer')"
+                aria-labelledby="module-title-accessible-name"
+                @change="handleToggle('accessible-name-explorer', !isToolActive('accessible-name-explorer'))"
+              />
+            </div>
+
+            <div class="inspection-module-headline">
+              <div class="inspection-title-row">
+                <h4 id="module-title-accessible-name" class="fs-6 fw-semibold mb-0">{{ t("toolPanel.tabs.accessibleName") }}</h4>
+                <span class="badge rounded-pill inspection-intent-chip">
+                  {{ t("toolPanel.inspection.intents.validation") }}
+                </span>
+              </div>
+              <p class="small text-body-secondary mb-0 text-truncate">{{ accessibleNameSummary }}</p>
+            </div>
+
+            <span v-if="showInspectionStatus(accessibleNameStatus)" class="badge rounded-pill inspection-status-chip" :class="moduleStatusClass(accessibleNameStatus)">
+              {{ moduleStatusLabel(accessibleNameStatus) }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-sm inspection-module-chevron"
+              aria-labelledby="module-title-accessible-name"
+              :aria-expanded="expandedModules['accessible-name-explorer']"
+              aria-controls="module-body-accessible-name"
+              @click="toggleModuleExpanded('accessible-name-explorer')"
+            >
+              <i class="bi" :class="expandedModules['accessible-name-explorer'] ? 'bi-chevron-up' : 'bi-chevron-down'" aria-hidden="true" />
+            </button>
+          </header>
+
+          <div
+            v-show="expandedModules['accessible-name-explorer']"
+            id="module-body-accessible-name"
+            class="inspection-module-body px-2 pb-2"
+          >
+            <p class="small text-body-secondary mb-2">{{ t("toolPanel.accessibleName.description") }}</p>
+            <div class="d-flex justify-content-end mb-2">
+              <button
+                class="btn btn-sm btn-outline-secondary py-0"
+                :disabled="!accessibleNameInspection"
+                @click="clearAccessibleNameInspection"
+              >
+                {{ t("common.actions.clear") }}
+              </button>
+            </div>
+
+            <AccessibleNameResults
+              :inspection="accessibleNameInspection"
+              @add-inspection="addAccessibleInspectionToAudit"
+            />
+          </div>
+        </section>
+
             </div>
           </section>
 
@@ -1480,6 +1809,8 @@ onUnmounted(() => {
           </section>
         </div>
       </div>
+
+      <AuditPanel v-else-if="activeView === 'audit'" />
 
       <div v-else class="config-mockup">
         <input
