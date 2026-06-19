@@ -115,7 +115,7 @@ async function saveEntry(): Promise<void> {
 
 function exportJson(): void {
   const payload = buildAuditExportPayload()
-  const fileName = `a11y-audit-${new Date().toISOString().slice(0, 10)}.json`
+  const fileName = `weblantern-journal-${new Date().toISOString().slice(0, 10)}.json`
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')

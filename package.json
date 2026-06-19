@@ -1,5 +1,5 @@
 {
-  "name": "nfs-a11y-extension",
+  "name": "weblantern",
   "description": "Outil d'assistance à l'évaluation humaine de l'accessibilité web",
   "private": true,
   "version": "0.1.0",

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Accessibility Buddy",
+    "name": "WebLantern",
     "status": "Ready"
   },
   "common": {
@@ -30,7 +30,7 @@
     "topNav": {
       "home": "Home",
       "inspection": "Inspection",
-      "audit": "Audit",
+      "audit": "Log",
       "options": "Options"
     },
     "moduleStatus": {
@@ -73,9 +73,9 @@
       },
       "summaries": {
         "focus": {
-          "active": "Tracking active · {visits} visits · {signals} signals",
-          "history": "History · {visits} visits · {signals} signals",
-          "inactive": "Inactive · no visit"
+          "active": "Tracking active · {passes} passes · {signals} signals",
+          "history": "History · {passes} passes · {signals} signals",
+          "inactive": "Inactive · no pass"
         },
         "contrast": {
           "latest": "Latest ratio {ratio}:1 · confidence {confidence}",
@@ -115,7 +115,7 @@
       "updateFailed": "Tool update is not available on this page."
     },
     "home": {
-      "title": "Welcome to A11y Buddy",
+      "title": "Welcome to WebLantern",
       "description1": "Launch a tool to quickly inspect the accessibility of the active page.",
       "description2": "Use Inspection to control contrast, typography, simulation, and focus path modules."
     },
@@ -364,11 +364,13 @@
     "empty": "Enable the page map to get a snapshot.",
     "capturedAt": "Snapshot at {date}",
     "none": "No element found.",
-    "addToAudit": "Add",
+    "addToLog": "Add to log",
+    "addToLogAria": "Add {label} to the log",
     "auditSummary": "Structure to verify: {label}",
     "sections": {
       "headings": "Headings",
       "landmarks": "Landmarks",
+      "forms": "Forms",
       "regions": "Regions",
       "dialogs": "Dialogs",
       "iframes": "Iframes",
@@ -377,7 +379,8 @@
   },
   "accessibleNameExplorer": {
     "empty": "Enable the explorer, then hover an element in the page.",
-    "addToAudit": "Add",
+    "addToLog": "Add to log",
+    "addToLogAria": "Add {selector} to the log",
     "auditSummary": "Accessible name to verify: {role} · {name}",
     "role": "Role",
     "name": "Name",

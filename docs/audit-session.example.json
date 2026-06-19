@@ -2,7 +2,7 @@
   "$schema": "./schemas/audit-session.schema.json",
   "id": "session-demo-portail-citoyen-2026-06-16",
   "catalog": {
-    "id": "a11y-buddy-observation-catalog-fr-ca",
+    "id": "weblantern-observation-catalog-fr-ca",
     "version": "0.1.0",
     "locale": "fr-CA"
   },

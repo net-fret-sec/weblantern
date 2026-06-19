@@ -268,6 +268,7 @@ export interface AuditSession {
 export type PageOutlineItemKind =
   | 'heading'
   | 'landmark'
+  | 'form'
   | 'region'
   | 'dialog'
   | 'iframe'
@@ -290,6 +291,7 @@ export interface PageOutlineSnapshot {
   capturedAt: string
   headings: PageOutlineItem[]
   landmarks: PageOutlineItem[]
+  forms: PageOutlineItem[]
   regions: PageOutlineItem[]
   dialogs: PageOutlineItem[]
   iframes: PageOutlineItem[]

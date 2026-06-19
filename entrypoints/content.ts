@@ -12,8 +12,8 @@ import type { ToolId } from '../shared/types'
 import { requestFocusPathHandoff } from '../tools/focus-path/index'
 import { serializeElement } from '../core/dom/utils'
 
-const PICKER_STYLE_ID = 'a11y-audit-picker-style'
-const PICKER_TARGET_CLASS = 'a11y-audit-picker-target'
+const PICKER_STYLE_ID = 'weblantern-journal-picker-style'
+const PICKER_TARGET_CLASS = 'weblantern-journal-picker-target'
 let pickerTarget: Element | null = null
 
 function ensurePickerStyle(): void {

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Accessibility Buddy",
+    "name": "WebLantern",
     "status": "Prêt"
   },
   "tritanopie-bleu": "Tritanopie (bleu-jaune)",
@@ -31,7 +31,7 @@
     "topNav": {
       "home": "Accueil",
       "inspection": "Inspection",
-      "audit": "Audit",
+      "audit": "Journal",
       "options": "Options"
     },
     "moduleStatus": {
@@ -74,9 +74,9 @@
       },
       "summaries": {
         "focus": {
-          "active": "Suivi actif · {visits} visites · {signals} signaux",
-          "history": "Historique · {visits} visites · {signals} signaux",
-          "inactive": "Inactif · aucune visite"
+          "active": "Suivi actif · {passes} passages · {signals} signaux",
+          "history": "Historique · {passes} passages · {signals} signaux",
+          "inactive": "Inactif · aucun passage"
         },
         "contrast": {
           "latest": "Dernier ratio {ratio}:1 · confiance {confidence}",
@@ -116,7 +116,7 @@
       "updateFailed": "Mise a jour de l'outil impossible sur cette page."
     },
     "home": {
-      "title": "Bienvenue dans A11y Buddy",
+      "title": "Bienvenue dans WebLantern",
       "description1": "Lancez un outil pour inspecter rapidement l'accessibilite de la page active.",
       "description2": "Utilisez Inspection pour piloter les modules de contraste, typographie, simulation et parcours focus."
     },
@@ -365,11 +365,13 @@
     "empty": "Activez la carte de la page pour obtenir un snapshot.",
     "capturedAt": "Snapshot a {date}",
     "none": "Aucun element repere.",
-    "addToAudit": "Ajouter",
+    "addToLog": "Ajouter au journal",
+    "addToLogAria": "Ajouter {label} au journal",
     "auditSummary": "Structure a verifier: {label}",
     "sections": {
       "headings": "Titres",
       "landmarks": "Landmarks",
+      "forms": "Formulaires",
       "regions": "Regions",
       "dialogs": "Dialogues",
       "iframes": "Iframes",
@@ -378,7 +380,8 @@
   },
   "accessibleNameExplorer": {
     "empty": "Activez l'explorateur puis survolez un element de la page.",
-    "addToAudit": "Ajouter",
+    "addToLog": "Ajouter au journal",
+    "addToLogAria": "Ajouter {selector} au journal",
     "auditSummary": "Nom accessible a verifier: {role} · {name}",
     "role": "Role",
     "name": "Nom",

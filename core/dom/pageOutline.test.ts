@@ -23,10 +23,12 @@ describe('page outline collection', () => {
     expect(tree[0].children?.[0].children?.[0].label).toBe('Permis')
   })
 
-  it('collects landmarks, regions, dialogs, iframes and hidden zones', () => {
+  it('collects landmarks, forms, regions, dialogs, iframes and hidden zones', () => {
     document.body.innerHTML = `
       <header>Entete</header>
       <main id="content"><h1>Titre</h1></main>
+      <form aria-label="Recherche"></form>
+      <div role="form" aria-label="Inscription"></div>
       <section aria-label="Filtres"></section>
       <div role="dialog" aria-label="Confirmation"></div>
       <iframe title="Carte" src="/map"></iframe>
@@ -37,6 +39,7 @@ describe('page outline collection', () => {
 
     expect(snapshot.title).toBe('Page test')
     expect(snapshot.landmarks.map((item) => item.label)).toContain('Entete')
+    expect(snapshot.forms.map((item) => item.label)).toEqual(['Recherche', 'Inscription'])
     expect(snapshot.regions.map((item) => item.label)).toContain('Filtres')
     expect(snapshot.dialogs.map((item) => item.label)).toContain('Confirmation')
     expect(snapshot.iframes.map((item) => item.label)).toContain('Carte')

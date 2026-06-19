@@ -4,12 +4,9 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 
 ## A faire
 
-- Stabiliser le naming produit entre `A11y Buddy`, `Accessibility Buddy` et le nom historique du depot.
-- Nettoyer les titres, le manifeste et le fallback popup avant packaging.
 - Traiter l'avertissement Firefox `data_collection_permissions`.
 - Valider manuellement Chrome/Edge sur `public/dev-playground.html`.
 - Valider manuellement Firefox sur `public/dev-playground.html`.
-- Documenter les scenarios MVP d'evaluation assistee.
 - Completer les tests cibles pour le parcours du focus.
 - Ajouter des tests cibles pour la typographie.
 - Ajouter des tests cibles pour le protocole de messages runtime.
@@ -59,6 +56,13 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Badge ajoute dans l'historique focus pour signaler les evenements declenches au pointeur.
 - Signal focus detaille ajoute dans l'historique: retour clavier, boucle clavier possible, focus par pointeur et focus programmatique, avec fallback legacy `keyboardTrapLikely`.
 - README mis a jour avec la structure produit par intention et la mitigation focus Chrome.
+- Nom public stabilise: `WebLantern`.
+- Titres HTML, manifeste, i18n et exports renommes pour WebLantern.
+- Scenarios MVP et checklist de validation manuelle ajoutes au README.
+- Onglet public `Audit` renomme `Journal` / `Log`.
+- Actions d'ajout au Journal remplacees par une icone de drapeau.
+- Carte de page enrichie avec une section Formulaires.
+- Libelles du parcours focus ajustes de visites vers passages.
 
 ## Idees / plus tard
 
@@ -86,7 +90,6 @@ Note: non traite dans la passe structure produit. Chrome et Firefox exposent sur
 - Verifier sur cas reels la sensibilite de l'heuristique `keyboard-loop` (motifs courts repetes) pour ajuster le seuil si besoin.
 - Si je clique et redémarre le parcours du focus (déjà actif), les prochaines navigations par tabulation son détectées comme un retour ou boucle possible. Il faudrait afiner notre détection ici. Premièrement, si le focus a été replacé avec un curseur/souris/touch, on oublie essentiellement tout ce qui a été fait avant comme répétition, plus de répétition systématique possible. Il faut également empêcher que le simple passage de plus sur un élément ne soit pas consdéré comme un retour/répétition si ça fait plus de 5 événements tab/shift+tab depuis le premier passage.
 - Si le mode de parcours du focus est actif lors de la saisie du focus par le panel de l'application, Interrompre le parcours du focus normal pour placer le focus sur le toggle/switch de l'outil de parcours du focus. (pas certain de cette idée, il faut mijoter)
-- Remplacer "visites" par passages/tabulations (au mieux)
 
 ### Contrastes
 

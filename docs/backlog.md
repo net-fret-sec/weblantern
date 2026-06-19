@@ -2,12 +2,10 @@
 
 ## Backlog
 
-- bouton "Ajouter" devient une icône de (red)flag pour l'ajout au journal
 - dans le mode "noms accessibles", un clic sur l'élément l'ajoute (toggle l'ajout) au constats de l'audit
-- Prise en charge deséléments focussés qui deviennent masqués. Piste de solution: marquer le conteneur qui contient le ou les éléments successifs marqués comme historique de focus mais qui ne sont pas visibles. 
+- Prise en charge des éléments focussés qui deviennent masqués. Piste de solution: marquer le conteneur qui contient le ou les éléments successifs marqués comme historique de focus mais qui ne sont pas visibles.
 - Permettre d'enregistrer une image des éléments ayant reçu le focus
-- Trouver une autre manière que la section/bouton en bas du pannel "Démarrer le parcours dans la page" pour servir de dernier élément foccussé programatiquement à l'activation du suivi. Il ne faut rien afficher du genre en bas.
-- Dans la carte de la page: formulaires
+- Trouver une autre manière que la section/bouton en bas du pannel "Démarrer le parcours dans la page" pour servir de dernier élément foccussé programatiquement à l'activation du suivi. Il ne faut rien afficher du genre en bas. Piste de solution: afficher un toast avec le message directement sur la page. Désactiver temporairement la possibilité de tabindex pour tous les éléments du paneau de l'extension. Si pas suffisant, forcer un blur() ou qqe chose du genre.
 
 ## Nice to have
 
@@ -18,9 +16,11 @@
 - Détection des faux titres: deux niveaux de hiérarchie de titre qui possèdent les mêmes propriétés visuelles (principales)
 - Dans la carte de la page: représentation visuelle mini
 
-## Bugs
+## Fait
 
-- Nomenclature: Onglet Audit -> Journal
+- bouton "Ajouter" devient une icône de (red)flag pour l'ajout au journal
+- Dans la carte de la page: formulaires
+- Nomenclature: Onglet "Audit" -> "Journal"
 
 ## À venir v2
 

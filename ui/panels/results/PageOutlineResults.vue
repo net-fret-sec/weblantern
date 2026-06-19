@@ -61,8 +61,14 @@ function itemMeta(item: PageOutlineItem): string {
         >
           <span class="font-monospace small text-body-secondary me-1">H{{ item.level }}</span>
           <span>{{ item.label }}</span>
-          <button class="btn btn-sm btn-outline-secondary py-0 ms-auto" @click="emit('addItem', item)">
-            {{ t('pageOutline.addToAudit') }}
+          <button
+            class="btn btn-sm btn-outline-secondary py-0 ms-auto"
+            type="button"
+            :aria-label="t('pageOutline.addToLogAria', { label: item.label })"
+            :title="t('pageOutline.addToLog')"
+            @click="emit('addItem', item)"
+          >
+            <i class="bi bi-flag" aria-hidden="true" />
           </button>
         </div>
       </section>
@@ -70,6 +76,7 @@ function itemMeta(item: PageOutlineItem): string {
       <section
         v-for="section in [
           { key: 'landmarks', label: t('pageOutline.sections.landmarks'), items: snapshot.landmarks },
+          { key: 'forms', label: t('pageOutline.sections.forms'), items: snapshot.forms },
           { key: 'regions', label: t('pageOutline.sections.regions'), items: snapshot.regions },
           { key: 'dialogs', label: t('pageOutline.sections.dialogs'), items: snapshot.dialogs },
           { key: 'iframes', label: t('pageOutline.sections.iframes'), items: snapshot.iframes },
@@ -85,8 +92,14 @@ function itemMeta(item: PageOutlineItem): string {
         <div v-for="item in section.items" :key="item.id" class="outline-row">
           <span>{{ item.label }}</span>
           <span v-if="itemMeta(item)" class="small text-body-secondary ms-1">{{ itemMeta(item) }}</span>
-          <button class="btn btn-sm btn-outline-secondary py-0 ms-auto" @click="emit('addItem', item)">
-            {{ t('pageOutline.addToAudit') }}
+          <button
+            class="btn btn-sm btn-outline-secondary py-0 ms-auto"
+            type="button"
+            :aria-label="t('pageOutline.addToLogAria', { label: item.label })"
+            :title="t('pageOutline.addToLog')"
+            @click="emit('addItem', item)"
+          >
+            <i class="bi bi-flag" aria-hidden="true" />
           </button>
         </div>
       </section>

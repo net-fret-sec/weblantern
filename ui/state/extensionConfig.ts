@@ -37,13 +37,14 @@ const DEFAULT_VISUAL_SIM_INTENSITY_BY_PRESET: VisualSimIntensityByPreset = {
 }
 
 export interface ExportedExtensionConfig {
-  schema: "a11y-buddy-config"
+  schema: "weblantern-config"
   version: 1
   generatedAt: string
   config: PersistedExtensionConfig
 }
 
-const STORAGE_KEY = "a11yBuddy.uiConfig.v1"
+export const EXTENSION_CONFIG_STORAGE_KEY = "weblantern.uiConfig.v1"
+export const LEGACY_EXTENSION_CONFIG_STORAGE_KEY = "a11yBuddy.uiConfig.v1"
 
 const initialConfigState: ExtensionConfigState = {
   language: "auto",
@@ -165,7 +166,7 @@ function parsePersistedConfig(raw: unknown): PersistedExtensionConfig | null {
 
 async function persistNow(message?: string): Promise<void> {
   const config = toPersistedConfig()
-  await browser.storage.local.set({ [STORAGE_KEY]: config })
+  await browser.storage.local.set({ [EXTENSION_CONFIG_STORAGE_KEY]: config })
   if (message) {
     setStatus(message)
   }
@@ -191,8 +192,13 @@ export async function hydrateExtensionConfig(): Promise<void> {
 
   hydrationPromise = (async () => {
     try {
-      const payload = await browser.storage.local.get(STORAGE_KEY)
-      const parsed = parsePersistedConfig(payload?.[STORAGE_KEY])
+      const payload = await browser.storage.local.get([
+        EXTENSION_CONFIG_STORAGE_KEY,
+        LEGACY_EXTENSION_CONFIG_STORAGE_KEY,
+      ])
+      const rawConfig =
+        payload?.[EXTENSION_CONFIG_STORAGE_KEY] ?? payload?.[LEGACY_EXTENSION_CONFIG_STORAGE_KEY]
+      const parsed = parsePersistedConfig(rawConfig)
 
       if (parsed) {
         applyPersistedConfig(parsed)
@@ -211,7 +217,7 @@ export async function hydrateExtensionConfig(): Promise<void> {
 
 export function buildConfigExportPayload(): ExportedExtensionConfig {
   return {
-    schema: "a11y-buddy-config",
+    schema: "weblantern-config",
     version: 1,
     generatedAt: new Date().toISOString(),
     config: toPersistedConfig(),

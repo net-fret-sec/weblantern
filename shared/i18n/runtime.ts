@@ -4,7 +4,8 @@ import fr from './locales/fr.json'
 export type AppLocale = 'fr' | 'en'
 export type PreferredInterfaceLanguage = 'auto' | 'fr' | 'en' | 'es' | 'de'
 
-const STORAGE_KEY = 'a11yBuddy.uiConfig.v1'
+const STORAGE_KEY = 'weblantern.uiConfig.v1'
+const LEGACY_STORAGE_KEY = 'a11yBuddy.uiConfig.v1'
 
 const catalogs: Record<AppLocale, Record<string, unknown>> = {
   fr,
@@ -38,8 +39,8 @@ export async function hydrateRuntimeLocaleFromStorage(): Promise<AppLocale> {
   }
 
   try {
-    const payload = await browser.storage.local.get(STORAGE_KEY)
-    const raw = payload?.[STORAGE_KEY]
+    const payload = await browser.storage.local.get([STORAGE_KEY, LEGACY_STORAGE_KEY])
+    const raw = payload?.[STORAGE_KEY] ?? payload?.[LEGACY_STORAGE_KEY]
     const language =
       typeof raw === 'object' &&
       raw !== null &&

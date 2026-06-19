@@ -88,14 +88,12 @@ export function collectPageOutline(): PageOutlineSnapshot {
     'header',
     'footer',
     'aside',
-    'form',
     '[role="banner"]',
     '[role="navigation"]',
     '[role="main"]',
     '[role="contentinfo"]',
     '[role="complementary"]',
     '[role="search"]',
-    '[role="form"]',
   ].join(',')
 
   const regionSelector = [
@@ -128,6 +126,9 @@ export function collectPageOutline(): PageOutlineSnapshot {
     headings: collectHeadingTree(document),
     landmarks: Array.from(document.querySelectorAll(landmarkSelector)).map((el) =>
       itemFromElement(el, 'landmark', el.tagName.toLowerCase()),
+    ),
+    forms: Array.from(document.querySelectorAll('form, [role="form"]')).map((el) =>
+      itemFromElement(el, 'form', el.tagName.toLowerCase()),
     ),
     regions: Array.from(document.querySelectorAll(regionSelector)).map((el) =>
       itemFromElement(el, 'region', el.tagName.toLowerCase()),

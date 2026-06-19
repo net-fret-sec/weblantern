@@ -3,7 +3,9 @@ import {
   createAuditEntry,
   createDefaultAuditSession,
   ensureTargetForPage,
+  LEGACY_AUDIT_STORAGE_KEY,
   normalizeAuditSession,
+  AUDIT_STORAGE_KEY,
   type AuditEntryDraft,
 } from './auditSession'
 import type { SerializedElement } from '../../shared/types'
@@ -21,6 +23,17 @@ describe('audit session state helpers', () => {
       label: 'Connexion',
       url: 'https://example.test/connexion',
     })
+  })
+
+  it('uses the WebLantern catalog id for new sessions', () => {
+    const session = createDefaultAuditSession()
+
+    expect(session.catalog.id).toBe('weblantern-observation-catalog-fr-ca')
+  })
+
+  it('exposes distinct current and legacy storage keys', () => {
+    expect(AUDIT_STORAGE_KEY).toBe('weblantern.auditSession.v1')
+    expect(LEGACY_AUDIT_STORAGE_KEY).toBe('a11yBuddy.auditSession.v1')
   })
 
   it('normalizes legacy entries by deriving a summary from observationId', () => {

@@ -10,7 +10,8 @@ import type {
   SerializedElement,
 } from '../../shared/types'
 
-export const AUDIT_STORAGE_KEY = 'a11yBuddy.auditSession.v1'
+export const AUDIT_STORAGE_KEY = 'weblantern.auditSession.v1'
+export const LEGACY_AUDIT_STORAGE_KEY = 'a11yBuddy.auditSession.v1'
 
 export interface ActiveAuditPage {
   url: string
@@ -63,7 +64,7 @@ export function createDefaultAuditSession(page?: ActiveAuditPage): AuditSession 
     $schema: './schemas/audit-session.schema.json',
     id: makeAuditId('session', targetTitle),
     catalog: {
-      id: 'a11y-buddy-observation-catalog-fr-ca',
+      id: 'weblantern-observation-catalog-fr-ca',
       version: '0.1.0',
       locale: 'fr-CA',
     },
@@ -343,8 +344,9 @@ export async function hydrateAuditSession(): Promise<void> {
     const page = await getActivePage()
     const fallback = createDefaultAuditSession(page)
     try {
-      const payload = await browser.storage.local.get(AUDIT_STORAGE_KEY)
-      replaceSession(normalizeAuditSession(payload?.[AUDIT_STORAGE_KEY], fallback))
+      const payload = await browser.storage.local.get([AUDIT_STORAGE_KEY, LEGACY_AUDIT_STORAGE_KEY])
+      const storedSession = payload?.[AUDIT_STORAGE_KEY] ?? payload?.[LEGACY_AUDIT_STORAGE_KEY]
+      replaceSession(normalizeAuditSession(storedSession, fallback))
     } catch {
       replaceSession(fallback)
     } finally {

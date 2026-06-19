@@ -48,7 +48,7 @@ export async function downloadContrastExport(results: AnalysisResult[]): Promise
     results: stripPreviews(results),
   }
   triggerDownload(
-    `a11y-contrast-${dateSlug()}.json`,
+    `weblantern-contrast-${dateSlug()}.json`,
     JSON.stringify(envelope, null, 2),
   )
 }
@@ -63,7 +63,7 @@ export async function downloadTypographyExport(results: AnalysisResult[]): Promi
     results,
   }
   triggerDownload(
-    `a11y-typography-${dateSlug()}.json`,
+    `weblantern-typography-${dateSlug()}.json`,
     JSON.stringify(envelope, null, 2),
   )
 }
@@ -84,7 +84,7 @@ export async function downloadFocusPathExport(
     results: records,
   }
   triggerDownload(
-    `a11y-focus-path-${dateSlug()}.json`,
+    `weblantern-focus-path-${dateSlug()}.json`,
     JSON.stringify(envelope, null, 2),
   )
 }

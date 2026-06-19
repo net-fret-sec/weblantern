@@ -1,10 +1,10 @@
 {
   "$schema": "./schemas/observation-catalog.schema.json",
-  "id": "a11y-buddy-observation-catalog-fr-ca",
+  "id": "weblantern-observation-catalog-fr-ca",
   "version": "0.1.0",
   "locale": "fr-CA",
   "status": "draft",
-  "title": "Catalogue d’observations guidées — A11y Buddy",
+  "title": "Catalogue d’observations guidées — WebLantern",
   "description": "Catalogue orienté vers les phénomènes à observer et les principes à comprendre. Les références normatives sont secondaires, indicatives et non exhaustives.",
   "source": {
     "file": "checklist.json",

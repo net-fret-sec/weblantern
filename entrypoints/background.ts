@@ -53,7 +53,7 @@ export default defineBackground(() => {
   }
 
   openDevPlaygroundOnce().catch((error) => {
-    console.warn('[aide-a11y] Impossible d\'ouvrir la page de test dev', error)
+    console.warn('[weblantern] Impossible d\'ouvrir la page de test dev', error)
   })
 
   // Si l'API side panel est disponible, en faire le comportement par défaut au clic.
@@ -67,7 +67,7 @@ export default defineBackground(() => {
     chrome.sidePanel
       .setPanelBehavior({ openPanelOnActionClick: true })
       .catch((error) => {
-        console.warn('[aide-a11y] Impossible de configurer le side panel par defaut', error)
+        console.warn('[weblantern] Impossible de configurer le side panel par defaut', error)
       })
   }
 
@@ -77,7 +77,7 @@ export default defineBackground(() => {
       browser.browserAction.setPopup({ popup: '' })
     }
     catch (error) {
-      console.warn('[aide-a11y] Impossible de desactiver le popup Firefox', error)
+      console.warn('[weblantern] Impossible de desactiver le popup Firefox', error)
     }
   }
 
@@ -101,7 +101,7 @@ export default defineBackground(() => {
       firefoxBrowser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
     }
     catch (error) {
-      console.warn('[aide-a11y] Impossible de configurer sidePanel Firefox', error)
+      console.warn('[weblantern] Impossible de configurer sidePanel Firefox', error)
     }
   }
 
@@ -146,7 +146,7 @@ export default defineBackground(() => {
         await firefoxBrowser.sidebarAction?.open?.(details)
       }
       catch (error) {
-        console.warn('[aide-a11y] Impossible de basculer le panneau lateral Firefox', error)
+        console.warn('[weblantern] Impossible de basculer le panneau lateral Firefox', error)
       }
     }
 

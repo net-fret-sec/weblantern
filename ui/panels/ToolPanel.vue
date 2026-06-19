@@ -333,7 +333,7 @@ function triggerConfigImport(): void {
 
 function exportConfigFile(): void {
   const payload = buildConfigExportPayload()
-  const fileName = `a11y-buddy.config.${new Date().toISOString().slice(0, 10)}.json`
+  const fileName = `weblantern.config.${new Date().toISOString().slice(0, 10)}.json`
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })
   const url = URL.createObjectURL(blob)
 
@@ -708,7 +708,7 @@ async function handleUpdate(
     clearModuleError(id)
     toolActionError.value = null
   } catch (err) {
-    console.warn("[a11y-buddy] Impossible d'envoyer UPDATE_TOOL", err)
+    console.warn("[weblantern] Impossible d'envoyer UPDATE_TOOL", err)
     const message = t("toolPanel.errors.updateFailed")
     toolActionError.value = message
     setModuleError(id, message)
@@ -863,14 +863,14 @@ const focusStatus = computed<ModuleStatus>(() => {
 const focusSummary = computed<string>(() => {
   if (focusPathActive.value) {
     return t("toolPanel.inspection.summaries.focus.active", {
-      visits: focusEvents.value.length,
+      passes: focusEvents.value.length,
       signals: focusSignals.value,
     })
   }
 
   if (focusEvents.value.length > 0) {
     return t("toolPanel.inspection.summaries.focus.history", {
-      visits: focusEvents.value.length,
+      passes: focusEvents.value.length,
       signals: focusSignals.value,
     })
   }

@@ -25,8 +25,14 @@ const { t } = useI18n()
           <div class="fw-semibold">{{ inspection.element.selector }}</div>
           <div class="text-body-secondary">{{ inspection.element.tagName }}</div>
         </div>
-        <button class="btn btn-sm btn-outline-secondary py-0" @click="emit('addInspection', inspection)">
-          {{ t('accessibleNameExplorer.addToAudit') }}
+        <button
+          class="btn btn-sm btn-outline-secondary py-0"
+          type="button"
+          :aria-label="t('accessibleNameExplorer.addToLogAria', { selector: inspection.element.selector })"
+          :title="t('accessibleNameExplorer.addToLog')"
+          @click="emit('addInspection', inspection)"
+        >
+          <i class="bi bi-flag" aria-hidden="true" />
         </button>
       </div>
 

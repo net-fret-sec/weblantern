@@ -1,4 +1,4 @@
-# Modèle de checklist guidée pour A11y Buddy
+# Modèle de checklist guidée pour WebLantern
 
 Ce dossier transforme la checklist d’origine en un système composé de deux couches :
 
@@ -7,6 +7,7 @@ Ce dossier transforme la checklist d’origine en un système composé de deux c
 
 ## Fichiers
 
+- `design.md` : document de design officiel de la solution, incluant vision, architecture, fonctionnalites, limites et feuille de route;
 - `observation-catalog.fr-CA.json` : catalogue complet des questions, intentions, méthodes d’examen et signes à surveiller;
 - `audit-session.example.json` : exemple d’une session liée au catalogue;
 - `schemas/observation-catalog.schema.json` : schéma JSON du catalogue;
@@ -32,7 +33,7 @@ Le champ principal est une question d’observation (`question`), et non un verd
 - `howToCheck` propose une démarche humaine;
 - `warningSigns` décrit des indices, pas des erreurs automatiquement confirmées;
 - `reviewType` distingue les examens manuels, assistés et mixtes;
-- `toolSupport.available` pointe vers les outils déjà présents dans A11y Buddy;
+- `toolSupport.available` pointe vers les outils déjà présents dans WebLantern;
 - `toolSupport.candidates` suggère des outils futurs;
 - `references` demeure secondaire, indicative et non exhaustive.
 
@@ -59,4 +60,4 @@ Cette gradation évite le modèle binaire « conforme / non conforme » et laiss
 
 ## Remarque
 
-Le catalogue contient 62 observations. Les 59 intentions du fichier source sont toutes représentées; trois observations supplémentaires développent la robustesse typographique et la réduction du mouvement, déjà implicites dans la source et dans les outils actuels d’A11y Buddy.
+Le catalogue contient 62 observations. Les 59 intentions du fichier source sont toutes représentées; trois observations supplémentaires développent la robustesse typographique et la réduction du mouvement, déjà implicites dans la source et dans les outils actuels de WebLantern.

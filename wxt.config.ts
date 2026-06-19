@@ -17,7 +17,7 @@ export default defineConfig({
     },
   },
   manifest: {
-    name: 'A11y Buddy',
+    name: 'WebLantern',
     description: "Outil d'assistance à l'évaluation humaine de l'accessibilité web",
     version: '0.1.0',
     icons: {
@@ -40,7 +40,7 @@ export default defineConfig({
           default: 'Alt+Shift+A',
           mac: 'Command+Shift+A',
         },
-        description: 'Ouvrir ou basculer le panneau A11y Buddy',
+        description: 'Ouvrir ou basculer le panneau WebLantern',
       },
     },
     permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],

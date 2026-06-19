@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/a11y-buddy/observation-catalog.schema.json",
-  "title": "A11y Buddy observation catalog",
+  "$id": "https://example.invalid/weblantern/observation-catalog.schema.json",
+  "title": "WebLantern observation catalog",
   "type": "object",
   "required": [
     "id",
