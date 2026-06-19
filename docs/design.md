@@ -276,6 +276,54 @@ d'observations et des sessions d'audit. Le catalogue `fr-CA` contient les
 questions, intentions, methodes d'examen, signes a surveiller et liens avec les
 outils actuels ou futurs.
 
+### Catalogue d'observations
+
+Le catalogue transforme la checklist d'origine en un systeme compose de deux
+couches:
+
+- un catalogue reutilisable d'observations;
+- des sessions d'evaluation qui enregistrent les constats, leur portee et les
+  preuves.
+
+Les fichiers de reference sont:
+
+- `docs/observation-catalog.fr-CA.json`: catalogue complet des questions,
+  intentions, methodes d'examen et signes a surveiller;
+- `docs/audit-session.example.json`: exemple de session liee au catalogue;
+- `docs/schemas/observation-catalog.schema.json`: schema JSON du catalogue;
+- `docs/schemas/audit-session.schema.json`: schema JSON des sessions.
+
+Les observations sont classees selon les cinq capacites decrites plus haut:
+S'orienter, Percevoir, Comprendre, Interagir et Resister aux variations. La
+structure conserve aussi une trace de la categorie et de la position dans le
+fichier d'origine avec `source.group` et `source.index`.
+
+Le champ principal est une question d'observation (`question`), pas un verdict
+de conformite:
+
+- `intent` explique pourquoi le phenomene importe;
+- `howToCheck` propose une demarche humaine;
+- `warningSigns` decrit des indices, pas des erreurs automatiquement
+  confirmees;
+- `reviewType` distingue les examens manuels, assistes et mixtes;
+- `toolSupport.available` pointe vers les outils deja presents dans
+  WebLantern;
+- `toolSupport.candidates` suggere des outils futurs;
+- `references` demeure secondaire, indicative et non exhaustive.
+
+Certaines formulations de la checklist d'origine ont ete corrigees afin de ne
+pas presenter une technique particuliere comme une obligation universelle. Par
+exemple, il n'y a pas de taille minimale universelle de `16px`, un SVG
+significatif n'exige pas toujours exactement `role="img"` et `aria-label`, une
+description complexe ne repose pas necessairement sur `aria-describedby`, un
+champ obligatoire ne doit pas etre `disabled`, et le demarrage automatique est
+evalue selon son impact et la possibilite de le controler.
+
+Le catalogue contient 62 observations. Les 59 intentions du fichier source sont
+toutes representees; trois observations supplementaires developpent la
+robustesse typographique et la reduction du mouvement, deja implicites dans la
+source et dans les outils actuels de WebLantern.
+
 ## Niveau d'avancement
 
 Le projet est en phase de reprise, stabilisation et structuration MVP. Les
@@ -283,7 +331,8 @@ bases techniques sont en place:
 
 - extension fonctionnelle;
 - panneau lateral/popup;
-- cinq familles d'outils d'inspection;
+- modules d'inspection pour le focus, les contrastes, la structure de page, les
+  noms accessibles, la typographie et les simulations visuelles;
 - Journal local;
 - exports JSON;
 - schemas de donnees;

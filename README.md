@@ -2,7 +2,7 @@
 
 Extension de navigateur pour assister l'evaluation humaine de l'accessibilite de sites et applications web.
 
-Le projet est actuellement en phase de reprise et de stabilisation. Le nom public retenu est `WebLantern`; le nom historique du depot reste seulement un detail technique local. Ce README sert d'abord de documentation de reprise pour le developpement; il ne remplace pas encore une documentation utilisateur finale ou une fiche de publication marketplace.
+WebLantern est en phase de reprise et de stabilisation. Le nom public retenu est `WebLantern`; le nom historique du depot reste seulement un detail technique local. Ce README est la porte d'entree unique du depot. Les decisions produit et les details methodologiques vivent dans [docs/design.md](docs/design.md), le suivi de travail dans [backlog.md](backlog.md), et l'historique dans [changelog.md](changelog.md).
 
 ## Etat actuel
 
@@ -11,12 +11,7 @@ Le projet est actuellement en phase de reprise et de stabilisation. Le nom publi
 - Navigateurs cibles:
   - Chrome / Edge: Manifest V3 avec Side Panel API
   - Firefox: build MV2 avec sidebar/popup fallback
-- Validation connue apres le commit `12ace3c reprise`:
-  - `pnpm compile`
-  - `pnpm test`
-  - `pnpm build`
-  - `pnpm build:firefox`
-- Validation recente de la passe de stabilisation en cours:
+- Validation recente:
   - `pnpm compile`
   - `pnpm test`
   - `pnpm build`
@@ -27,22 +22,32 @@ Note Firefox: le build signale que les nouvelles extensions Firefox doivent decl
 
 ## Intention produit
 
-WebLantern n'est pas pense comme un outil qui remplace le jugement d'une personne evaluatrice. L'objectif est d'assister une evaluation humaine en rendant plus visibles certains signaux, en accelerant les tests repetitifs et en donnant des supports d'experimentation.
+WebLantern n'est pas pense comme un outil qui remplace le jugement d'une personne evaluatrice. Il rend certains signaux plus visibles, accelere des tests repetitifs, soutient l'experimentation et garde des preuves exportables.
 
-La vue Inspection est maintenant organisee par intention:
+La vue Inspection est organisee par intention:
 
-- Validations: signaux plus factuels a verifier pendant l'evaluation, par exemple parcours focus et contrastes.
-- Remediations / experimentations: ajustements temporaires pour explorer des pistes de correction, par exemple les tests typographiques.
-- Simulations: approximations pedagogiques pour soutenir la discussion, sans pretendre produire une validation normative.
+- **Validations**: signaux factuels a verifier pendant l'evaluation, par exemple parcours focus, contrastes, carte de page et noms accessibles.
+- **Remediations / experimentations**: ajustements temporaires pour explorer des pistes de correction, par exemple les tests typographiques.
+- **Simulations**: approximations pedagogiques pour soutenir la discussion, sans pretendre produire une validation normative.
 
-Certains modules peuvent appartenir a plusieurs intentions. Le parcours focus, par exemple, releve a la fois de la validation (ordre, visibilite, retours/boucles possibles) et de futures experimentations de recettes CSS.
-
-## Outils disponibles
+## Fonctionnalites disponibles
 
 - Parcours du focus: suivi des deplacements de focus, marqueurs visuels, signaux de focus invisible, element hors viewport, retour clavier, boucle clavier possible, focus par pointeur, focus programmatique et source de l'evenement.
 - Inspecteur de contrastes: inspection au clic, ratio WCAG, gestion de transparence, capture de zone, palette rendue, export JSON.
-- Typographie: simulation de taille, interlignage, espacements, largeur de ligne, police alternative, suppression de justification et detection de debordements.
+- Carte de page: titres, landmarks, regions, dialogues, iframes, zones masquees et formulaires.
+- Explorateur de noms accessibles: role, nom, description et sources candidates pour l'element inspecte.
+- Typographie: taille, interlignage, espacements, largeur de ligne, police alternative, suppression de justification et detection de debordements.
 - Simulations visuelles: niveaux de gris, contraste reduit, flou, tunnel de vision, flou peripherique, eblouissement, corps flottants, protanopie, deuteranopie et tritanopie.
+- Journal: constats locaux avec cible, selecteur, notes, reference WCAG optionnelle, impact, capture visible et export JSON.
+
+## Documentation de reference
+
+- [docs/design.md](docs/design.md): design officiel, vision produit, architecture, limites, modele documentaire, MVP stable et feuille de route.
+- [docs/observation-catalog.fr-CA.json](docs/observation-catalog.fr-CA.json): catalogue d'observations francais canadien.
+- [docs/audit-session.example.json](docs/audit-session.example.json): exemple de session d'audit.
+- [docs/schemas/](docs/schemas): schemas JSON du catalogue et des sessions.
+- [backlog.md](backlog.md): priorites, bugs, idees et suivi de stabilisation.
+- [changelog.md](changelog.md): changements notables.
 
 ## Architecture
 
@@ -50,10 +55,10 @@ Certains modules peuvent appartenir a plusieurs intentions. Le parcours focus, p
   - `background.ts`: capture d'onglet visible, side panel/sidebar, relais de messages.
   - `content.ts`: registre les outils dans la page et traite les commandes de l'UI.
   - `popup/` et `sidepanel/`: interfaces Vue chargees par le navigateur.
-- `tools/`: modules activables dans la page (`focus-path`, `contrast-inspector`, `typography`, `visual-sim`).
-- `core/`: logique reutilisable proche du domaine, notamment couleur/contraste, focus et utilitaires DOM.
+- `tools/`: modules activables dans la page (`focus-path`, `contrast-inspector`, `page-outline`, `accessible-name-explorer`, `typography`, `visual-sim`).
+- `core/`: logique reutilisable proche du domaine, notamment couleur/contraste, focus, DOM et noms accessibles.
 - `shared/`: types communs, protocole de messages runtime et i18n.
-- `ui/`: composants Vue, panneau principal, resultats, options et etat de configuration.
+- `ui/`: composants Vue, panneau principal, resultats, options, Journal et etat de configuration.
 - `public/dev-playground.html`: page de test locale pour valider les comportements des outils.
 
 ## Developpement
@@ -76,21 +81,11 @@ Lancer en developpement Firefox avec un profil dedie:
 pnpm dev:firefox
 ```
 
-Compiler les types:
+Compiler, tester et construire:
 
 ```bash
 pnpm compile
-```
-
-Executer les tests:
-
-```bash
 pnpm test
-```
-
-Construire l'extension:
-
-```bash
 pnpm build
 pnpm build:firefox
 ```
@@ -102,32 +97,7 @@ pnpm zip
 pnpm zip:firefox
 ```
 
-## Comportement UI
-
-Quand le navigateur expose l'API Side Panel, le clic sur l'action de l'extension ouvre le panneau lateral. Quand cette API n'est pas disponible, l'extension conserve le popup comme fallback. Sur Firefox, le projet tente aussi d'utiliser la sidebar lorsque l'API compatible est disponible.
-
-Le panneau principal contient actuellement:
-
-- une vue d'accueil;
-- une vue d'inspection structuree par intentions avec modules activables et repliables;
-- une vue Journal;
-- une vue de configuration;
-- la persistance locale de la configuration;
-- l'import/export de configuration;
-- l'i18n francais/anglais;
-- l'export JSON des resultats de contraste;
-- l'export JSON de la session du Journal;
-- l'export JSON de l'historique du parcours focus.
-
-## Scenarios MVP d'evaluation assistee
-
-- Demarrer une inspection sur une page web classique et ouvrir les modules de validation utiles.
-- Parcourir le focus au clavier, observer les signaux importants et exporter l'historique au besoin.
-- Inspecter une structure de page, un contraste ou un nom accessible, puis ajouter l'element pertinent au Journal.
-- Completer un constat avec selecteur, note, reference WCAG optionnelle, capture visible et impact.
-- Exporter la session du Journal en JSON pour conserver ou partager les constats.
-
-## Checklist de validation manuelle
+## Validation manuelle MVP
 
 Sur `public/dev-playground.html`, valider sous Chrome/Edge puis Firefox:
 
@@ -141,26 +111,6 @@ Sur `public/dev-playground.html`, valider sous Chrome/Edge puis Firefox:
 
 ### Parcours focus et Chrome
 
-Firefox permet actuellement un comportement plus direct: quand le suivi du parcours focus est active, le focus peut etre place immediatement dans la page.
-
-Chrome, avec son Side Panel, isole davantage le focus clavier entre l'UI de l'extension et le contenu web. Le content script peut preparer et focaliser un candidat dans le DOM de la page, mais Chrome ne garantit pas que le clavier quitte aussitot le side panel.
-
-La mitigation actuelle sous Chrome est volontairement prudente:
-
-- preparer la cible initiale dans la page;
-- garder le panneau visible pour conserver le journal d'observation;
-- placer le focus sur un bouton final stable dans la vue Inspection;
-- laisser le prochain `Tab` quitter naturellement le panneau;
-- mentionner `Ctrl+F6` comme raccourci Chrome possible pour passer plus vite au contenu web.
+Chrome, avec son Side Panel, isole davantage le focus clavier entre l'UI de l'extension et le contenu web. La mitigation actuelle prepare une cible dans la page, garde le panneau visible pour conserver le journal d'observation, place le focus sur un bouton final stable dans la vue Inspection, puis laisse le prochain `Tab` quitter naturellement le panneau. `Ctrl+F6` est mentionne comme raccourci Chrome possible.
 
 Cette approche evite de capturer `Tab`, car une interception fragile peut creer une trappe clavier dans l'extension.
-
-## Notes de stabilisation
-
-- La publication n'est pas finalisee.
-- Le naming produit est uniformise autour de `WebLantern`.
-- Les titres/manifeste/popup doivent etre relus avant packaging.
-- Le build Firefox doit etre valide avec les exigences recentes de declaration de collecte de donnees.
-- Les tests automatises couvrent deja des morceaux du contraste, des simulations visuelles et du parcours focus; il manque encore des tests cibles sur la typographie, les messages runtime, les flux UI critiques et les heuristiques focus plus fines.
-- Une validation manuelle Chrome et Firefox sur `public/dev-playground.html` reste necessaire avant de considerer le MVP stable.
-- Le signal focus detaille est desormais prioritaire dans l'UI (retour clavier, boucle clavier possible, pointeur, programmatique). `keyboardTrapLikely` reste present comme indicateur legacy derive pour compatibilite export/UI.

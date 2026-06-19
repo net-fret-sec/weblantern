@@ -1,39 +1,77 @@
 # Backlog
 
-Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent etre deplaces entre sections au fil du travail, sans formalisme lourd.
+Suivi de reprise et de stabilisation de WebLantern. Ce fichier est le backlog canonique du depot; les decisions produit durables doivent plutot aller dans `docs/design.md`.
 
-## A faire
+## En cours
+
+- Stabiliser le parcours focus et l'ergonomie de la vue Inspection.
+
+## Priorite MVP
 
 - Traiter l'avertissement Firefox `data_collection_permissions`.
 - Valider manuellement Chrome/Edge sur `public/dev-playground.html`.
 - Valider manuellement Firefox sur `public/dev-playground.html`.
+- Valider le bouton final de sortie du panneau sous Chrome et Firefox.
 - Completer les tests cibles pour le parcours du focus.
 - Ajouter des tests cibles pour la typographie.
 - Ajouter des tests cibles pour le protocole de messages runtime.
 - Ajouter des tests cibles pour les flux UI critiques.
-- Valider manuellement le bouton final de sortie du panneau sous Chrome et Firefox.
-- Documenter les limites du handoff focus sous Chrome et la recommandation `Ctrl+F6`.
-- Les tests doivent être affichés exclusivement (onglets?) Un seul outil de validation peut être affiché et actif à la fois.
-- Les remediations/experimentations/simulations peuvent, elles, être combinés en tout temps. Ce sont des overrides temporaires
-- Important: raccourcis clavier pour l'essentiel des fonctions. Idéalement qui évitent les collisions entre fonctionnalité/module/mode. Bien documenté et présenté dans l'application.
+- Dans le mode noms accessibles, permettre qu'un clic sur l'element ajoute ou retire le constat du Journal.
 
-## Nice to have
+## Decisions produit a trancher
 
-- Possibilité de tester live toutes les fontes dispo via Google fonts
-- Dans le parcours du focus, indiquer, représenter les cibles hors vue de manière distincte. Ex:. Si pas visible, pastille en forme de nuage
-- Parcours focus, capture visuelle pour l'historique des cibles qui peut disparaitre (display:none, mais dont il faudrait préserver la trace)
-- diagrame en graphe?
-- Module qui analyse les raccourcis clavier implémentés live?
+- Determiner si les outils de validation doivent etre affiches exclusivement, par exemple avec des onglets ou un seul outil actif a la fois.
+- Confirmer que les remediations, experimentations et simulations peuvent etre combinees librement comme overrides temporaires.
+- Definir les raccourcis clavier essentiels, en evitant les collisions entre fonctionnalites, modules et modes, puis les presenter clairement dans l'application.
+- Decider si le positionnement du panneau doit etre normalise entre Chrome/Edge et Firefox. Chrome et Firefox exposent surtout ce choix via l'UI ou la disposition du navigateur; a garder comme decision produit avant d'ajouter une logique specifique.
+- Revoir la strategie de demarrage du parcours focus pour eviter un bouton final visible dans le panneau. Piste: afficher une instruction dans la page, retirer temporairement les elements focusables du panneau, ou explorer un `blur()` controle.
 
-## En cours
+## Bugs et dettes
 
-- Stabilisation du parcours focus et de l'ergonomie du panneau Inspection.
+### Parcours focus
+
+- Raffiner l'heuristique de focus visible avec des cas reels apres validation manuelle.
+- Verifier sur cas reels la sensibilite de l'heuristique `keyboard-loop` pour ajuster le seuil si besoin.
+- Quand le parcours focus est redemarre apres un clic, eviter que les prochaines tabulations soient automatiquement detectees comme retour ou boucle possible. Si le focus a ete replace par pointeur ou tactile, oublier l'historique de repetition precedent. Eviter aussi qu'un simple nouveau passage soit considere comme repetition apres plus de 5 evenements `Tab` ou `Shift+Tab` depuis le premier passage.
+- Mieux prendre en charge les elements focuses qui deviennent masques. Piste: marquer le conteneur qui contient les elements successifs marques dans l'historique mais qui ne sont plus visibles.
+- Enregistrer une image des elements ayant recu le focus, surtout pour les cibles qui peuvent disparaitre.
+- Representer les cibles hors vue de maniere distincte dans le parcours focus.
+- Explorer une representation en graphe du parcours focus.
+- Si le mode parcours focus est actif lors de la saisie du focus par le panneau, evaluer s'il faut interrompre le parcours normal pour replacer le focus sur le toggle de l'outil.
+
+### Simulations
+
+- Ajouter des options de simulation comme contraste, luminosite et gamma.
+- Ajouter un eblouissement anime lent.
+- Pour le flou peripherique et la vision tunnel, utiliser un composant de range a deux marqueurs pour controler le debut et la fin de la transition radiale. Garder un slider d'opacite pour la vision tunnel et un slider d'intensite pour le flou peripherique.
+
+## Plus tard
+
+- Tester live des fontes disponibles via Google Fonts.
+- Ajouter un module d'analyse des raccourcis clavier implementes dans la page inspectee.
+- Ajouter de l'OCR pour detecter, dans les bonnes conditions, du texte contenu dans les images.
+- Detecter l'utilisation inutile de balises imbriquees, surtout pour les elements structurants.
+- Capturer systematiquement les elements traites lorsque c'est pertinent.
+- Permettre de plier et de deplier la carte de page.
+- Detecter les faux titres par comparaison de proprietes visuelles.
+- Ajouter une mini-representation visuelle dans la carte de page.
+- Rediger un guide utilisateur court pour les audits.
+- Preparer une documentation de publication marketplace.
+- Ajouter des captures d'ecran au README seulement quand l'interface sera assez stable.
+
+## Vision v2
+
+- Module complet de validation des formulaires, avec feedback et captures.
+- Module texte avance, avec substitutions plus ciblees et terrain de jeu interactif.
+- Journal enrichi ou chaque constat peut avoir une ou plusieurs preuves.
+- Selection directe de la cible depuis les constats du Journal.
 
 ## Fait
 
 - Base WXT/Vue/TypeScript en place.
 - Panneau lateral/popup et compatibilite Firefox sidebar amorces.
 - Modules initiaux disponibles: parcours du focus, contrastes, typographie et simulations visuelles.
+- Carte de page et explorateur de noms accessibles integres a la vue Inspection.
 - i18n francais/anglais en place.
 - Persistance locale de la configuration en place.
 - Export JSON des resultats de contraste en place.
@@ -55,7 +93,6 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Footer d'Inspection stabilise pour garder le bouton de sortie visible et focusable comme derniere action du panneau.
 - Badge ajoute dans l'historique focus pour signaler les evenements declenches au pointeur.
 - Signal focus detaille ajoute dans l'historique: retour clavier, boucle clavier possible, focus par pointeur et focus programmatique, avec fallback legacy `keyboardTrapLikely`.
-- README mis a jour avec la structure produit par intention et la mitigation focus Chrome.
 - Nom public stabilise: `WebLantern`.
 - Titres HTML, manifeste, i18n et exports renommes pour WebLantern.
 - Scenarios MVP et checklist de validation manuelle ajoutes au README.
@@ -63,41 +100,4 @@ Suivi simple de la reprise et de la stabilisation du projet. Les items peuvent e
 - Actions d'ajout au Journal remplacees par une icone de drapeau.
 - Carte de page enrichie avec une section Formulaires.
 - Libelles du parcours focus ajustes de visites vers passages.
-
-## Idees / plus tard
-
-- Enrichir le README avec captures d'ecran.
-- Rediger un guide utilisateur court pour les audits.
-- Ajouter une checklist de validation manuelle par navigateur.
-- Preparer une documentation de publication marketplace.
-- Clarifier les limites methodologiques des simulations visuelles et de l'inspection automatique.
-- Approfondir la structure produit des outils sans forcer un outil a vivre dans une seule categorie:
-  - Texte/polices: validations factuelles (normes, debordements, lisibilite mesurable) et experimentations de recettes typographiques.
-  - Focus: validations factuelles (ordre, visibilite, pieges possibles) et experimentations de recettes CSS eprouvees pour ameliorer les indicateurs.
-  - Simulations visuelles: approximations subjectives/pedagogiques, a presenter comme support de discussion.
-
-## Bugs
-
-### Général
-
-Je constate que le panel de l'extension s'affiche par défaut à droite dans Chrome et à gauche dans Firefox. Est-ce que c'est possible (ou souhaitable) de normaliser?
-
-Note: non traite dans la passe structure produit. Chrome et Firefox exposent surtout ce choix via l'UI ou la disposition du navigateur; a garder comme decision produit avant d'ajouter une logique specifique.
-
-### Parcours focus
-
-- Raffiner l'heuristique de focus visible avec des cas reels apres validation manuelle.
-- Verifier sur cas reels la sensibilite de l'heuristique `keyboard-loop` (motifs courts repetes) pour ajuster le seuil si besoin.
-- Si je clique et redémarre le parcours du focus (déjà actif), les prochaines navigations par tabulation son détectées comme un retour ou boucle possible. Il faudrait afiner notre détection ici. Premièrement, si le focus a été replacé avec un curseur/souris/touch, on oublie essentiellement tout ce qui a été fait avant comme répétition, plus de répétition systématique possible. Il faut également empêcher que le simple passage de plus sur un élément ne soit pas consdéré comme un retour/répétition si ça fait plus de 5 événements tab/shift+tab depuis le premier passage.
-- Si le mode de parcours du focus est actif lors de la saisie du focus par le panel de l'application, Interrompre le parcours du focus normal pour placer le focus sur le toggle/switch de l'outil de parcours du focus. (pas certain de cette idée, il faut mijoter)
-
-### Contrastes
-
-- x
-
-### Simulation
-
-- Options des simulations?
-  - Contraste, luminosité, gamma
-- Éblouissement animé (lent)
-- Pour les options de flou périphérique et de vision tunnel, utiliser un composant de range plutôt qu'un slider seul. Les deux marqueurs déterminent le début et la fin de la transition de l'effet radial. On conserve un slider pour l'opacité dans le cas de la vision tunel et un pour l'intensité pour le flou périphérique.
+- Documentation consolidee: un seul README, un seul backlog, et principes du catalogue deplaces dans le design.

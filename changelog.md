@@ -35,6 +35,7 @@ Format leger inspire de Keep a Changelog. Ce fichier documente l'evolution du pr
 - Documentation de reprise en cours.
 - Backlog de stabilisation ajoute a la racine.
 - Suivi des changements ajoute a la racine.
+- Consolide la documentation texte: un seul README, un seul backlog, et principes du catalogue deplaces dans le design officiel.
 
 ## 0.1.0 - reprise documentaire
 
