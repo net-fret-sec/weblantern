@@ -2066,28 +2066,6 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <footer v-if="activeView === 'inspection'" class="panel-exit-footer px-3 py-2">
-      <button
-        ref="pageHandoffButton"
-        type="button"
-        class="btn btn-primary w-100"
-        aria-describedby="panel-exit-help"
-        @click="startFocusPathFromPanelExit"
-      >
-        {{
-          focusPathActive
-            ? t("toolPanel.focus.panelExit.continue")
-            : t("toolPanel.focus.panelExit.start")
-        }}
-      </button>
-      <p id="panel-exit-help" class="panel-exit-help mb-0 mt-1">
-        {{
-          isChromeBuild
-            ? t("toolPanel.focus.panelExit.chromeHelp")
-            : t("toolPanel.focus.panelExit.defaultHelp")
-        }}
-      </p>
-    </footer>
   </div>
 </template>
 
