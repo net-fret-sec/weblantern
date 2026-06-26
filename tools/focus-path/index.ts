@@ -31,6 +31,7 @@ interface MarkerEntry {
   selector: string
   marker: HTMLDivElement
   target: HTMLElement | null
+  lastRect: DOMRectLike | null
   stackOffset: number
   stackDepth: number
   inputSource: FocusVisualSource
@@ -44,16 +45,38 @@ interface MarkerWarningState {
 }
 
 interface ArrowEntry {
-  fromSeq: number
-  toSeq: number
+  fromMarker: HTMLDivElement
+  toMarker: HTMLDivElement
   line: SVGLineElement
   inputSource: FocusVisualSource
 }
 
 type FocusVisualSource = 'tab' | 'pointer' | 'other'
 
+interface DOMRectLike {
+  top: number
+  left: number
+  width: number
+  height: number
+  bottom: number
+  right: number
+}
+
+interface VisualNode {
+  marker: HTMLDivElement
+  inputSource: FocusVisualSource
+}
+
+type MarkerGroupKind = 'hidden' | 'offscreen'
+
+interface MarkerRenderState {
+  kind: 'visible' | MarkerGroupKind
+  rect: DOMRectLike | null
+}
+
 const markerEntries: MarkerEntry[] = []
 const arrowEntries: ArrowEntry[] = []
+const groupMarkers = new Map<string, HTMLDivElement>()
 let svgOverlay: SVGSVGElement | null = null
 let arrowMarkerPath: SVGPathElement | null = null
 let currentColor = '#005fcc'
@@ -69,6 +92,8 @@ const STACK_MIN_OPACITY = 0.72
 const STACK_SCALE_STEP = 0.03
 const STACK_MIN_SCALE = 0.9
 const MARKER_VIEWPORT_MARGIN_PX = 6
+const GROUP_MARKER_OFFSET_PX = 10
+const OFFSCREEN_GROUP_BOTTOM_OFFSET_PX = 10
 
 const INTERACTIVE_SELECTOR = [
   'a[href]:not([tabindex="-1"])',
@@ -127,6 +152,11 @@ function getOrCreateOverlay(): HTMLElement {
       .${MARKER_CLASS}[data-source="pointer"][data-warn],
       .${MARKER_CLASS}[data-source="other"][data-warn] {
         background: #d4380d;
+      }
+      .${MARKER_CLASS}[data-group] {
+        background: #d4380d;
+        outline: 2px solid rgba(255,255,255,.7);
+        outline-offset: 1px;
       }
       .${MARKER_CLASS}-seq {
         letter-spacing: .1px;
@@ -199,20 +229,16 @@ function shortenSegment(
 }
 
 function updateArrow(entry: ArrowEntry): void {
-  const from = markerEntries.find((m) => m.sequence === entry.fromSeq)
-  const to = markerEntries.find((m) => m.sequence === entry.toSeq)
-
   if (
-    !from || !to ||
-    from.marker.style.display === 'none' ||
-    to.marker.style.display === 'none'
+    entry.fromMarker.style.display === 'none' ||
+    entry.toMarker.style.display === 'none'
   ) {
     entry.line.setAttribute('visibility', 'hidden')
     return
   }
 
-  const fc = markerCenter(from.marker)
-  const tc = markerCenter(to.marker)
+  const fc = markerCenter(entry.fromMarker)
+  const tc = markerCenter(entry.toMarker)
   const [x1, y1, x2, y2] = shortenSegment(fc.x, fc.y, tc.x, tc.y, 13)
 
   entry.line.setAttribute('x1', String(x1))
@@ -249,20 +275,27 @@ function applyArrowStyle(line: SVGLineElement, source: FocusVisualSource): void 
   line.removeAttribute('stroke-dasharray')
 }
 
-function addArrow(fromEntry: MarkerEntry, toEntry: MarkerEntry): void {
+function clearArrows(): void {
+  for (const entry of arrowEntries) {
+    entry.line.remove()
+  }
+  arrowEntries.length = 0
+}
+
+function addArrow(fromNode: VisualNode, toNode: VisualNode): void {
   const overlay = getOrCreateOverlay()
   const svg = getOrCreateSvgOverlay(overlay)
 
   const line = document.createElementNS(SVG_NS, 'line')
-  applyArrowStyle(line, toEntry.inputSource)
+  applyArrowStyle(line, toNode.inputSource)
   line.setAttribute('marker-end', `url(#${ARROW_MARKER_ID})`)
   svg.appendChild(line)
 
   const entry: ArrowEntry = {
-    fromSeq: fromEntry.sequence,
-    toSeq: toEntry.sequence,
+    fromMarker: fromNode.marker,
+    toMarker: toNode.marker,
     line,
-    inputSource: toEntry.inputSource,
+    inputSource: toNode.inputSource,
   }
   arrowEntries.push(entry)
   updateArrow(entry)
@@ -277,16 +310,99 @@ function resolveMarkerTarget(selector: string): HTMLElement | null {
   }
 }
 
-function positionMarker(marker: HTMLDivElement, target: HTMLElement | null, stackOffset = 0): void {
+function rectToPlain(rect: DOMRect): DOMRectLike {
+  return {
+    top: rect.top,
+    left: rect.left,
+    width: rect.width,
+    height: rect.height,
+    bottom: rect.bottom,
+    right: rect.right,
+  }
+}
+
+function isClippingOverflow(value: string): boolean {
+  return value === 'hidden' || value === 'clip' || value === 'auto' || value === 'scroll'
+}
+
+function rectsIntersect(a: DOMRectLike, b: DOMRectLike): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+}
+
+function isRectInViewport(rect: DOMRectLike): boolean {
+  return (
+    rect.top < window.innerHeight &&
+    rect.bottom > 0 &&
+    rect.left < window.innerWidth &&
+    rect.right > 0
+  )
+}
+
+function isTargetRepresentable(target: HTMLElement | null): target is HTMLElement {
   if (!target || !document.contains(target)) {
-    marker.style.display = 'none'
-    return
+    return false
   }
 
   const rect = target.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) {
+    return false
+  }
+
+  let current: HTMLElement | null = target
+  while (current && current !== document.documentElement) {
+    if (current.hidden || current.inert || current.getAttribute('aria-hidden') === 'true') {
+      return false
+    }
+
+    const style = window.getComputedStyle(current)
+    if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+      return false
+    }
+
+    const clipsX = isClippingOverflow(style.overflowX)
+    const clipsY = isClippingOverflow(style.overflowY)
+    if (clipsX || clipsY) {
+      const ancestorRect = current.getBoundingClientRect()
+      if (ancestorRect.width <= 0 || ancestorRect.height <= 0) {
+        return false
+      }
+
+      if (!rectsIntersect(rectToPlain(rect), rectToPlain(ancestorRect))) {
+        return false
+      }
+    }
+
+    current = current.parentElement
+  }
+
+  return true
+}
+
+function getMarkerRenderState(entry: MarkerEntry): MarkerRenderState {
+  if (!entry.target || !document.contains(entry.target)) {
+    entry.target = resolveMarkerTarget(entry.selector)
+  }
+
+  if (!isTargetRepresentable(entry.target)) {
+    return { kind: 'hidden', rect: null }
+  }
+
+  const rect = rectToPlain(entry.target.getBoundingClientRect())
+  entry.lastRect = rect
+  return {
+    kind: isRectInViewport(rect) ? 'visible' : 'offscreen',
+    rect,
+  }
+}
+
+function positionMarkerFromRect(
+  marker: HTMLDivElement,
+  rect: DOMRectLike | null,
+  stackOffset = 0,
+): boolean {
+  if (!rect || rect.width <= 0 || rect.height <= 0) {
     marker.style.display = 'none'
-    return
+    return false
   }
 
   marker.style.display = 'flex'
@@ -301,20 +417,265 @@ function positionMarker(marker: HTMLDivElement, target: HTMLElement | null, stac
 
   marker.style.top = `${Math.min(maxTop, Math.max(minTop, desiredTop))}px`
   marker.style.left = `${Math.min(maxLeft, Math.max(minLeft, desiredLeft))}px`
+  return true
 }
 
-function refreshMarkerPositions(): void {
-  for (const entry of markerEntries) {
+function positionMarkerAtViewportBottom(
+  marker: HTMLDivElement,
+  horizontalAnchorRect: DOMRectLike | null,
+): boolean {
+  if (!horizontalAnchorRect) {
+    marker.style.display = 'none'
+    return false
+  }
+
+  marker.style.display = 'flex'
+  const markerWidth = marker.offsetWidth || 22
+  const markerHeight = marker.offsetHeight || 22
+  const minLeft = MARKER_VIEWPORT_MARGIN_PX
+  const maxLeft = Math.max(minLeft, window.innerWidth - markerWidth - MARKER_VIEWPORT_MARGIN_PX)
+  const desiredLeft = horizontalAnchorRect.left + horizontalAnchorRect.width - markerWidth / 2
+  const top = Math.max(
+    MARKER_VIEWPORT_MARGIN_PX,
+    window.innerHeight - markerHeight - OFFSCREEN_GROUP_BOTTOM_OFFSET_PX,
+  )
+
+  marker.style.top = `${top}px`
+  marker.style.left = `${Math.min(maxLeft, Math.max(minLeft, desiredLeft))}px`
+  return true
+}
+
+function positionMarker(marker: HTMLDivElement, target: HTMLElement | null, stackOffset = 0): DOMRectLike | null {
+  if (!isTargetRepresentable(target)) {
+    marker.style.display = 'none'
+    return null
+  }
+
+  const rect = rectToPlain(target.getBoundingClientRect())
+  positionMarkerFromRect(marker, rect, stackOffset)
+  return rect
+}
+
+function markerRect(marker: HTMLDivElement): DOMRectLike | null {
+  if (marker.style.display === 'none') return null
+
+  const left = parseFloat(marker.style.left)
+  const top = parseFloat(marker.style.top)
+  if (!Number.isFinite(left) || !Number.isFinite(top)) return null
+
+  const width = marker.offsetWidth || 22
+  const height = marker.offsetHeight || 22
+  return {
+    top,
+    left,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+  }
+}
+
+function groupId(entries: MarkerEntry[], kind: MarkerGroupKind): string {
+  const first = entries[0]
+  const last = entries[entries.length - 1]
+  return `${kind}:${first.sequence}-${last.sequence}`
+}
+
+function groupLabel(entries: MarkerEntry[]): string {
+  const first = entries[0]
+  const last = entries[entries.length - 1]
+  return first.sequence === last.sequence ? String(first.sequence) : `${first.sequence}-${last.sequence}`
+}
+
+function groupRange(entries: MarkerEntry[]): string {
+  const first = entries[0]
+  const last = entries[entries.length - 1]
+  return `${first.sequence}-${last.sequence}`
+}
+
+function groupWarningState(entries: MarkerEntry[], kind: MarkerGroupKind): MarkerWarningState {
+  return {
+    invisible: kind === 'hidden',
+    outOfViewport: kind === 'offscreen' || entries.some((entry) => entry.warningState.outOfViewport),
+    keyboardTrap: entries.some((entry) => entry.warningState.keyboardTrap),
+  }
+}
+
+function getOrCreateGroupMarker(entries: MarkerEntry[], kind: MarkerGroupKind): HTMLDivElement {
+  const id = groupId(entries, kind)
+  let marker = groupMarkers.get(id)
+
+  if (!marker) {
+    const overlay = getOrCreateOverlay()
+    marker = document.createElement('div')
+    marker.className = MARKER_CLASS
+    marker.dataset.group = 'true'
+    marker.dataset.groupKind = kind
+    marker.dataset.range = groupRange(entries)
+    marker.style.transformOrigin = 'center center'
+    overlay.appendChild(marker)
+    groupMarkers.set(id, marker)
+  }
+
+  const warningState = groupWarningState(entries, kind)
+  const inputSource = entries[0].inputSource
+  marker.dataset.groupKind = kind
+  marker.dataset.range = groupRange(entries)
+  marker.dataset.source = inputSource
+  applyMarkerWarningState(marker, warningState)
+  buildMarkerContent(marker, groupLabel(entries), warningState, inputSource)
+  return marker
+}
+
+function resolveControlledAnchor(entries: MarkerEntry[]): HTMLElement | null {
+  for (const entry of entries) {
+    let current = entry.target
+    while (current && current !== document.body && current !== document.documentElement) {
+      if (current.id) {
+        const controlledId = current.id
+        const anchor = Array.from(document.querySelectorAll<HTMLElement>('[aria-controls]'))
+          .find((candidate) => {
+            return candidate.getAttribute('aria-controls')?.split(/\s+/).includes(controlledId)
+          })
+        if (anchor && isTargetRepresentable(anchor)) return anchor
+      }
+      current = current.parentElement
+    }
+  }
+
+  return null
+}
+
+function resolveGroupAnchor(
+  entries: MarkerEntry[],
+  previousVisibleNode: VisualNode | null,
+): { target: HTMLElement | null; rect: DOMRectLike | null } {
+  const controlledAnchor = resolveControlledAnchor(entries)
+  if (controlledAnchor) {
+    return { target: controlledAnchor, rect: null }
+  }
+
+  if (previousVisibleNode) {
+    return { target: null, rect: markerRect(previousVisibleNode.marker) }
+  }
+
+  return { target: null, rect: entries[0].lastRect }
+}
+
+function resolveNextRepresentableRect(startIndex: number): DOMRectLike | null {
+  for (let index = startIndex; index < markerEntries.length; index += 1) {
+    const entry = markerEntries[index]
     if (!entry.target || !document.contains(entry.target)) {
       entry.target = resolveMarkerTarget(entry.selector)
     }
 
-    positionMarker(entry.marker, entry.target, entry.stackOffset)
+    if (!isTargetRepresentable(entry.target)) continue
+
+    const rect = rectToPlain(entry.target.getBoundingClientRect())
+    entry.lastRect = rect
+    return rect
   }
 
-  for (const arrow of arrowEntries) {
-    updateArrow(arrow)
+  return null
+}
+
+function resolveOffscreenGroupAnchorRect(
+  nextIndex: number,
+  previousVisibleNode: VisualNode | null,
+  entries: MarkerEntry[],
+): DOMRectLike | null {
+  return (
+    resolveNextRepresentableRect(nextIndex) ??
+    (previousVisibleNode ? markerRect(previousVisibleNode.marker) : null) ??
+    entries[0].lastRect
+  )
+}
+
+function hideUnusedGroupMarkers(usedGroupIds: Set<string>): void {
+  for (const [id, marker] of groupMarkers) {
+    if (usedGroupIds.has(id)) continue
+
+    marker.remove()
+    groupMarkers.delete(id)
   }
+}
+
+function rebuildArrows(visualNodes: VisualNode[]): void {
+  clearArrows()
+
+  for (let index = 1; index < visualNodes.length; index += 1) {
+    addArrow(visualNodes[index - 1], visualNodes[index])
+  }
+}
+
+function refreshMarkerPositions(): void {
+  const visualNodes: VisualNode[] = []
+  const usedGroupIds = new Set<string>()
+  let previousVisibleNode: VisualNode | null = null
+  let index = 0
+
+  while (index < markerEntries.length) {
+    const entry = markerEntries[index]
+    const state = getMarkerRenderState(entry)
+
+    if (state.kind === 'visible') {
+      positionMarkerFromRect(entry.marker, state.rect, entry.stackOffset)
+
+      const node: VisualNode = {
+        marker: entry.marker,
+        inputSource: entry.inputSource,
+      }
+      visualNodes.push(node)
+      previousVisibleNode = node
+      index += 1
+      continue
+    }
+
+    const groupKind = state.kind
+    const groupedEntries: MarkerEntry[] = []
+    while (index < markerEntries.length) {
+      const groupedEntry = markerEntries[index]
+      const groupedState = getMarkerRenderState(groupedEntry)
+      if (groupedState.kind !== groupKind) break
+
+      groupedEntry.marker.style.display = 'none'
+      groupedEntries.push(groupedEntry)
+      index += 1
+    }
+
+    if (groupedEntries.length === 0) continue
+
+    const id = groupId(groupedEntries, groupKind)
+    const marker = getOrCreateGroupMarker(groupedEntries, groupKind)
+    usedGroupIds.add(id)
+
+    const positioned = groupKind === 'offscreen'
+      ? positionMarkerAtViewportBottom(
+          marker,
+          resolveOffscreenGroupAnchorRect(index, previousVisibleNode, groupedEntries),
+        )
+      : (() => {
+          const anchor = resolveGroupAnchor(groupedEntries, previousVisibleNode)
+          return anchor.target
+            ? Boolean(positionMarker(marker, anchor.target, GROUP_MARKER_OFFSET_PX))
+            : positionMarkerFromRect(marker, anchor.rect, GROUP_MARKER_OFFSET_PX)
+        })()
+
+    if (!positioned) continue
+
+    const node: VisualNode = {
+      marker,
+      inputSource: groupedEntries[0].inputSource,
+    }
+    visualNodes.push(node)
+    previousVisibleNode = node
+  }
+
+  hideUnusedGroupMarkers(usedGroupIds)
+  visualNodes.forEach((node, visualIndex) => {
+    node.marker.dataset.visualIndex = String(visualIndex)
+  })
+  rebuildArrows(visualNodes)
 }
 
 function scheduleMarkerRefresh(): void {
@@ -398,7 +759,7 @@ function createWarningIcon(name: string, title: string, pathD: string): HTMLSpan
 
 function buildMarkerContent(
   marker: HTMLDivElement,
-  sequence: number,
+  sequence: number | string,
   warningState: MarkerWarningState,
   inputSource: FocusVisualSource,
 ): void {
@@ -484,6 +845,24 @@ function refreshMarkerContentForConfig(): void {
     applyMarkerWarningState(entry.marker, entry.warningState)
     buildMarkerContent(entry.marker, entry.sequence, entry.warningState, entry.inputSource)
   }
+  for (const marker of groupMarkers.values()) {
+    const range = marker.dataset.range
+    if (!range) continue
+    const kind = marker.dataset.groupKind === 'offscreen' ? 'offscreen' : 'hidden'
+
+    const [start, end] = range.split('-').map((value) => Number.parseInt(value, 10))
+    const entries = markerEntries.filter((entry) => {
+      return Number.isFinite(start) &&
+        Number.isFinite(end) &&
+        entry.sequence >= start &&
+        entry.sequence <= end
+    })
+    if (entries.length === 0) continue
+
+    const warningState = groupWarningState(entries, kind)
+    applyMarkerWarningState(marker, warningState)
+    buildMarkerContent(marker, groupLabel(entries), warningState, entries[0].inputSource)
+  }
   scheduleMarkerRefresh()
 }
 
@@ -500,6 +879,7 @@ function addMarker(
   const overlay = getOrCreateOverlay()
   const marker = document.createElement('div')
   marker.className = MARKER_CLASS
+  marker.dataset.sequence = String(sequence)
   applyMarkerWarningState(marker, warningState)
   marker.dataset.source = inputSource
   buildMarkerContent(marker, sequence, warningState, inputSource)
@@ -523,6 +903,7 @@ function addMarker(
     selector,
     marker,
     target,
+    lastRect: null,
     stackOffset,
     stackDepth,
     inputSource,
@@ -530,14 +911,10 @@ function addMarker(
   }
 
   overlay.appendChild(marker)
-  positionMarker(marker, target, stackOffset)
-
-  const prev = markerEntries[markerEntries.length - 1]
+  const rect = positionMarker(marker, target, stackOffset)
+  if (rect) entry.lastRect = rect
   markerEntries.push(entry)
-
-  if (prev) {
-    addArrow(prev, entry)
-  }
+  refreshMarkerPositions()
 }
 
 function applyColor(color: string): void {
@@ -556,6 +933,7 @@ function applyColor(color: string): void {
 function clearOverlay(): void {
   markerEntries.length = 0
   arrowEntries.length = 0
+  groupMarkers.clear()
   svgOverlay = null
   arrowMarkerPath = null
   if (refreshMarkersRafId !== null) {
