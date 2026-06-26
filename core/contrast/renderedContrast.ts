@@ -39,6 +39,8 @@ const FOCUS_DIFF_THRESHOLD = 18
 const MIN_TEXT_MASK_COVERAGE = 0.4
 const MIN_FOCUS_DIFF_COVERAGE = 0.18
 const FOCUS_VISIBLE_RATIO = 3
+const FOCUS_MOTION_SETTLE_EXTRA_MS = 40
+const FOCUS_MOTION_SETTLE_MAX_MS = 450
 
 export interface PixelGrid {
   width: number
@@ -122,6 +124,71 @@ function waitForPaint(): Promise<void> {
       requestAnimationFrame(() => resolve())
     })
   })
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms))
+}
+
+function parseCssTime(value: string): number {
+  const trimmed = value.trim()
+  if (!trimmed) return 0
+  const numeric = Number.parseFloat(trimmed)
+  if (!Number.isFinite(numeric)) return 0
+  return trimmed.endsWith('ms') ? numeric : numeric * 1000
+}
+
+function timeList(value: string): number[] {
+  return value.split(',').map(parseCssTime)
+}
+
+function pairedMaxDuration(durationValue: string, delayValue: string): number {
+  const durations = timeList(durationValue)
+  const delays = timeList(delayValue)
+  const count = Math.max(durations.length, delays.length)
+  let max = 0
+
+  for (let index = 0; index < count; index += 1) {
+    const duration = durations[index % Math.max(1, durations.length)] ?? 0
+    const delay = delays[index % Math.max(1, delays.length)] ?? 0
+    max = Math.max(max, duration + delay)
+  }
+
+  return max
+}
+
+function styleMotionDuration(styles: CSSStyleDeclaration): number {
+  return Math.max(
+    pairedMaxDuration(styles.transitionDuration, styles.transitionDelay),
+    pairedMaxDuration(styles.animationDuration, styles.animationDelay),
+  )
+}
+
+function pseudoStyle(el: Element, pseudo: string): CSSStyleDeclaration | null {
+  try {
+    return window.getComputedStyle(el, pseudo)
+  } catch {
+    return null
+  }
+}
+
+export function focusMotionSettleDelayMs(el: Element): number {
+  const styleTargets = [
+    window.getComputedStyle(el),
+    pseudoStyle(el, '::before'),
+    pseudoStyle(el, '::after'),
+  ].filter((styles): styles is CSSStyleDeclaration => styles !== null)
+
+  const rawDelay = Math.max(0, ...styleTargets.map(styleMotionDuration))
+  if (rawDelay <= 0) return 0
+  return Math.min(FOCUS_MOTION_SETTLE_MAX_MS, rawDelay + FOCUS_MOTION_SETTLE_EXTRA_MS)
+}
+
+async function waitForFocusMotionToSettle(el: Element): Promise<boolean> {
+  const delay = focusMotionSettleDelayMs(el)
+  if (delay > 0) await wait(delay)
+  await waitForPaint()
+  return delay > 0
 }
 
 export function hideFocusPathOverlayForCapture(): () => void {
@@ -295,8 +362,29 @@ function applyFocusMask(root: HTMLElement, unfocused: Partial<CSSStyleDeclaratio
     borderRightWidth: root.style.borderRightWidth,
     borderBottomWidth: root.style.borderBottomWidth,
     borderLeftWidth: root.style.borderLeftWidth,
+    transition: root.style.transition,
+    animation: root.style.animation,
   }
 
+  const style = document.createElement('style')
+  style.id = FOCUS_MASK_STYLE_ID
+  style.textContent = `
+    [${FOCUS_MASK_ATTR}],
+    [${FOCUS_MASK_ATTR}] * {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+      animation: none !important;
+    }
+
+    [${FOCUS_MASK_ATTR}] {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+  `
+  document.head.appendChild(style)
+
+  root.style.setProperty('transition', 'none', 'important')
+  root.style.setProperty('animation', 'none', 'important')
   root.style.setProperty('outline', 'none', 'important')
   root.style.setProperty('box-shadow', 'none', 'important')
 
@@ -326,11 +414,6 @@ function applyFocusMask(root: HTMLElement, unfocused: Partial<CSSStyleDeclaratio
       }
     }
   }
-
-  const style = document.createElement('style')
-  style.id = FOCUS_MASK_STYLE_ID
-  style.textContent = `[${FOCUS_MASK_ATTR}] { outline: none !important; box-shadow: none !important; }`
-  document.head.appendChild(style)
 
   return () => {
     Object.assign(root.style, previous)
@@ -961,6 +1044,11 @@ export async function analyzeFocusContrast(
   const rect = el.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) return { ...fallback, reason: 'empty-rect' }
 
+  const waitedForMotion = await waitForFocusMotionToSettle(el)
+  if (document.activeElement !== el) {
+    return { ...fallback, reason: 'focus-changed-before-capture' }
+  }
+
   const focusedImage = await options.captureVisibleTab()
   if (!focusedImage) return fallback
 
@@ -988,7 +1076,11 @@ export async function analyzeFocusContrast(
 
     const rendered = analyzeFocusPixels(focusedGrid, unfocusedGrid)
     if (rendered.status === 'unknown') return { ...fallback, reason: rendered.reason ?? fallback.reason }
-    return rendered
+    if (!waitedForMotion) return rendered
+    return {
+      ...rendered,
+      reason: rendered.reason ? `${rendered.reason};motion-settled` : 'motion-settled',
+    }
   } finally {
     cleanupFocusMask()
     await waitForPaint()

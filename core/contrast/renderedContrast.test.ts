@@ -3,6 +3,7 @@ import {
   analyzeFocusPixels,
   analyzeTextPixels,
   buildRenderedPaletteFromPixels,
+  focusMotionSettleDelayMs,
   type PixelGrid,
 } from './renderedContrast'
 
@@ -37,6 +38,19 @@ function setRect(
 }
 
 describe('rendered contrast pixel segmentation', () => {
+  it('calcule une courte attente quand le focus est anime', () => {
+    const button = document.createElement('button')
+    button.style.transitionDuration = '120ms'
+    button.style.transitionDelay = '30ms'
+    document.body.append(button)
+
+    const delay = focusMotionSettleDelayMs(button)
+
+    expect(delay).toBeGreaterThanOrEqual(150)
+    expect(delay).toBeLessThanOrEqual(450)
+    button.remove()
+  })
+
   it('isole un texte sombre sur fond clair par capture masquee', () => {
     const source = grid(20, 10, [255, 255, 255])
     const masked = grid(20, 10, [255, 255, 255])
