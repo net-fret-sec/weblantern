@@ -3,6 +3,17 @@ import { defineConfig } from 'wxt';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
+  zip: {
+    exclude: ['dev-playground.html', 'wxt.svg'],
+    excludeSources: [
+      '.output',
+      '.output/**',
+      '.wxt',
+      '.wxt/**',
+      'tmp',
+      'tmp/**',
+    ],
+  },
   webExt: {
     // On Linux/Snap, forcing the binary helps web-ext pick the correct launcher.
     binaries: {
@@ -45,7 +56,6 @@ export default defineConfig({
     },
     permissions: ['activeTab', 'scripting', 'storage', 'sidePanel'],
     host_permissions: ['<all_urls>'],
-    optional_host_permissions: ['<all_urls>'],
     browser_specific_settings: {
       gecko: {
         data_collection_permissions: {
@@ -56,7 +66,10 @@ export default defineConfig({
   },
   hooks: {
     'build:manifestGenerated': (wxt, manifest) => {
-      if (wxt.config.browser !== 'firefox') return
+      if (wxt.config.browser !== 'firefox') {
+        delete manifest.browser_specific_settings
+        return
+      }
 
       if ('browser_action' in manifest && manifest.browser_action) {
         delete manifest.browser_action.default_popup

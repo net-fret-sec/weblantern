@@ -18,7 +18,8 @@ WebLantern est en phase de reprise et de stabilisation. Le nom public retenu est
   - `pnpm build:firefox`
   - `git diff --check`
 
-Note Firefox: le build signale que les nouvelles extensions Firefox doivent declarer leurs permissions de collecte de donnees depuis le 3 novembre 2025. Ce point doit etre traite avant une publication.
+Note Firefox: le manifeste declare `data_collection_permissions.required: ["none"]`.
+Ce point doit etre reverifie dans l'archive Firefox avant soumission.
 
 ## Intention produit
 

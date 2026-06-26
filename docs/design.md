@@ -362,8 +362,8 @@ manuelle a fermer.
 - Chrome impose des limites au transfert de focus depuis le side panel.
 - Le Journal existe, mais plusieurs interactions visees restent a integrer
   plus directement aux outils.
-- La publication Firefox exige une verification des declarations de collecte
-  de donnees applicables depuis le 3 novembre 2025.
+- Le manifeste declare l'absence de collecte de donnees pour Firefox; cette
+  declaration doit etre reverifiee dans l'archive avant soumission.
 - La couverture de tests doit encore s'etendre aux flux UI, a la typographie,
   aux messages runtime et aux heuristiques avancees.
 

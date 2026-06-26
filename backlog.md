@@ -5,12 +5,45 @@ Suivi de reprise et de stabilisation de WebLantern. Ce fichier est le backlog ca
 ## En cours
 
 - Stabiliser le parcours focus et l'ergonomie de la vue Inspection.
+- Preparer la premiere publication Chrome Web Store et Firefox Add-ons.
+
+## Perimetre v1 publication
+
+Objectif: publier une premiere version utile, prudente et locale de
+WebLantern, centree sur l'assistance a l'audit manuel. La v1 ne cherche pas a
+etre un validateur automatique ni une suite d'evaluation complete.
+
+Inclus dans la v1:
+
+- Panneau Inspection avec les modules actuels: parcours focus, contrastes,
+  carte de page, noms accessibles, typographie et simulations visuelles.
+- Journal local avec selection d'element, capture visible, persistance locale
+  et export JSON.
+- Configuration locale avec import/export JSON.
+- Builds Chrome/Edge MV3 et Firefox MV2.
+- Documentation courte: intention produit, limites connues, validation
+  manuelle et declaration d'absence de collecte de donnees.
+
+Hors v1:
+
+- OCR, detection de faux titres, analyse avancee des formulaires et raccourcis
+  clavier de la page inspectee.
+- Synchronisation cloud ou workflows d'equipe.
+- Journal multi-preuves avance et selection depuis les constats existants.
+- Refonte de navigation ou activation exclusive des modules.
 
 ## Priorite MVP
 
+- Verifier que `pnpm compile`, `pnpm test`, `pnpm build`,
+  `pnpm build:firefox`, `pnpm zip` et `pnpm zip:firefox` passent.
 - Valider manuellement Chrome/Edge sur `public/dev-playground.html`.
 - Valider manuellement Firefox sur `public/dev-playground.html`.
 - Valider le bouton final de sortie du panneau sous Chrome et Firefox.
+- Inspecter les manifestes generes Chrome et Firefox avant soumission:
+  permissions, host permissions, icones, nom, description, version et
+  declaration Firefox `data_collection_permissions`.
+- Preparer les textes marketplace courts: resume, description, politique de
+  confidentialite courte, limites et captures d'ecran.
 ## Decisions produit a trancher
 
 - Determiner si les outils de validation doivent etre affiches exclusivement, par exemple avec des onglets ou un seul outil actif a la fois.
