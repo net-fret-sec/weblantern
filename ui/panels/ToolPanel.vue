@@ -219,6 +219,7 @@ const tools = ref<ToolEntry[]>([
 ])
 
 const focusEvents = ref<FocusEventRecordedEvent[]>([])
+const focusEventKeys = new Set<string>()
 const contrastResults = ref<AnalysisResult[]>([])
 const typographyResults = ref<AnalysisResult[]>([])
 const pageOutlineSnapshot = ref<PageOutlineSnapshot | null>(null)
@@ -608,7 +609,7 @@ async function activateFocusPath(options: { keepPanelFocus?: boolean } = {}): Pr
 
   try {
     await sendCommandToActiveTab({ type: "TOOL_START", toolId: "focus-path" })
-    focusEvents.value = []
+    resetFocusEvents()
     focusPathActive.value = true
     clearModuleError("focus-path")
     setModuleExpanded("focus-path", true)
@@ -754,11 +755,28 @@ function applyVisualSimDefaultsFromConfig(): void {
   }
 }
 
+function focusEventKey(event: FocusEventRecordedEvent): string {
+  return `${event.sequence}|${event.timestamp}|${event.element.selector}`
+}
+
+function resetFocusEvents(): void {
+  focusEventKeys.clear()
+  focusEvents.value = []
+}
+
+function appendFocusEvent(event: FocusEventRecordedEvent): void {
+  const key = focusEventKey(event)
+  if (focusEventKeys.has(key)) return
+
+  focusEventKeys.add(key)
+  focusEvents.value.push(event)
+}
+
 function onRuntimeMessage(message: unknown): void {
   if (!isContentToUIEvent(message)) return
 
   if (message.type === "FOCUS_EVENT_RECORDED") {
-    focusEvents.value.push(message)
+    appendFocusEvent(message)
     if (message.pageHasFocus !== false) {
       focusPathHandoffPending.value = false
     }
@@ -822,7 +840,7 @@ function clearAccessibleNameInspection(): void {
 }
 
 function clearFocusEvents(): void {
-  focusEvents.value = []
+  resetFocusEvents()
 }
 
 function moduleStatusLabel(status: ModuleStatus): string {

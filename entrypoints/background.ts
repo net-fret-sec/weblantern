@@ -1,7 +1,5 @@
 import {
   isCaptureVisibleTabCommand,
-  isContentToUIEvent,
-  sendEventToUI,
   type CaptureVisibleTabResult,
   type RuntimeErrorMessage,
 } from '../shared/messages'
@@ -181,12 +179,6 @@ export default defineBackground(() => {
           } satisfies RuntimeErrorMessage)
         })
       return true
-    }
-
-    if (sender.tab && isContentToUIEvent(message)) {
-      sendEventToUI(message).catch(() => {
-        // L'UI n'est peut-être pas ouverte.
-      })
     }
 
     return false
