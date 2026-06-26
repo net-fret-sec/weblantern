@@ -253,6 +253,11 @@
     "title": "Focus path ({count})",
     "exportJson": "Export JSON",
     "focusInvisible": "Invisible focus",
+    "focusVisible": "Visible focus",
+    "focusLowContrast": "Low contrast focus",
+    "focusNotDetected": "Focus not detected",
+    "focusPending": "Analysis pending",
+    "focusUnknown": "Unknown focus",
     "outOfViewport": "Out of viewport",
     "keyboardReturn": "Possible return or loop",
     "keyboardLoop": "Possible keyboard loop",
@@ -278,6 +283,9 @@
     "scaleAria": "Contrast scale. Ratio {ratio}. AA threshold {aa} and AAA {aaa}.",
     "ratio": "Ratio",
     "rawRatio": "Raw ratio (without alpha compositing)",
+    "coverage": "Coverage",
+    "details": "Details",
+    "notes": "Notes",
     "expectedMatchedDelta": "Expected/matched ratio delta",
     "matchingDetails": "Color matching details",
     "backgroundLayer": "Background {index}",
@@ -301,7 +309,13 @@
     },
     "palette": {
       "adaptive": "Adaptive palette ({count} colors)",
-      "simplified": "Simplified palette (2 colors)"
+      "simplified": "Simplified palette (2 colors)",
+      "rendered": "Rendered palette"
+    },
+    "source": {
+      "rendered": "Rendered",
+      "domFallback": "DOM fallback",
+      "unknown": "Unknown"
     },
     "confidence": {
       "label": "Confidence",
@@ -418,7 +432,7 @@
     },
     "focusPath": {
       "label": "Focus path",
-      "description": "Records and visualizes the focus indicator path during keyboard navigation. Detects invisible focus, off-viewport focus and possible returns or loops.",
+      "description": "Records and visualizes the focus indicator path during keyboard navigation. Analyzes perceptible focus contrast, off-viewport focus and possible returns or loops.",
       "pointerTriggered": "Focus triggered by click/touch",
       "tabTriggered": "Focus triggered by Tab",
       "focusInvisible": "Invisible focus",
@@ -430,15 +444,18 @@
     },
     "contrastInspector": {
       "label": "Contrast inspector",
-      "description": "Click an element to analyze text/background contrast. Uses computed CSS colors. Background images and canvas are not handled.",
+      "description": "Click an element to analyze text/background contrast. Prioritizes rendered pixels and uses computed styles as fallback.",
       "noteNoDirectText": "Note: no direct text detected in target element; text/background comparison capture could not be produced and local matching is ignored.",
       "noteNoText": "Note: no text detected in target element; text/background comparison capture could not be produced and local matching is ignored.",
       "transparentBackground": "Transparent background up to root — unable to compute contrast automatically (background may be an image or canvas).",
       "backgroundUndetectable": "Background color is not detectable.",
       "unparsableColors": "Unparseable color — foreground: \"{foreground}\", background: \"{background}\".",
       "estimatedRatioMessage": "Estimated rendered ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}{raw}",
-      "ratioMessage": "Ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}",
-      "rawLabel": "raw"
+      "ratioMessage": "{source} ratio: {ratio}:1 — Level: {level} — Color: {foreground} on {background}",
+      "rawLabel": "raw",
+      "unknownRenderedContrast": "Unable to determine contrast automatically.",
+      "sourceRendered": "rendered",
+      "sourceDomFallback": "DOM"
     },
     "pageOutline": {
       "label": "Page map",

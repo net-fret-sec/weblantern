@@ -19,7 +19,37 @@ function hasKeyboardWarning(ev: FocusEventRecordedEvent): boolean {
 }
 
 function isWarningRow(ev: FocusEventRecordedEvent): boolean {
-  return !ev.isVisible || !ev.isInViewport || hasKeyboardWarning(ev)
+  return focusVisibilityNeedsAttention(ev) || !ev.isInViewport || hasKeyboardWarning(ev)
+}
+
+function focusVisibilityNeedsAttention(ev: FocusEventRecordedEvent): boolean {
+  return (
+    ev.focusVisibility.status === "low-contrast" ||
+    ev.focusVisibility.status === "not-detected" ||
+    ev.focusVisibility.status === "unknown"
+  )
+}
+
+function focusVisibilityLabel(ev: FocusEventRecordedEvent): string {
+  const status = ev.focusVisibility.status
+  if (status === "visible") return t("focusPathResults.focusVisible")
+  if (status === "low-contrast") return t("focusPathResults.focusLowContrast")
+  if (status === "not-detected") return t("focusPathResults.focusNotDetected")
+  if (status === "not-analyzed") return t("focusPathResults.focusPending")
+  return t("focusPathResults.focusUnknown")
+}
+
+function focusVisibilityClass(ev: FocusEventRecordedEvent): string {
+  const status = ev.focusVisibility.status
+  if (status === "visible") return "bg-success"
+  if (status === "not-analyzed") return "bg-secondary"
+  if (status === "low-contrast") return "bg-warning text-dark"
+  return "bg-danger text-white"
+}
+
+function focusRatioLabel(ev: FocusEventRecordedEvent): string {
+  if (typeof ev.focusVisibility.ratio !== "number") return ""
+  return ` ${ev.focusVisibility.ratio.toFixed(2)}:1`
 }
 
 function exportJSON(): void {
@@ -71,10 +101,10 @@ watch(
           >"{{ ev.element.ariaLabel }}"</span
         >
         <span
-          v-if="!ev.isVisible"
-          class="badge bg-danger ms-1 text-white"
+          class="badge ms-1"
+          :class="focusVisibilityClass(ev)"
           style="font-size: 0.75rem"
-          >{{ t("focusPathResults.focusInvisible") }}</span
+          >{{ focusVisibilityLabel(ev) }}{{ focusRatioLabel(ev) }}</span
         >
         <span
           v-if="!ev.isInViewport"

@@ -33,8 +33,8 @@ La vue Inspection est organisee par intention:
 
 ## Fonctionnalites disponibles
 
-- Parcours du focus: suivi des deplacements de focus, marqueurs visuels, signaux de focus invisible, element hors viewport, retour clavier, boucle clavier possible, focus par pointeur, focus programmatique et source de l'evenement.
-- Inspecteur de contrastes: inspection au clic, ratio WCAG, gestion de transparence, capture de zone, palette rendue, export JSON.
+- Parcours du focus: suivi des deplacements de focus, marqueurs visuels, analyse asynchrone du contraste perceptible du focus, element hors viewport, retour clavier, boucle clavier possible, focus par pointeur, focus programmatique et source de l'evenement.
+- Inspecteur de contrastes: inspection au clic avec moteur rendu d'abord, ratio WCAG, fallback DOM, capture de zone, palette rendue et export JSON.
 - Carte de page: titres, landmarks, regions, dialogues, iframes, zones masquees et formulaires.
 - Explorateur de noms accessibles: role, nom, description et sources candidates pour l'element inspecte.
 - Typographie: taille, interlignage, espacements, largeur de ligne, police alternative, suppression de justification et detection de debordements.
@@ -57,7 +57,7 @@ La vue Inspection est organisee par intention:
   - `content.ts`: registre les outils dans la page et traite les commandes de l'UI.
   - `popup/` et `sidepanel/`: interfaces Vue chargees par le navigateur.
 - `tools/`: modules activables dans la page (`focus-path`, `contrast-inspector`, `page-outline`, `accessible-name-explorer`, `typography`, `visual-sim`).
-- `core/`: logique reutilisable proche du domaine, notamment couleur/contraste, focus, DOM et noms accessibles.
+- `core/`: logique reutilisable proche du domaine, notamment couleur/contraste, contraste rendu, focus, DOM et noms accessibles.
 - `shared/`: types communs, protocole de messages runtime et i18n.
 - `ui/`: composants Vue, panneau principal, resultats, options, Journal et etat de configuration.
 - `public/dev-playground.html`: page de test locale pour valider les comportements des outils.

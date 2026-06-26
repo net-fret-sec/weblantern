@@ -756,7 +756,7 @@ function applyVisualSimDefaultsFromConfig(): void {
 }
 
 function focusEventKey(event: FocusEventRecordedEvent): string {
-  return `${event.sequence}|${event.timestamp}|${event.element.selector}`
+  return `${event.sequence}|${event.element.selector}`
 }
 
 function resetFocusEvents(): void {
@@ -766,7 +766,13 @@ function resetFocusEvents(): void {
 
 function appendFocusEvent(event: FocusEventRecordedEvent): void {
   const key = focusEventKey(event)
-  if (focusEventKeys.has(key)) return
+  if (focusEventKeys.has(key)) {
+    const index = focusEvents.value.findIndex((entry) => focusEventKey(entry) === key)
+    if (index >= 0) {
+      focusEvents.value[index] = event
+    }
+    return
+  }
 
   focusEventKeys.add(key)
   focusEvents.value.push(event)
@@ -869,7 +875,11 @@ const focusSignals = computed<number>(() =>
       const keyboardSignal =
         event.focusSignal === "keyboard-return" || event.focusSignal === "keyboard-loop"
       const legacyKeyboardSignal = !event.focusSignal && Boolean(event.keyboardTrapLikely)
-      return !event.isVisible || !event.isInViewport || keyboardSignal || legacyKeyboardSignal
+      const focusWarning =
+        event.focusVisibility.status === "low-contrast" ||
+        event.focusVisibility.status === "not-detected" ||
+        event.focusVisibility.status === "unknown"
+      return focusWarning || !event.isInViewport || keyboardSignal || legacyKeyboardSignal
     },
   ).length,
 )
@@ -923,15 +933,11 @@ const contrastSummary = computed<string>(() => {
   const latest = latestContrastResult.value
   if (latest?.contrast) {
     return t("toolPanel.inspection.summaries.contrast.latest", {
-      ratio: latest.contrast.ratio.toFixed(2),
-      confidence: latest.contrast.matchConfidence?.label
-        ? t(`contrastResults.confidence.${
-            latest.contrast.matchConfidence.label === "elevee"
-              ? "high"
-              : latest.contrast.matchConfidence.label === "moyenne"
-                ? "medium"
-                : "low"
-          }`)
+      ratio: typeof latest.contrast.ratio === "number"
+        ? latest.contrast.ratio.toFixed(2)
+        : t("contrastResults.na"),
+      confidence: latest.contrast.confidence
+        ? t(`contrastResults.confidence.${latest.contrast.confidence}`)
         : t("contrastResults.na"),
     })
   }

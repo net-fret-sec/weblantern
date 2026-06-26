@@ -1,12 +1,14 @@
-import type { SerializedElement } from '../../shared/types'
-import { serializeElement, isInViewport, hasFocusIndicator } from '../dom/utils'
+import type { FocusVisibilityAnalysis, SerializedElement } from '../../shared/types'
+import { serializeElement, isInViewport } from '../dom/utils'
+import { analyzeFocusContrast, analyzeFocusDomFallback } from '../contrast/renderedContrast'
+import { captureVisibleTabImage } from '../../shared/capture'
 import { sendEventToUI } from '../../shared/messages'
 
 export interface FocusRecord {
   sequence: number
   element: SerializedElement
   timestamp: number
-  isVisible: boolean
+  focusVisibility: FocusVisibilityAnalysis
   isInViewport: boolean
   inputSource: FocusInputSource
   keyboardDirection?: KeyboardDirection
@@ -34,6 +36,10 @@ const INPUT_SOURCE_WINDOW_MS = 700
 let lastInputSource: Exclude<FocusInputSource, 'programmatic'> | null = null
 let lastInputAt = 0
 let lastKeyboardDirection: KeyboardDirection | null = null
+let focusAnalysisQueue = Promise.resolve()
+let lastFocusAnalysisAt = 0
+
+const FOCUS_ANALYSIS_MIN_INTERVAL_MS = 180
 
 function markInputSource(source: Exclude<FocusInputSource, 'programmatic'>): void {
   lastInputSource = source
@@ -145,11 +151,16 @@ function onFocusIn(event: FocusEvent): void {
   if (!active || !(event.target instanceof Element)) return
 
   const el = event.target
+  const initialFocusVisibility: FocusVisibilityAnalysis = {
+    ...analyzeFocusDomFallback(el),
+    status: 'not-analyzed',
+    reason: 'rendered-analysis-pending',
+  }
   const record: FocusRecord = {
     sequence: ++sequence,
     element: serializeElement(el),
     timestamp: Date.now(),
-    isVisible: hasFocusIndicator(el),
+    focusVisibility: initialFocusVisibility,
     isInViewport: isInViewport(el),
     inputSource: inferInputSource(),
     pageHasFocus: document.hasFocus(),
@@ -171,7 +182,7 @@ function onFocusIn(event: FocusEvent): void {
     sequence: record.sequence,
     element: record.element,
     timestamp: record.timestamp,
-    isVisible: record.isVisible,
+    focusVisibility: record.focusVisibility,
     isInViewport: record.isInViewport,
     inputSource: record.inputSource,
     keyboardDirection: record.keyboardDirection,
@@ -181,6 +192,56 @@ function onFocusIn(event: FocusEvent): void {
   }).catch(() => {
     // L'UI n'est peut-être pas ouverte — on ignore silencieusement
   })
+
+  scheduleFocusVisibilityAnalysis(el, record.sequence, record.timestamp)
+}
+
+function scheduleFocusVisibilityAnalysis(el: Element, sequenceNumber: number, timestamp: number): void {
+  if (!(el instanceof HTMLElement)) return
+
+  const target = el
+  focusAnalysisQueue = focusAnalysisQueue
+    .then(async () => {
+      if (!active) return
+
+      const waitMs = Math.max(0, FOCUS_ANALYSIS_MIN_INTERVAL_MS - (Date.now() - lastFocusAnalysisAt))
+      if (waitMs > 0) {
+        await new Promise((resolve) => window.setTimeout(resolve, waitMs))
+      }
+
+      if (!active || document.activeElement !== target) return
+      lastFocusAnalysisAt = Date.now()
+
+      const focusVisibility = await analyzeFocusContrast(target, {
+        captureVisibleTab: captureVisibleTabImage,
+      }).catch((): FocusVisibilityAnalysis => ({
+        status: 'unknown',
+        reason: 'focus-analysis-failed',
+      }))
+
+      const record = history.find((entry) => entry.sequence === sequenceNumber)
+      if (!record) return
+      record.focusVisibility = focusVisibility
+
+      for (const listener of listeners) {
+        listener(record)
+      }
+
+      await sendEventToUI({
+        type: 'FOCUS_EVENT_RECORDED',
+        sequence: record.sequence,
+        element: record.element,
+        timestamp,
+        focusVisibility,
+        isInViewport: record.isInViewport,
+        inputSource: record.inputSource,
+        keyboardDirection: record.keyboardDirection,
+        focusSignal: record.focusSignal,
+        keyboardTrapLikely: record.keyboardTrapLikely,
+        pageHasFocus: record.pageHasFocus,
+      }).catch(() => {})
+    })
+    .catch(() => {})
 }
 
 /**
@@ -202,6 +263,7 @@ export function clearHistory(): void {
   lastInputSource = null
   lastInputAt = 0
   lastKeyboardDirection = null
+  lastFocusAnalysisAt = 0
 }
 
 export function onFocusRecord(listener: FocusRecordListener): () => void {

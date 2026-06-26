@@ -254,6 +254,11 @@
     "title": "Parcours du focus ({count})",
     "exportJson": "Exporter JSON",
     "focusInvisible": "Focus invisible",
+    "focusVisible": "Focus visible",
+    "focusLowContrast": "Focus faible contraste",
+    "focusNotDetected": "Focus non detecte",
+    "focusPending": "Analyse en cours",
+    "focusUnknown": "Focus inconnu",
     "outOfViewport": "Hors viewport",
     "keyboardReturn": "Retour ou boucle possible",
     "keyboardLoop": "Boucle clavier possible",
@@ -279,6 +284,9 @@
     "scaleAria": "Echelle de contraste. Ratio {ratio}. Seuil AA {aa} et AAA {aaa}.",
     "ratio": "Ratio",
     "rawRatio": "Ratio brut (sans composition alpha)",
+    "coverage": "Couverture",
+    "details": "Details",
+    "notes": "Notes",
     "expectedMatchedDelta": "Ecart ratio attendu/matche",
     "matchingDetails": "Details du matching couleur",
     "backgroundLayer": "Fond {index}",
@@ -302,7 +310,13 @@
     },
     "palette": {
       "adaptive": "Palette adaptative ({count} couleurs)",
-      "simplified": "Palette simplifiee (2 couleurs)"
+      "simplified": "Palette simplifiee (2 couleurs)",
+      "rendered": "Palette rendue"
+    },
+    "source": {
+      "rendered": "Rendu",
+      "domFallback": "Fallback DOM",
+      "unknown": "Inconnu"
     },
     "confidence": {
       "label": "Confiance",
@@ -419,7 +433,7 @@
     },
     "focusPath": {
       "label": "Parcours du focus",
-      "description": "Enregistre et visualise le chemin de l'indicateur de focus lors de la navigation au clavier. Detecte les focus invisibles, hors-viewport et les retours ou boucles possibles.",
+      "description": "Enregistre et visualise le chemin de l'indicateur de focus lors de la navigation au clavier. Analyse le contraste perceptible du focus, les elements hors viewport et les retours ou boucles possibles.",
       "pointerTriggered": "Focus declenche par clic/touch",
       "tabTriggered": "Focus declenche par Tab",
       "focusInvisible": "Focus invisible",
@@ -431,15 +445,18 @@
     },
     "contrastInspector": {
       "label": "Inspecteur de contraste",
-      "description": "Cliquez sur un element pour analyser son contraste texte/fond. Utilise les couleurs calculees (CSS computed styles). Ne gere pas les images de fond ou les canvas.",
+      "description": "Cliquez sur un element pour analyser son contraste texte/fond. Priorise les pixels rendus et utilise les styles calcules comme fallback.",
       "noteNoDirectText": "Note: aucun texte direct detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore.",
       "noteNoText": "Note: aucun texte detecte dans l'element cible; la capture de comparaison texte/fond n'a pas pu etre produite et le matching local est ignore.",
       "transparentBackground": "Arriere-plan transparent jusqu'a la racine — impossible de calculer le contraste automatiquement (fond peut etre une image ou un canvas).",
       "backgroundUndetectable": "Couleur d'arriere-plan non detectable.",
       "unparsableColors": "Couleur non parsable — premier plan: \"{foreground}\", arriere-plan: \"{background}\".",
       "estimatedRatioMessage": "Ratio rendu estime: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}{raw}",
-      "ratioMessage": "Ratio: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}",
-      "rawLabel": "brut"
+      "ratioMessage": "Ratio {source}: {ratio}:1 — Niveau: {level} — Couleur: {foreground} sur {background}",
+      "rawLabel": "brut",
+      "unknownRenderedContrast": "Contraste impossible a determiner automatiquement.",
+      "sourceRendered": "rendu",
+      "sourceDomFallback": "DOM"
     },
     "pageOutline": {
       "label": "Carte de la page",

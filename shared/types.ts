@@ -56,10 +56,10 @@ export interface AnalysisResult {
   type: 'info' | 'warning' | 'error' | 'unknown'
   message: string
   element?: SerializedElement
-  contrast?: ContrastResultMeta
+  contrast?: ContrastAnalysisResult
   preview?: ElementPreview
   analysisPreview?: ElementPreview
-  maskedAnalysisPreview?: ElementPreview
+  maskedPreview?: ElementPreview
   renderedPalette?: RenderedPaletteMeta
 }
 
@@ -94,15 +94,24 @@ export interface RenderedPaletteDebugMeta {
   maskCoverage?: number
 }
 
-export interface ContrastResultMeta {
-  ratio: number
+export type ContrastAnalysisSource = 'rendered' | 'dom-fallback' | 'unknown'
+export type ContrastConfidence = 'low' | 'medium' | 'high'
+
+export interface ContrastAnalysisResult {
+  source: ContrastAnalysisSource
+  ratio?: number
   ratioRaw?: number
+  level?: WCAGLevelLabel
+  confidence: ContrastConfidence
   foreground: string
   background: string
   isLargeText: boolean
   foregroundAlpha: number
   backgroundAlpha: number
   usesAlphaCompositing?: boolean
+  renderedCoverage?: number
+  notes?: string[]
+  debug?: Record<string, unknown>
   declaredColors?: {
     foreground: string
     backgroundLayers: string[]
@@ -111,25 +120,19 @@ export interface ContrastResultMeta {
     foreground: string
     background: string
   }
-  matchedColors?: {
-    palette?: {
-      foreground: string
-      background: string
-      ratio?: number
-      distance?: number
-    }
-    local?: {
-      foreground: string
-      background: string
-      ratio?: number
-      distance?: number
-    }
-  }
-  matchConfidence?: {
-    score: number
-    label: 'faible' | 'moyenne' | 'elevee'
-    ratioDelta?: number
-  }
+}
+
+export type WCAGLevelLabel = 'AAA' | 'AA' | 'AA-Large' | 'Fail'
+
+export interface FocusVisibilityAnalysis {
+  status: 'visible' | 'low-contrast' | 'not-detected' | 'not-analyzed' | 'unknown'
+  ratio?: number
+  source?: 'rendered' | 'dom-fallback'
+  reason?: string
+  foreground?: string
+  background?: string
+  confidence?: ContrastConfidence
+  coverage?: number
 }
 
 // Représentation sérialisable d'un élément DOM (pour les messages)

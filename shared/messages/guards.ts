@@ -41,6 +41,29 @@ function isToolId(value: unknown): value is ToolId {
   return typeof value === 'string' && TOOL_IDS.includes(value as ToolId)
 }
 
+function isFocusVisibility(value: unknown): boolean {
+  if (!isObject(value)) return false
+  return (
+    (
+      value.status === 'visible' ||
+      value.status === 'low-contrast' ||
+      value.status === 'not-detected' ||
+      value.status === 'not-analyzed' ||
+      value.status === 'unknown'
+    ) &&
+    (!('ratio' in value) || typeof value.ratio === 'number') &&
+    (!('source' in value) || value.source === 'rendered' || value.source === 'dom-fallback') &&
+    (!('reason' in value) || typeof value.reason === 'string') &&
+    (!('foreground' in value) || typeof value.foreground === 'string') &&
+    (!('background' in value) || typeof value.background === 'string') &&
+    (!('confidence' in value) ||
+      value.confidence === 'low' ||
+      value.confidence === 'medium' ||
+      value.confidence === 'high') &&
+    (!('coverage' in value) || typeof value.coverage === 'number')
+  )
+}
+
 export function isToolStartCommand(value: unknown): value is ToolStartCommand {
   return hasType(value) && value.type === 'TOOL_START' && isToolId(value.toolId)
 }
@@ -154,7 +177,7 @@ export function isContentToUIEvent(value: unknown): value is ContentToUIEvent {
       typeof value.sequence === 'number' &&
       isObject(value.element) &&
       typeof value.timestamp === 'number' &&
-      typeof value.isVisible === 'boolean' &&
+      isFocusVisibility(value.focusVisibility) &&
       typeof value.isInViewport === 'boolean' &&
       (!('inputSource' in value) ||
         value.inputSource === 'tab' ||

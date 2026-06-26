@@ -83,7 +83,7 @@ describe('runtime message guards', () => {
         sequence: 1,
         element: {},
         timestamp: Date.now(),
-        isVisible: true,
+        focusVisibility: { status: 'visible' },
         isInViewport: true,
         inputSource: 'voice',
       }),

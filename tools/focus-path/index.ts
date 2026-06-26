@@ -1,4 +1,4 @@
-import type { ToolModule } from '../../shared/types'
+import type { FocusVisibilityAnalysis, ToolModule } from '../../shared/types'
 import { setActive } from '../registry'
 import { sendEventToUI } from '../../shared/messages'
 import {
@@ -91,6 +91,14 @@ const STACK_OPACITY_STEP = 0.08
 const STACK_MIN_OPACITY = 0.72
 const STACK_SCALE_STEP = 0.03
 const STACK_MIN_SCALE = 0.9
+
+function focusVisibilityNeedsAttention(visibility: FocusVisibilityAnalysis): boolean {
+  return (
+    visibility.status === 'low-contrast' ||
+    visibility.status === 'not-detected' ||
+    visibility.status === 'unknown'
+  )
+}
 const MARKER_VIEWPORT_MARGIN_PX = 6
 const GROUP_MARKER_OFFSET_PX = 10
 const OFFSCREEN_GROUP_BOTTOM_OFFSET_PX = 10
@@ -1046,9 +1054,17 @@ export const focusPathTool: ToolModule = {
     unsubscribeFocusRecord = onFocusRecord((record) => {
       const inputSource = normalizeVisualSource(record.inputSource)
       const warningState: MarkerWarningState = {
-        invisible: !record.isVisible,
+        invisible: focusVisibilityNeedsAttention(record.focusVisibility),
         outOfViewport: !record.isInViewport,
         keyboardTrap: record.keyboardTrapLikely ?? detectKeyboardTrap(),
+      }
+      const existing = markerEntries.find((entry) => entry.sequence === record.sequence)
+      if (existing) {
+        existing.warningState = warningState
+        applyMarkerWarningState(existing.marker, warningState)
+        buildMarkerContent(existing.marker, record.sequence, warningState, inputSource)
+        scheduleMarkerRefresh()
+        return
       }
       addMarker(record.sequence, record.element.selector, inputSource, warningState)
       scheduleMarkerRefresh()

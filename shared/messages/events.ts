@@ -1,6 +1,7 @@
 import type {
   AccessibleNameInspection,
   AnalysisResult,
+  FocusVisibilityAnalysis,
   PageOutlineSnapshot,
   SerializedElement,
   ToolId,
@@ -17,7 +18,7 @@ export interface FocusEventRecordedEvent {
   sequence: number
   element: SerializedElement
   timestamp: number
-  isVisible: boolean
+  focusVisibility: FocusVisibilityAnalysis
   isInViewport: boolean
   inputSource?: 'tab' | 'pointer' | 'keyboard-other' | 'programmatic'
   keyboardDirection?: 'forward' | 'backward'

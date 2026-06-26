@@ -33,7 +33,7 @@ function dateSlug(): string {
 // Supprime les previews base64 (images) des résultats pour garder un export lisible.
 function stripPreviews(results: AnalysisResult[]): AnalysisResult[] {
   return results.map((result) => {
-    const { preview: _preview, analysisPreview: _analysis, maskedAnalysisPreview: _masked, ...rest } = result
+    const { preview: _preview, analysisPreview: _analysis, maskedPreview: _masked, ...rest } = result
     return rest
   })
 }

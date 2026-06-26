@@ -87,12 +87,19 @@ Le module de focus suit les deplacements de focus dans la page et ajoute des
 marqueurs visuels numerotes. Il distingue les sources d'entree connues:
 clavier, pointeur et changement programmatique. Il peut signaler:
 
-- un focus invisible;
+- un focus visible, faible contraste, non detecte, non analyse ou inconnu;
 - un element hors viewport;
 - un retour clavier;
 - une boucle clavier possible;
 - un focus provenant du pointeur;
 - un focus programmatique.
+
+La visibilite du focus est analysee en deux temps. Le parcours enregistre
+d'abord l'evenement et affiche le marqueur, puis lance une analyse visuelle
+asynchrone. Cette analyse compare une capture de l'etat focus avec une capture
+proxy ou les styles de focus sont neutralises. Elle mesure un contraste
+perceptible entre les pixels qui changent et leur environnement proche. Cette
+heuristique ne pretend pas couvrir toute la geometrie de WCAG 2.4.11.
 
 Le module exporte aussi un historique JSON. Sur Chrome, le passage du focus
 entre le side panel et la page reste contraint par le navigateur. La solution
@@ -102,20 +109,20 @@ la transition, plutot que d'intercepter la navigation clavier.
 ### Inspecteur de contrastes
 
 L'inspecteur de contrastes permet de choisir un element dans la page et
-d'analyser les couleurs texte/fond. Il tient compte des couleurs calculees,
-de la transparence, des fonds composites, de la taille de texte et du ratio
-WCAG. Il peut aussi capturer une zone visible de la page afin de comparer les
-couleurs declarees a la palette rendue.
+d'analyser les couleurs texte/fond. Le moteur est maintenant rendu d'abord:
+quand une capture fiable existe, les pixels captures decident du ratio. Les
+styles DOM calcules expliquent le resultat et servent de fallback si la capture
+ou la segmentation echoue.
 
 Les resultats exposent notamment:
 
-- ratio calcule et ratio brut;
-- couleurs de premier plan et d'arriere-plan;
-- gestion de l'alpha;
+- ratio, niveau WCAG et source du verdict (`rendered`, `dom-fallback` ou
+  `unknown`);
+- couleurs de premier plan et d'arriere-plan retenues;
+- confiance et notes d'analyse;
 - indication grand texte;
 - apercus visuels;
-- palette rendue simplifiee ou adaptee;
-- niveau de confiance de correspondance.
+- palette rendue simplifiee ou adaptee.
 
 Un mode favorise l'analyse du texte direct afin de reduire le bruit provenant
 des contenus imbriques.
