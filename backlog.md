@@ -131,3 +131,11 @@ Hors v1:
 - Typographie alignee avec la declaration sans transmission de donnees: plus de chargement distant Google Fonts.
 - Toggle Journal ajoute depuis l'explorateur de noms accessibles.
 - Tests cibles ajoutes pour le parcours focus, la typographie, le protocole runtime et le toggle Journal.
+
+---
+
+# Point de chute backlog
+
+- Carte de la page - Ajouter métadonnées page
+- Carte page -> mismatch niveau
+- 

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-quality="ok" data-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebLantern - Contenu et donnees</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body data-page="content">
+    <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../dev-playground.html" aria-label="WebLantern playground">
+          <span class="brand-mark" aria-hidden="true">WL</span>
+          <span><strong>WebLantern</strong><span data-i18n="playground">Playground dev</span></span>
+        </a>
+        <nav class="top-nav" aria-label="Navigation du playground" data-i18n-aria-label="navLabel">
+          <a href="../dev-playground.html" data-nav-page="home" data-i18n="navHome">Accueil</a>
+          <a href="./structure.html" data-nav-page="structure" data-i18n="navStructure">Structure</a>
+          <a href="./components.html" data-nav-page="components" data-i18n="navComponents">Composants</a>
+          <a href="./forms.html" data-nav-page="forms" data-i18n="navForms">Formulaires</a>
+          <a href="./content.html" data-nav-page="content" data-i18n="navContent">Contenu</a>
+          <a href="./typography.html" data-nav-page="typography" data-i18n="navTypography">Typo</a>
+          <a href="./guide.html" data-nav-page="guide" data-i18n="navGuide">Guide</a>
+        </nav>
+        <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
+          <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="select-label" for="language-select" data-i18n="language">Langue</label>
+          <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="shell main-stack" tabindex="-1">
+      <section class="page-intro" aria-labelledby="title">
+        <p class="eyebrow">Contenu</p>
+        <h1 id="title">Contenu et donnees</h1>
+        <p>
+          Tableaux, listes, images et iframe pour nourrir la carte de page et
+          l'explorateur de noms accessibles.
+        </p>
+      </section>
+
+      <section class="comparison-grid" aria-labelledby="data-table-title">
+        <article class="scenario" aria-labelledby="data-table-title">
+          <span class="badge badge-ok">OK</span>
+          <h2 id="data-table-title">Tableau de donnees</h2>
+          <table>
+            <caption>Etat des validations manuelles</caption>
+            <thead>
+              <tr>
+                <th scope="col">Scenario</th>
+                <th scope="col">Outil principal</th>
+                <th scope="col">Etat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Focus clavier</th>
+                <td>Parcours focus</td>
+                <td>OK</td>
+              </tr>
+              <tr>
+                <th scope="row">Contraste faible</th>
+                <td>Inspecteur contraste</td>
+                <td>A verifier</td>
+              </tr>
+              <tr>
+                <th scope="row">Images</th>
+                <td>Noms accessibles</td>
+                <td>OK</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="scenario" aria-labelledby="layout-table-title">
+          <span class="badge badge-bad">Problematique</span>
+          <h2 id="layout-table-title">Tableau de layout</h2>
+          <table class="layout-table">
+            <tr>
+              <td><strong>Bloc visuel gauche</strong></td>
+              <td>Contenu place avec un tableau sans structure de donnees.</td>
+            </tr>
+            <tr>
+              <td>Navigation factice</td>
+              <td><a href="./typography.html">Lien suivant</a></td>
+            </tr>
+          </table>
+        </article>
+      </section>
+
+      <section class="two-column" aria-labelledby="images-title">
+        <article class="scenario" aria-labelledby="images-title">
+          <h2 id="images-title">Images informatives et decoratives</h2>
+          <div class="media-object">
+            <img
+              class="demo-image"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200'%3E%3Crect width='320' height='200' fill='%23dce9ff'/%3E%3Cpath d='M28 160h264' stroke='%230f766e' stroke-width='12'/%3E%3Ccircle cx='96' cy='78' r='34' fill='%231456c8'/%3E%3Ctext x='160' y='88' font-family='Arial' font-size='28' text-anchor='middle' fill='%231b2430'%3EAudit 72%25%3C/text%3E%3C/svg%3E"
+              alt="Graphique indiquant un audit complete a 72 pour cent"
+            />
+            <div>
+              <h3>Image avec texte</h3>
+              <p>Le texte important de l'image est repris dans le texte alternatif.</p>
+            </div>
+          </div>
+          <div class="decorative-box" aria-hidden="true"></div>
+          <p class="hint">Le motif decoratif precedent est cache aux aides techniques.</p>
+        </article>
+
+        <article class="scenario" aria-labelledby="bad-image-title">
+          <span class="badge badge-bad">Problematique</span>
+          <h2 id="bad-image-title">Variantes d'image</h2>
+          <div class="mode-ok">
+            <p>Le mode OK garde les images problematiques hors du flux principal.</p>
+          </div>
+          <div class="mode-bad">
+            <img
+              class="demo-image"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120'%3E%3Crect width='320' height='120' fill='%23fff1d6'/%3E%3Ctext x='160' y='70' font-family='Arial' font-size='24' text-anchor='middle' fill='%238a4d05'%3EDelai critique%3C/text%3E%3C/svg%3E"
+            />
+            <div class="decorative-box" role="img" aria-label="image decorative bleu vert"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="two-column" aria-labelledby="lists-title">
+        <article class="scenario" aria-labelledby="lists-title">
+          <h2 id="lists-title">Listes</h2>
+          <ul>
+            <li>Verifier le parcours focus.</li>
+            <li>Inspecter les noms accessibles.</li>
+            <li>Ajouter un constat au Journal.</li>
+          </ul>
+          <ol>
+            <li>Activer l'outil.</li>
+            <li>Observer le signal.</li>
+            <li>Exporter le resultat.</li>
+          </ol>
+        </article>
+
+        <article class="scenario iframe-wrap" aria-labelledby="iframe-title">
+          <h2 id="iframe-title">Iframe</h2>
+          <iframe
+            title="Carte de mini scenario integre"
+            srcdoc="<!doctype html><html lang='fr'><head><style>body{font-family:sans-serif;padding:1rem;background:#fff;color:#1b2430}button{padding:.4rem}</style></head><body><h1>Scenario iframe</h1><p>Contenu interne pour la carte de page.</p><button>Action iframe</button></body></html>"
+          ></iframe>
+          <div class="mode-bad">
+            <iframe srcdoc="<!doctype html><html><body><button>Iframe sans titre</button></body></html>"></iframe>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

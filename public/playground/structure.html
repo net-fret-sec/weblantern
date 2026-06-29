@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-quality="ok" data-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebLantern - Structure et navigation</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body data-page="structure">
+    <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../dev-playground.html" aria-label="WebLantern playground">
+          <span class="brand-mark" aria-hidden="true">WL</span>
+          <span><strong>WebLantern</strong><span data-i18n="playground">Playground dev</span></span>
+        </a>
+        <nav class="top-nav" aria-label="Navigation du playground" data-i18n-aria-label="navLabel">
+          <a href="../dev-playground.html" data-nav-page="home" data-i18n="navHome">Accueil</a>
+          <a href="./structure.html" data-nav-page="structure" data-i18n="navStructure">Structure</a>
+          <a href="./components.html" data-nav-page="components" data-i18n="navComponents">Composants</a>
+          <a href="./forms.html" data-nav-page="forms" data-i18n="navForms">Formulaires</a>
+          <a href="./content.html" data-nav-page="content" data-i18n="navContent">Contenu</a>
+          <a href="./typography.html" data-nav-page="typography" data-i18n="navTypography">Typo</a>
+          <a href="./guide.html" data-nav-page="guide" data-i18n="navGuide">Guide</a>
+        </nav>
+        <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
+          <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="select-label" for="language-select" data-i18n="language">Langue</label>
+          <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="shell main-stack" tabindex="-1">
+      <section class="page-intro" aria-labelledby="title">
+        <p class="eyebrow">Structure</p>
+        <h1 id="title">Structure et navigation</h1>
+        <p>
+          Cette page donne des titres, landmarks, regions nommees et menus a la
+          carte de page. Le mode problematique ajoute des ruptures de hierarchie
+          et des noms moins utiles.
+        </p>
+      </section>
+
+      <section class="comparison-grid" aria-labelledby="headings-title">
+        <article class="scenario" aria-labelledby="headings-title">
+          <span class="badge badge-ok">OK</span>
+          <h2 id="headings-title">Hierarchie de titres</h2>
+          <p>Le contenu suit un ordre previsible pour faciliter l'orientation.</p>
+          <h3>Reservations</h3>
+          <p>Etat des demandes en attente et prochaines echeances.</p>
+          <h3>Documents</h3>
+          <p>Liste des fichiers utiles pour la validation manuelle.</p>
+        </article>
+
+        <article class="scenario" aria-labelledby="heading-bad-title">
+          <span class="badge badge-bad">Problematique</span>
+          <h2 id="heading-bad-title">Ruptures volontaires</h2>
+          <h4>Un faux sous-titre trop bas</h4>
+          <p class="muted">La carte de page devrait rendre la rupture visible.</p>
+          <div class="mode-bad">
+            <h2>Deuxieme H2 non relie</h2>
+            <h5>Detail saute</h5>
+          </div>
+        </article>
+      </section>
+
+      <section class="two-column" aria-labelledby="landmarks-title">
+        <article class="scenario" aria-labelledby="landmarks-title">
+          <h2 id="landmarks-title">Landmarks et regions</h2>
+          <aside aria-label="Filtres de contenu">
+            <h3>Filtres</h3>
+            <ul>
+              <li><a href="#region-a">Derniers ajouts</a></li>
+              <li><a href="#region-b">Contenus a revoir</a></li>
+            </ul>
+          </aside>
+          <section id="region-a" role="region" aria-labelledby="region-a-title">
+            <h3 id="region-a-title">Derniers ajouts</h3>
+            <p>Region nommee pour verifier l'extraction des zones.</p>
+          </section>
+          <section id="region-b" role="region" aria-label="Contenus a revoir">
+            <p>Region nommee avec aria-label.</p>
+          </section>
+        </article>
+
+        <article class="scenario" aria-labelledby="hidden-title">
+          <h2 id="hidden-title">Zones masquees</h2>
+          <p>La carte de page devrait lister les zones cachees ou inertes.</p>
+          <div hidden>Message cache par attribut hidden.</div>
+          <div aria-hidden="true">Zone retiree de l'arbre d'accessibilite.</div>
+          <div inert>
+            <button type="button">Bouton inerte</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="scenario" aria-labelledby="menu-title">
+        <h2 id="menu-title">Menu et changement de langue</h2>
+        <p>
+          Le selecteur global change le <code>lang</code> de la page. Ce bloc
+          contient aussi des segments avec langue explicite.
+        </p>
+        <nav aria-label="Navigation secondaire">
+          <ul>
+            <li><a href="#main">Retour au contenu</a></li>
+            <li><a href="./forms.html">Voir les formulaires</a></li>
+            <li><a href="./guide.html">Lire le guide</a></li>
+          </ul>
+        </nav>
+        <p>
+          Exemple bilingue:
+          <span lang="fr">bonjour</span>,
+          <span lang="en">keyboard testing</span>,
+          <span lang="es">navegacion</span>.
+        </p>
+        <p class="mode-bad">
+          Segment anglais sans attribut de langue: keyboard testing and page landmarks.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

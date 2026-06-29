@@ -1,343 +1,113 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light" data-quality="ok" data-lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebLantern - Page de test (dev)</title>
-    <style>
-      :root {
-        --bg: #f4f5f7;
-        --surface: #ffffff;
-        --text: #1e2430;
-        --muted: #586072;
-        --brand: #1450c8;
-        --warning: #854000;
-        --danger: #8f1f1f;
-        --border: #d8dce5;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        font-family: sans-serif;
-        color: var(--text);
-        background:
-          radial-gradient(circle at 10% 0%, #dbe8ff 0 18%, transparent 19%),
-          radial-gradient(circle at 95% 18%, #ffe7d4 0 22%, transparent 23%),
-          var(--bg);
-        line-height: 1.5;
-      }
-
-      .wrap {
-        width: min(1100px, 100% - 2rem);
-        margin-inline: auto;
-        padding: 1rem 0 3rem;
-      }
-
-      .banner {
-        background: linear-gradient(110deg, #0f3f9f, #1c66dc);
-        color: #fff;
-        border-radius: 14px;
-        padding: 1.25rem;
-        box-shadow: 0 14px 28px rgba(10, 31, 72, 0.24);
-      }
-
-      .banner p {
-        margin: 0.5rem 0 0;
-        max-width: 70ch;
-      }
-
-      .actions {
-        display: flex;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-        margin-top: 0.9rem;
-      }
-
-      button,
-      input,
-      select,
-      textarea,
-      a,
-      [tabindex] {
-        outline-offset: 3px;
-      }
-
-      .btn {
-        border: 1px solid #fff;
-        border-radius: 9px;
-        padding: 0.5rem 0.8rem;
-        background: rgba(255, 255, 255, 0.14);
-        color: #fff;
-        cursor: pointer;
-      }
-
-      .btn-secondary {
-        background: #fff;
-        color: #153f91;
-      }
-
-      .grid {
-        margin-top: 1rem;
-        display: grid;
-        gap: 1rem;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      }
-
-      .card {
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--surface);
-        padding: 1rem;
-        box-shadow: 0 5px 12px rgba(26, 39, 68, 0.08);
-      }
-
-      .card h2 {
-        margin: 0 0 0.5rem;
-        font-size: 1.1rem;
-      }
-
-      .muted {
-        color: var(--muted);
-      }
-
-      .contrast-low {
-        color: #8f98aa;
-        background: #98a2b5;
-        padding: 0.3rem 0.45rem;
-        border-radius: 8px;
-      }
-
-      .contrast-ok {
-        color: #0c223f;
-        background: #dce9ff;
-        padding: 0.3rem 0.45rem;
-        border-radius: 8px;
-      }
-
-      .focus-trap {
-        border: 2px dashed #c94545;
-        border-radius: 8px;
-        padding: 0.75rem;
-      }
-
-      .overflow-box {
-        width: 260px;
-        border: 1px solid var(--border);
-        white-space: nowrap;
-        overflow: auto;
-        padding: 0.4rem;
-      }
-
-      .tiny-note {
-        font-size: 12px;
-      }
-
-      .justify {
-        text-align: justify;
-      }
-
-      .danger-zone {
-        background: #fff2f2;
-        border: 1px solid #f4c7c7;
-        color: var(--danger);
-        padding: 0.7rem;
-        border-radius: 8px;
-      }
-
-      .long-word {
-        border: 1px dashed #d6a018;
-        padding: 0.4rem;
-        width: 210px;
-      }
-
-      .menu {
-        display: flex;
-        list-style: none;
-        padding: 0;
-        margin: 0 0 1rem;
-        gap: 0.8rem;
-      }
-
-      .menu a {
-        color: #143f8d;
-      }
-
-      .media {
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        border-radius: 10px;
-        border: 1px solid #cad3e5;
-        background:
-          linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0)),
-          repeating-linear-gradient(
-            -45deg,
-            #c7d8fb,
-            #c7d8fb 10px,
-            #e7eefc 10px,
-            #e7eefc 20px
-          );
-      }
-
-      @media (max-width: 720px) {
-        .wrap {
-          width: min(100% - 1rem, 900px);
-        }
-
-        .overflow-box {
-          width: 100%;
-        }
-      }
-    </style>
+    <title>WebLantern - Playground dev</title>
+    <link rel="stylesheet" href="./playground/styles.css" />
+    <script src="./playground/app.js" defer></script>
   </head>
-  <body>
-    <main class="wrap">
-      <section class="banner" aria-labelledby="title">
-        <h1 id="title">Page de test dev pour WebLantern</h1>
-        <p>
-          Cette page est chargee automatiquement en mode dev pour tester les outils de
-          focus, contraste, typo et simulation visuelle sur des cas realistes.
+  <body data-page="home">
+    <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="./dev-playground.html" aria-label="WebLantern playground">
+          <span class="brand-mark" aria-hidden="true">WL</span>
+          <span>
+            <strong>WebLantern</strong>
+            <span data-i18n="playground">Playground dev</span>
+          </span>
+        </a>
+
+        <nav class="top-nav" aria-label="Navigation du playground" data-i18n-aria-label="navLabel">
+          <a href="./dev-playground.html" data-nav-page="home" data-i18n="navHome">Accueil</a>
+          <a href="./playground/structure.html" data-nav-page="structure" data-i18n="navStructure">Structure</a>
+          <a href="./playground/components.html" data-nav-page="components" data-i18n="navComponents">Composants</a>
+          <a href="./playground/forms.html" data-nav-page="forms" data-i18n="navForms">Formulaires</a>
+          <a href="./playground/content.html" data-nav-page="content" data-i18n="navContent">Contenu</a>
+          <a href="./playground/typography.html" data-nav-page="typography" data-i18n="navTypography">Typo</a>
+          <a href="./playground/guide.html" data-nav-page="guide" data-i18n="navGuide">Guide</a>
+        </nav>
+
+        <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
+          <label class="switch">
+            <input id="theme-toggle" type="checkbox" />
+            <span data-i18n="darkMode">Sombre</span>
+          </label>
+          <label class="switch">
+            <input id="quality-toggle" type="checkbox" />
+            <span data-i18n="problemMode">Problematique</span>
+          </label>
+          <label class="select-label" for="language-select" data-i18n="language">Langue</label>
+          <select id="language-select">
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+          </select>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="shell main-stack" tabindex="-1">
+      <section class="hero" aria-labelledby="title">
+        <p class="eyebrow" data-i18n="hubEyebrow">Validation manuelle</p>
+        <h1 id="title" data-i18n="hubTitle">Micro-site de test WebLantern</h1>
+        <p data-i18n="hubIntro">
+          Ce terrain de jeu local remplace la page unique par des scenarios plus
+          varies pour tester le focus, les contrastes, la structure de page, les
+          noms accessibles, la typographie et les simulations visuelles.
         </p>
-        <div class="actions">
-          <button class="btn" type="button">Action primaire</button>
-          <button class="btn btn-secondary" type="button">Action secondaire</button>
-          <a class="btn" href="#form">Aller au formulaire</a>
+        <div class="button-row">
+          <a class="button button-primary" href="./playground/structure.html" data-i18n="startStructure">Commencer par la structure</a>
+          <a class="button" href="./playground/guide.html" data-i18n="openGuide">Ouvrir le guide</a>
         </div>
       </section>
 
-      <div class="grid">
-        <section class="card" aria-labelledby="navigation-title">
-          <h2 id="navigation-title">Navigation clavier</h2>
-          <ul class="menu">
-            <li><a href="#table">Tableau</a></li>
-            <li><a href="#focus-zone">Focus zone</a></li>
-            <li><a href="#contrast-zone">Contraste</a></li>
-          </ul>
-          <p class="muted">
-            Utilisez Tab / Shift+Tab pour verifier le parcours. Tous les elements ci-dessous
-            sont focusables.
-          </p>
-          <button type="button">Bouton classique</button>
-          <button type="button" disabled>Desactive</button>
-          <a href="#">Lien factice</a>
-          <div tabindex="0" class="tiny-note">Bloc focusable via tabindex="0"</div>
-        </section>
+      <section aria-labelledby="map-title">
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="hubMapEyebrow">Carte des scenarios</p>
+          <h2 id="map-title" data-i18n="hubMapTitle">Pages a inspecter</h2>
+        </div>
 
-        <section id="focus-zone" class="card" aria-labelledby="focus-title">
-          <h2 id="focus-title">Zone de focus et piege potentiel</h2>
-          <p>
-            La boite ci-dessous force le focus a revenir en boucle pour reproduire un
-            scenario de piege clavier.
-          </p>
-          <div class="focus-trap" id="trap-box">
-            <label for="trap-input">Champ piege</label>
-            <input id="trap-input" type="text" placeholder="Essayez de tabuler" />
-            <button id="trap-btn" type="button">Confirmer</button>
-          </div>
-        </section>
-
-        <section id="contrast-zone" class="card" aria-labelledby="contrast-title">
-          <h2 id="contrast-title">Contraste texte/fond</h2>
-          <p class="contrast-ok">Exemple lisible pour verifier un ratio correct.</p>
-          <p class="contrast-low">Exemple volontairement faible contraste.</p>
-          <div class="danger-zone">
-            Texte d'alerte avec un fond legerement colore, utile pour tester des ratios
-            differents selon les zones.
-          </div>
-        </section>
-
-        <section id="form" class="card" aria-labelledby="form-title">
-          <h2 id="form-title">Formulaire</h2>
-          <p class="muted">Tester labels, saisies et ordre de tabulation.</p>
-          <label for="name">Nom</label><br />
-          <input id="name" type="text" autocomplete="name" /><br /><br />
-
-          <label for="email">Email</label><br />
-          <input id="email" type="email" autocomplete="email" style="outline:none !important;" /><br /><br />
-
-          <label for="country">Pays</label><br />
-          <select id="country">
-            <option>France</option>
-            <option>Belgique</option>
-            <option>Suisse</option>
-            <option>Canada</option>
-          </select><br /><br />
-
-          <label for="notes">Notes</label><br />
-          <textarea id="notes" rows="3"></textarea><br /><br />
-
-          <button type="submit">Envoyer</button>
-        </section>
-
-        <section class="card" aria-labelledby="typo-title">
-          <h2 id="typo-title">Cas typo et debordements</h2>
-          <p class="justify">
-            Ce paragraphe justifie volontairement le texte pour observer l'impact des
-            presets typographiques, notamment quand le preset no-justify est active.
-          </p>
-          <div class="overflow-box">
-            Texte sans retour a la ligne: supercalifragilisticexpialidocious-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789
-          </div>
-          <p class="long-word">anticonstitutionnellementhypercommunicationnel</p>
-          <p class="long-word" style="overflow: hidden;">anticonstitutionnellementhypercommunicationnel</p>
-          <p class="tiny-note">Petit texte pour verifier les tailles et contrastes.</p>
-        </section>
-
-        <section id="table" class="card" aria-labelledby="table-title">
-          <h2 id="table-title">Tableau de donnees</h2>
-          <table>
-            <caption>
-              Disponibilite des audits
-            </caption>
-            <thead>
-              <tr>
-                <th>Outil</th>
-                <th>Etat</th>
-                <th>Dernier test</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Focus path</td>
-                <td>OK</td>
-                <td>Aujourd'hui</td>
-              </tr>
-              <tr>
-                <td>Contraste</td>
-                <td>A revoir</td>
-                <td>Aujourd'hui</td>
-              </tr>
-              <tr>
-                <td>Typographie</td>
-                <td>OK</td>
-                <td>Hier</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="media" role="img" aria-label="Illustration decorative"></div>
-        </section>
-      </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3><a href="./playground/structure.html" data-i18n="structureCardTitle">Structure et navigation</a></h3>
+            <p data-i18n="structureCardText">Titres, landmarks, regions, lien d'evitement, menus et changement de langue.</p>
+            <span class="tag">outline</span>
+            <span class="tag">focus</span>
+          </article>
+          <article class="card">
+            <h3><a href="./playground/components.html" data-i18n="componentsCardTitle">Composants interactifs</a></h3>
+            <p data-i18n="componentsCardText">Dropdown, disclosure, accordions, alertes, toast, notification, dialogue et piege focus controle.</p>
+            <span class="tag">names</span>
+            <span class="tag">focus</span>
+          </article>
+          <article class="card">
+            <h3><a href="./playground/forms.html" data-i18n="formsCardTitle">Formulaires et validation</a></h3>
+            <p data-i18n="formsCardText">Fieldsets, labels, aides, erreurs, champs obligatoires et variantes problematiques.</p>
+            <span class="tag">forms</span>
+            <span class="tag">journal</span>
+          </article>
+          <article class="card">
+            <h3><a href="./playground/content.html" data-i18n="contentCardTitle">Contenu et donnees</a></h3>
+            <p data-i18n="contentCardText">Tableau de donnees, tableau de layout, listes, images informatives, images decoratives et iframe.</p>
+            <span class="tag">tables</span>
+            <span class="tag">images</span>
+          </article>
+          <article class="card">
+            <h3><a href="./playground/typography.html" data-i18n="typographyCardTitle">Typographie et resilience</a></h3>
+            <p data-i18n="typographyCardText">Contrastes, petits textes, justification, debordements, mots longs et cartes responsives.</p>
+            <span class="tag">contrast</span>
+            <span class="tag">typo</span>
+          </article>
+          <article class="card">
+            <h3><a href="./playground/guide.html" data-i18n="guideCardTitle">Guide discret</a></h3>
+            <p data-i18n="guideCardText">Parcours d'observation pour decouvrir les outils WebLantern sans polluer les pages cible.</p>
+            <span class="tag">training</span>
+            <span class="tag">manual</span>
+          </article>
+        </div>
+      </section>
     </main>
-
-    <script>
-      const trapInput = document.getElementById('trap-input');
-      const trapButton = document.getElementById('trap-btn');
-
-      function loopFocus(event) {
-        if (event.key !== 'Tab') return;
-        event.preventDefault();
-        if (document.activeElement === trapInput) {
-          trapButton.focus();
-        } else {
-          trapInput.focus();
-        }
-      }
-
-      trapInput?.addEventListener('keydown', loopFocus);
-      trapButton?.addEventListener('keydown', loopFocus);
-    </script>
   </body>
 </html>

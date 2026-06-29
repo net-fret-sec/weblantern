@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-quality="ok" data-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebLantern - Guide playground</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body data-page="guide">
+    <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../dev-playground.html" aria-label="WebLantern playground">
+          <span class="brand-mark" aria-hidden="true">WL</span>
+          <span><strong>WebLantern</strong><span data-i18n="playground">Playground dev</span></span>
+        </a>
+        <nav class="top-nav" aria-label="Navigation du playground" data-i18n-aria-label="navLabel">
+          <a href="../dev-playground.html" data-nav-page="home" data-i18n="navHome">Accueil</a>
+          <a href="./structure.html" data-nav-page="structure" data-i18n="navStructure">Structure</a>
+          <a href="./components.html" data-nav-page="components" data-i18n="navComponents">Composants</a>
+          <a href="./forms.html" data-nav-page="forms" data-i18n="navForms">Formulaires</a>
+          <a href="./content.html" data-nav-page="content" data-i18n="navContent">Contenu</a>
+          <a href="./typography.html" data-nav-page="typography" data-i18n="navTypography">Typo</a>
+          <a href="./guide.html" data-nav-page="guide" data-i18n="navGuide">Guide</a>
+        </nav>
+        <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
+          <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="select-label" for="language-select" data-i18n="language">Langue</label>
+          <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="shell main-stack" tabindex="-1">
+      <section class="page-intro" aria-labelledby="title">
+        <p class="eyebrow">Guide</p>
+        <h1 id="title">Parcours d'observation</h1>
+        <p>
+          Cette page sert de mini formation discrete. Les pages cible restent
+          proches d'une vraie interface, tandis que ce guide nomme les gestes
+          d'inspection.
+        </p>
+      </section>
+
+      <section class="card-grid" aria-labelledby="tools-title">
+        <article class="card">
+          <h2 id="tools-title">1. Carte de page</h2>
+          <p>
+            Ouvrir <a href="./structure.html">Structure</a>, activer la carte de
+            page, puis comparer les titres, landmarks, regions, formulaires,
+            zones masquees et iframes detectes.
+          </p>
+        </article>
+        <article class="card">
+          <h2>2. Parcours focus</h2>
+          <p>
+            Ouvrir <a href="./components.html">Composants</a>, activer le
+            parcours focus, puis tester le dropdown, le dialogue et le piege
+            focus en mode problematique.
+          </p>
+        </article>
+        <article class="card">
+          <h2>3. Noms accessibles</h2>
+          <p>
+            Inspecter les boutons, liens, images, champs de formulaire et iframes
+            dans <a href="./forms.html">Formulaires</a> et
+            <a href="./content.html">Contenu</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h2>4. Contrastes</h2>
+          <p>
+            Ouvrir <a href="./typography.html">Typographie</a>, basculer le mode
+            problematique et comparer les ratios sur les blocs sensibles.
+          </p>
+        </article>
+        <article class="card">
+          <h2>5. Typographie</h2>
+          <p>
+            Augmenter la taille, l'interligne, l'espacement des lettres et des
+            mots, puis observer les debordements et cartes responsives.
+          </p>
+        </article>
+        <article class="card">
+          <h2>6. Journal</h2>
+          <p>
+            Ajouter un constat depuis une cible claire, capturer la page visible
+            et exporter la session pour verifier que le contexte reste lisible.
+          </p>
+        </article>
+      </section>
+
+      <section class="scenario" aria-labelledby="modes-title">
+        <h2 id="modes-title">Utiliser les bascules</h2>
+        <ul>
+          <li><strong>Clair/sombre:</strong> verifie les contrastes dans deux palettes.</li>
+          <li><strong>Problematique:</strong> active des anti-exemples isoles sans bloquer tout le micro-site.</li>
+          <li><strong>FR/EN:</strong> change la langue de la page et quelques noms accessibles globaux.</li>
+        </ul>
+        <p>
+          Etat actuel du mode qualite:
+          <strong class="quality-current" aria-live="polite"></strong>.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

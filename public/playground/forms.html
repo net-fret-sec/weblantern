@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-quality="ok" data-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebLantern - Formulaires</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body data-page="forms">
+    <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../dev-playground.html" aria-label="WebLantern playground">
+          <span class="brand-mark" aria-hidden="true">WL</span>
+          <span><strong>WebLantern</strong><span data-i18n="playground">Playground dev</span></span>
+        </a>
+        <nav class="top-nav" aria-label="Navigation du playground" data-i18n-aria-label="navLabel">
+          <a href="../dev-playground.html" data-nav-page="home" data-i18n="navHome">Accueil</a>
+          <a href="./structure.html" data-nav-page="structure" data-i18n="navStructure">Structure</a>
+          <a href="./components.html" data-nav-page="components" data-i18n="navComponents">Composants</a>
+          <a href="./forms.html" data-nav-page="forms" data-i18n="navForms">Formulaires</a>
+          <a href="./content.html" data-nav-page="content" data-i18n="navContent">Contenu</a>
+          <a href="./typography.html" data-nav-page="typography" data-i18n="navTypography">Typo</a>
+          <a href="./guide.html" data-nav-page="guide" data-i18n="navGuide">Guide</a>
+        </nav>
+        <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
+          <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="select-label" for="language-select" data-i18n="language">Langue</label>
+          <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="shell main-stack" tabindex="-1">
+      <section class="page-intro" aria-labelledby="title">
+        <p class="eyebrow">Formulaires</p>
+        <h1 id="title">Formulaires et validation</h1>
+        <p>
+          Champs, groupes, aides, erreurs et validation. Le mode problematique
+          retire volontairement les retours programmatiques.
+        </p>
+      </section>
+
+      <section class="form-grid" aria-labelledby="reservation-title">
+        <form class="scenario" aria-labelledby="reservation-title" data-demo-form novalidate>
+          <span class="badge badge-ok">OK</span>
+          <h2 id="reservation-title">Demande d'audit</h2>
+
+          <fieldset>
+            <legend>Contact</legend>
+            <div class="field">
+              <label class="required" for="full-name">Nom complet</label>
+              <input id="full-name" name="full-name" autocomplete="name" aria-describedby="full-name-hint full-name-error" data-required-field />
+              <span id="full-name-hint" class="hint">Utilise pour nommer la session de test.</span>
+              <span id="full-name-error" class="error" hidden>Le nom est obligatoire.</span>
+            </div>
+
+            <div class="field">
+              <label class="required" for="email">Courriel</label>
+              <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-hint email-error" data-required-field />
+              <span id="email-hint" class="hint">Exemple: audit@example.com.</span>
+              <span id="email-error" class="error" hidden>Le courriel est obligatoire.</span>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Priorite</legend>
+            <label><input type="radio" name="priority" value="normal" checked /> Normale</label>
+            <label><input type="radio" name="priority" value="urgent" /> Urgente</label>
+          </fieldset>
+
+          <div class="field">
+            <label for="scope">Portee</label>
+            <select id="scope" name="scope">
+              <option>Page unique</option>
+              <option>Parcours complet</option>
+              <option>Composant cible</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" rows="4"></textarea>
+          </div>
+
+          <p data-form-status role="status" aria-live="polite"></p>
+          <button class="button-primary" type="submit" data-i18n="submit">Envoyer</button>
+        </form>
+
+        <article class="scenario" aria-labelledby="bad-form-title">
+          <span class="badge badge-bad">Problematique</span>
+          <h2 id="bad-form-title">Anti-exemples isoles</h2>
+          <div class="field">
+            <span>Telephone</span>
+            <input type="tel" placeholder="Sans label programme" />
+          </div>
+          <div class="field">
+            <label for="silent-required">Code de projet</label>
+            <input id="silent-required" aria-describedby="silent-hint" />
+            <span id="silent-hint" class="hint">Visuellement obligatoire en mode problematique.</span>
+            <span class="mode-bad error">Obligatoire</span>
+          </div>
+          <button type="button" class="bad-focus-none">Bouton sans indicateur focus en mode problematique</button>
+        </article>
+      </section>
+
+      <section class="scenario" aria-labelledby="validation-title">
+        <h2 id="validation-title">Validation comparee</h2>
+        <p>
+          Soumettre le formulaire vide permet de comparer la sortie OK et le mode
+          problematique avec l'inspecteur de noms accessibles et le parcours focus.
+        </p>
+        <ul>
+          <li>En mode OK, les erreurs sont liees aux champs avec <code>aria-describedby</code>.</li>
+          <li>En mode problematique, le message existe mais le champ n'est pas marque invalide.</li>
+          <li>Le bouton sans focus visible sert a verifier l'heuristique de focus.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

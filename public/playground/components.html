@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-quality="ok" data-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebLantern - Composants interactifs</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body data-page="components">
+    <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../dev-playground.html" aria-label="WebLantern playground">
+          <span class="brand-mark" aria-hidden="true">WL</span>
+          <span><strong>WebLantern</strong><span data-i18n="playground">Playground dev</span></span>
+        </a>
+        <nav class="top-nav" aria-label="Navigation du playground" data-i18n-aria-label="navLabel">
+          <a href="../dev-playground.html" data-nav-page="home" data-i18n="navHome">Accueil</a>
+          <a href="./structure.html" data-nav-page="structure" data-i18n="navStructure">Structure</a>
+          <a href="./components.html" data-nav-page="components" data-i18n="navComponents">Composants</a>
+          <a href="./forms.html" data-nav-page="forms" data-i18n="navForms">Formulaires</a>
+          <a href="./content.html" data-nav-page="content" data-i18n="navContent">Contenu</a>
+          <a href="./typography.html" data-nav-page="typography" data-i18n="navTypography">Typo</a>
+          <a href="./guide.html" data-nav-page="guide" data-i18n="navGuide">Guide</a>
+        </nav>
+        <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
+          <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="select-label" for="language-select" data-i18n="language">Langue</label>
+          <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="shell main-stack" tabindex="-1">
+      <section class="page-intro" aria-labelledby="title">
+        <p class="eyebrow">Interactions</p>
+        <h1 id="title">Composants interactifs</h1>
+        <p>
+          Scenarios pour le parcours focus, les noms accessibles, les etats ARIA,
+          les notifications et les dialogues.
+        </p>
+      </section>
+
+      <section class="comparison-grid" aria-labelledby="dropdown-title">
+        <article class="scenario" aria-labelledby="dropdown-title">
+          <span class="badge badge-ok">OK</span>
+          <h2 id="dropdown-title">Menu deroulant</h2>
+          <div class="dropdown">
+            <button id="actions-button" type="button" aria-controls="actions-menu" aria-expanded="false" data-dropdown-toggle data-i18n="openMenu">
+              Ouvrir le menu
+            </button>
+            <ul id="actions-menu" class="dropdown-menu" aria-labelledby="actions-button">
+              <li><a href="./forms.html">Ouvrir les formulaires</a></li>
+              <li><button type="button">Exporter un exemple</button></li>
+              <li><button type="button">Marquer comme vu</button></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="scenario" aria-labelledby="bad-menu-title">
+          <span class="badge badge-bad">Problematique</span>
+          <h2 id="bad-menu-title">Menu visuel ambigu</h2>
+          <div class="bad-menu" tabindex="0">Actions</div>
+          <p class="muted">Bloc focusable sans role, sans etat et sans commandes clavier utiles.</p>
+          <div class="mode-bad">
+            <a href="#toast-zone">Option cachee seulement en mode problematique</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="scenario" aria-labelledby="accordion-title">
+        <h2 id="accordion-title">Disclosure et accordeon</h2>
+        <details>
+          <summary>Detail natif avec summary</summary>
+          <p>Le composant natif expose un etat simple aux aides techniques.</p>
+        </details>
+
+        <div class="accordion-item">
+          <button class="accordion-trigger" type="button" aria-expanded="true" aria-controls="panel-one" data-accordion-trigger>
+            Section personnalisee
+            <span aria-hidden="true">+</span>
+          </button>
+          <div id="panel-one" class="accordion-panel">
+            <p>Le bouton controle explicitement son panneau.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item mode-bad">
+          <div class="accordion-trigger" tabindex="0">Pseudo accordeon sans bouton</div>
+          <div class="accordion-panel">
+            <p>Visible mais sans etat programme.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="toast-zone" class="two-column" aria-labelledby="feedback-title">
+        <article class="scenario" aria-labelledby="feedback-title">
+          <h2 id="feedback-title">Alertes et notifications</h2>
+          <div class="alert" role="alert">Alerte immediate: le service de test repond lentement.</div>
+          <p id="status-line" role="status" aria-live="polite">Statut: pret.</p>
+          <button type="button" data-show-toast data-i18n="showToast">Afficher une notification</button>
+        </article>
+
+        <article class="scenario" aria-labelledby="dialog-title">
+          <h2 id="dialog-title">Dialogue</h2>
+          <button type="button" data-open-dialog data-i18n="openDialog">Ouvrir le dialogue</button>
+          <dialog id="demo-dialog" aria-labelledby="demo-dialog-title">
+            <h3 id="demo-dialog-title">Confirmation de test</h3>
+            <p>Ce dialogue sert a verifier le focus initial, le retour focus et la carte de page.</p>
+            <button type="button" data-close-dialog data-i18n="closeDialog">Fermer</button>
+          </dialog>
+        </article>
+      </section>
+
+      <section class="scenario" aria-labelledby="trap-title">
+        <h2 id="trap-title">Piege focus controle</h2>
+        <p class="mode-ok">En mode OK, le focus sort normalement de cette zone.</p>
+        <p class="mode-bad" role="status" data-i18n="trapNotice">Mode problematique actif: cette zone peut boucler le focus.</p>
+        <div class="focus-trap" data-focus-trap>
+          <button type="button">Premier controle</button>
+          <input type="text" aria-label="Champ dans la zone piege" />
+          <button type="button">Dernier controle</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast-region" aria-live="polite" aria-atomic="true">
+      <div id="demo-toast" class="toast" hidden>
+        <strong>Notification</strong>
+        <p data-toast-message>Notification ajoutee au flux d'etat.</p>
+      </div>
+    </div>
+  </body>
+</html>

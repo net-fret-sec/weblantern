@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-quality="ok" data-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebLantern - Typographie et resilience</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body data-page="typography">
+    <a class="skip-link" href="#main" data-i18n="skip">Aller au contenu</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../dev-playground.html" aria-label="WebLantern playground">
+          <span class="brand-mark" aria-hidden="true">WL</span>
+          <span><strong>WebLantern</strong><span data-i18n="playground">Playground dev</span></span>
+        </a>
+        <nav class="top-nav" aria-label="Navigation du playground" data-i18n-aria-label="navLabel">
+          <a href="../dev-playground.html" data-nav-page="home" data-i18n="navHome">Accueil</a>
+          <a href="./structure.html" data-nav-page="structure" data-i18n="navStructure">Structure</a>
+          <a href="./components.html" data-nav-page="components" data-i18n="navComponents">Composants</a>
+          <a href="./forms.html" data-nav-page="forms" data-i18n="navForms">Formulaires</a>
+          <a href="./content.html" data-nav-page="content" data-i18n="navContent">Contenu</a>
+          <a href="./typography.html" data-nav-page="typography" data-i18n="navTypography">Typo</a>
+          <a href="./guide.html" data-nav-page="guide" data-i18n="navGuide">Guide</a>
+        </nav>
+        <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
+          <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="select-label" for="language-select" data-i18n="language">Langue</label>
+          <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
+        </form>
+      </div>
+    </header>
+
+    <main id="main" class="shell main-stack" tabindex="-1">
+      <section class="page-intro" aria-labelledby="title">
+        <p class="eyebrow">Typographie</p>
+        <h1 id="title">Typographie et resilience</h1>
+        <p>
+          Une page cible pour les ajustements typographiques, l'inspecteur de
+          contrastes et les simulations visuelles.
+        </p>
+      </section>
+
+      <section class="comparison-grid" aria-labelledby="contrast-title">
+        <article class="scenario" aria-labelledby="contrast-title">
+          <span class="badge badge-ok">OK</span>
+          <h2 id="contrast-title">Contraste lisible</h2>
+          <p class="text-sample">
+            Texte courant avec contraste robuste et largeur de ligne raisonnable.
+            Les ajustements de taille, interligne et espacement devraient rester
+            confortables.
+          </p>
+          <p class="quality-sensitive">
+            Ce bloc devient volontairement faible contraste quand le mode
+            problematique est actif.
+          </p>
+        </article>
+
+        <article class="scenario" aria-labelledby="small-title">
+          <span class="badge badge-bad">Problematique</span>
+          <h2 id="small-title">Petits textes et focus</h2>
+          <p class="small-text">Mention legale en texte reduit pour verifier la lisibilite.</p>
+          <button type="button" class="bad-focus-none">Action avec focus fragile</button>
+          <p class="mode-bad small-text quality-sensitive">
+            Texte combine faible contraste et petite taille en mode problematique.
+          </p>
+        </article>
+      </section>
+
+      <section class="two-column" aria-labelledby="reflow-title">
+        <article class="scenario" aria-labelledby="reflow-title">
+          <h2 id="reflow-title">Debordements et mots longs</h2>
+          <p class="overflow-demo">
+            supercalifragilisticexpialidocious-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789
+          </p>
+          <p class="clipped-demo">
+            anticonstitutionnellementhypercommunicationnel-internationalisation
+          </p>
+          <p class="hint">Le premier bloc defile, le second coupe le contenu.</p>
+        </article>
+
+        <article class="scenario" aria-labelledby="justify-title">
+          <h2 id="justify-title">Texte justifie</h2>
+          <p class="justified text-sample">
+            Ce paragraphe est volontairement justifie pour observer les effets
+            des reglages typographiques. Quand les mots deviennent plus espaces,
+            la lisibilite peut se degrader et les blancs irreguliers deviennent
+            plus visibles.
+          </p>
+        </article>
+      </section>
+
+      <section aria-labelledby="cards-title">
+        <div class="section-heading">
+          <p class="eyebrow">Layout</p>
+          <h2 id="cards-title">Cartes responsives</h2>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Carte courte</h3>
+            <p>Peu de contenu, utile pour comparer les hauteurs.</p>
+            <a href="./content.html">Voir le contenu</a>
+          </article>
+          <article class="card">
+            <h3>Carte avec texte plus long</h3>
+            <p>
+              Cette carte contient plus de lignes pour verifier que les changements
+              de taille ne superposent pas les controles ni les liens.
+            </p>
+            <a href="./forms.html">Voir les formulaires</a>
+          </article>
+          <article class="card">
+            <h3>Carte avec tres long mot</h3>
+            <p>hyperpersonnalisationinterministerielletransdisciplinaire</p>
+            <a href="./guide.html">Voir le guide</a>
+          </article>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
