@@ -85,6 +85,7 @@
         },
         "pageOutline": {
           "latest": "{headings} titres · {regions} repères",
+          "latestWithIssues": "{headings} titres · {regions} repères · {issues} sauts",
           "active": "Actif · lecture de la structure",
           "inactive": "Inactif · aucune carte"
         },
@@ -377,19 +378,42 @@
   },
   "pageOutline": {
     "empty": "Activez la carte de la page pour obtenir un snapshot.",
-    "capturedAt": "Snapshot a {date}",
-    "none": "Aucun element repere.",
+    "capturedAt": "Snapshot à {date}",
+    "none": "Aucun élément repéré.",
     "addToLog": "Ajouter au journal",
     "addToLogAria": "Ajouter {label} au journal",
-    "auditSummary": "Structure a verifier: {label}",
+    "auditSummary": "Structure à vérifier: {label}",
+    "headingIssueSkipped": "Saut H{from} -> H{to}; H{expected} attendu",
+    "headingIssueSkippedFromStart": "Premier titre H{to}; H{expected} attendu",
+    "badges": {
+      "nativeSource": "natif",
+      "roleSource": "rôle",
+      "named": "nommé",
+      "unnamed": "sans nom",
+      "titled": "titré",
+      "untitled": "sans titre",
+      "roles": {
+        "article": "article",
+        "banner": "bannière",
+        "complementary": "complémentaire",
+        "contentinfo": "pied de page",
+        "footer": "pied de page contextuel",
+        "header": "en-tête contextuel",
+        "main": "principal",
+        "navigation": "navigation",
+        "region": "région",
+        "search": "recherche",
+        "section": "section"
+      }
+    },
     "sections": {
       "headings": "Titres",
-      "landmarks": "Landmarks",
+      "landmarks": "Repères",
       "forms": "Formulaires",
-      "regions": "Regions",
+      "regions": "Régions",
       "dialogs": "Dialogues",
       "iframes": "Iframes",
-      "hidden": "Zones masquees"
+      "hidden": "Zones masquées"
     }
   },
   "accessibleNameExplorer": {

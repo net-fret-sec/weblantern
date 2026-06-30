@@ -84,6 +84,7 @@
         },
         "pageOutline": {
           "latest": "{headings} headings · {regions} landmarks",
+          "latestWithIssues": "{headings} headings · {regions} landmarks · {issues} skips",
           "active": "Active · reading structure",
           "inactive": "Inactive · no map"
         },
@@ -381,6 +382,29 @@
     "addToLog": "Add to log",
     "addToLogAria": "Add {label} to the log",
     "auditSummary": "Structure to verify: {label}",
+    "headingIssueSkipped": "Skip H{from} -> H{to}; H{expected} expected",
+    "headingIssueSkippedFromStart": "First heading H{to}; H{expected} expected",
+    "badges": {
+      "nativeSource": "native",
+      "roleSource": "role",
+      "named": "named",
+      "unnamed": "unnamed",
+      "titled": "titled",
+      "untitled": "untitled",
+      "roles": {
+        "article": "article",
+        "banner": "banner",
+        "complementary": "complementary",
+        "contentinfo": "contentinfo",
+        "footer": "contextual footer",
+        "header": "contextual header",
+        "main": "main",
+        "navigation": "navigation",
+        "region": "region",
+        "search": "search",
+        "section": "section"
+      }
+    },
     "sections": {
       "headings": "Headings",
       "landmarks": "Landmarks",

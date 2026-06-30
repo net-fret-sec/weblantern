@@ -33,6 +33,12 @@ export interface AuditElementPickStartCommand {
   type: 'AUDIT_ELEMENT_PICK_START'
 }
 
+export interface PageOutlineHighlightCommand {
+  type: 'PAGE_OUTLINE_HIGHLIGHT'
+  selector?: string
+  highlightColor?: string
+}
+
 export type UIToContentCommand =
   | ToolStartCommand
   | ToolStopCommand
@@ -40,6 +46,7 @@ export type UIToContentCommand =
   | ToolGetStateCommand
   | FocusHandoffCommand
   | AuditElementPickStartCommand
+  | PageOutlineHighlightCommand
 
 export type ContentToBackgroundCommand = CaptureVisibleTabCommand
 

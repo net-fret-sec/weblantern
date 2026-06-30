@@ -27,7 +27,7 @@
         </nav>
         <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
           <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
-          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problématique</span></label>
           <label class="select-label" for="language-select" data-i18n="language">Langue</label>
           <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
         </form>
@@ -39,8 +39,8 @@
         <p class="eyebrow">Structure</p>
         <h1 id="title">Structure et navigation</h1>
         <p>
-          Cette page donne des titres, landmarks, regions nommees et menus a la
-          carte de page. Le mode problematique ajoute des ruptures de hierarchie
+          Cette page donne des titres, landmarks, régions nommées et menus à la
+          carte de page. Le mode problématique ajoute des ruptures de hiérarchie
           et des noms moins utiles.
         </p>
       </section>
@@ -48,50 +48,50 @@
       <section class="comparison-grid" aria-labelledby="headings-title">
         <article class="scenario" aria-labelledby="headings-title">
           <span class="badge badge-ok">OK</span>
-          <h2 id="headings-title">Hierarchie de titres</h2>
-          <p>Le contenu suit un ordre previsible pour faciliter l'orientation.</p>
-          <h3>Reservations</h3>
-          <p>Etat des demandes en attente et prochaines echeances.</p>
+          <h2 id="headings-title">Hiérarchie de titres</h2>
+          <p>Le contenu suit un ordre prévisible pour faciliter l'orientation.</p>
+          <h3>Réservations</h3>
+          <p>État des demandes en attente et prochaines échéances.</p>
           <h3>Documents</h3>
           <p>Liste des fichiers utiles pour la validation manuelle.</p>
         </article>
 
         <article class="scenario" aria-labelledby="heading-bad-title">
-          <span class="badge badge-bad">Problematique</span>
+          <span class="badge badge-bad">Problématique</span>
           <h2 id="heading-bad-title">Ruptures volontaires</h2>
           <h4>Un faux sous-titre trop bas</h4>
           <p class="muted">La carte de page devrait rendre la rupture visible.</p>
           <div class="mode-bad">
-            <h2>Deuxieme H2 non relie</h2>
-            <h5>Detail saute</h5>
+            <h2>Deuxième H2 non relié</h2>
+            <h5>Détail sauté</h5>
           </div>
         </article>
       </section>
 
       <section class="two-column" aria-labelledby="landmarks-title">
         <article class="scenario" aria-labelledby="landmarks-title">
-          <h2 id="landmarks-title">Landmarks et regions</h2>
+          <h2 id="landmarks-title">Landmarks et régions</h2>
           <aside aria-label="Filtres de contenu">
             <h3>Filtres</h3>
             <ul>
               <li><a href="#region-a">Derniers ajouts</a></li>
-              <li><a href="#region-b">Contenus a revoir</a></li>
+              <li><a href="#region-b">Contenus à revoir</a></li>
             </ul>
           </aside>
           <section id="region-a" role="region" aria-labelledby="region-a-title">
             <h3 id="region-a-title">Derniers ajouts</h3>
-            <p>Region nommee pour verifier l'extraction des zones.</p>
+            <p>Région nommée pour vérifier l'extraction des zones.</p>
           </section>
-          <section id="region-b" role="region" aria-label="Contenus a revoir">
-            <p>Region nommee avec aria-label.</p>
+          <section id="region-b" role="region" aria-label="Contenus à revoir">
+            <p>Région nommée avec aria-label.</p>
           </section>
         </article>
 
         <article class="scenario" aria-labelledby="hidden-title">
-          <h2 id="hidden-title">Zones masquees</h2>
-          <p>La carte de page devrait lister les zones cachees ou inertes.</p>
-          <div hidden>Message cache par attribut hidden.</div>
-          <div aria-hidden="true">Zone retiree de l'arbre d'accessibilite.</div>
+          <h2 id="hidden-title">Zones masquées</h2>
+          <p>La carte de page devrait lister les zones cachées ou inertes.</p>
+          <div hidden>Message caché par attribut hidden.</div>
+          <div aria-hidden="true">Zone retirée de l'arbre d'accessibilité.</div>
           <div inert>
             <button type="button">Bouton inerte</button>
           </div>
@@ -101,7 +101,7 @@
       <section class="scenario" aria-labelledby="menu-title">
         <h2 id="menu-title">Menu et changement de langue</h2>
         <p>
-          Le selecteur global change le <code>lang</code> de la page. Ce bloc
+          Le sélecteur global change le <code>lang</code> de la page. Ce bloc
           contient aussi des segments avec langue explicite.
         </p>
         <nav aria-label="Navigation secondaire">
@@ -115,7 +115,7 @@
           Exemple bilingue:
           <span lang="fr">bonjour</span>,
           <span lang="en">keyboard testing</span>,
-          <span lang="es">navegacion</span>.
+          <span lang="es">navegación</span>.
         </p>
         <p class="mode-bad">
           Segment anglais sans attribut de langue: keyboard testing and page landmarks.

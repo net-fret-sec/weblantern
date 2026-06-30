@@ -27,7 +27,7 @@
         </nav>
         <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
           <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
-          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problématique</span></label>
           <label class="select-label" for="language-select" data-i18n="language">Langue</label>
           <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
         </form>
@@ -39,7 +39,7 @@
         <p class="eyebrow">Interactions</p>
         <h1 id="title">Composants interactifs</h1>
         <p>
-          Scenarios pour le parcours focus, les noms accessibles, les etats ARIA,
+          Scénarios pour le parcours focus, les noms accessibles, les états ARIA,
           les notifications et les dialogues.
         </p>
       </section>
@@ -47,7 +47,7 @@
       <section class="comparison-grid" aria-labelledby="dropdown-title">
         <article class="scenario" aria-labelledby="dropdown-title">
           <span class="badge badge-ok">OK</span>
-          <h2 id="dropdown-title">Menu deroulant</h2>
+          <h2 id="dropdown-title">Menu déroulant</h2>
           <div class="dropdown">
             <button id="actions-button" type="button" aria-controls="actions-menu" aria-expanded="false" data-dropdown-toggle data-i18n="openMenu">
               Ouvrir le menu
@@ -61,37 +61,37 @@
         </article>
 
         <article class="scenario" aria-labelledby="bad-menu-title">
-          <span class="badge badge-bad">Problematique</span>
+          <span class="badge badge-bad">Problématique</span>
           <h2 id="bad-menu-title">Menu visuel ambigu</h2>
           <div class="bad-menu" tabindex="0">Actions</div>
-          <p class="muted">Bloc focusable sans role, sans etat et sans commandes clavier utiles.</p>
+          <p class="muted">Bloc focusable sans rôle, sans état et sans commandes clavier utiles.</p>
           <div class="mode-bad">
-            <a href="#toast-zone">Option cachee seulement en mode problematique</a>
+            <a href="#toast-zone">Option cachée seulement en mode problématique</a>
           </div>
         </article>
       </section>
 
       <section class="scenario" aria-labelledby="accordion-title">
-        <h2 id="accordion-title">Disclosure et accordeon</h2>
+        <h2 id="accordion-title">Disclosure et accordéon</h2>
         <details>
-          <summary>Detail natif avec summary</summary>
-          <p>Le composant natif expose un etat simple aux aides techniques.</p>
+          <summary>Détail natif avec summary</summary>
+          <p>Le composant natif expose un état simple aux aides techniques.</p>
         </details>
 
         <div class="accordion-item">
           <button class="accordion-trigger" type="button" aria-expanded="true" aria-controls="panel-one" data-accordion-trigger>
-            Section personnalisee
+            Section personnalisée
             <span aria-hidden="true">+</span>
           </button>
           <div id="panel-one" class="accordion-panel">
-            <p>Le bouton controle explicitement son panneau.</p>
+            <p>Le bouton contrôle explicitement son panneau.</p>
           </div>
         </div>
 
         <div class="accordion-item mode-bad">
-          <div class="accordion-trigger" tabindex="0">Pseudo accordeon sans bouton</div>
+          <div class="accordion-trigger" tabindex="0">Pseudo accordéon sans bouton</div>
           <div class="accordion-panel">
-            <p>Visible mais sans etat programme.</p>
+            <p>Visible mais sans état programmé.</p>
           </div>
         </div>
       </section>
@@ -99,8 +99,8 @@
       <section id="toast-zone" class="two-column" aria-labelledby="feedback-title">
         <article class="scenario" aria-labelledby="feedback-title">
           <h2 id="feedback-title">Alertes et notifications</h2>
-          <div class="alert" role="alert">Alerte immediate: le service de test repond lentement.</div>
-          <p id="status-line" role="status" aria-live="polite">Statut: pret.</p>
+          <div class="alert" role="alert">Alerte immédiate: le service de test répond lentement.</div>
+          <p id="status-line" role="status" aria-live="polite">Statut: prêt.</p>
           <button type="button" data-show-toast data-i18n="showToast">Afficher une notification</button>
         </article>
 
@@ -109,20 +109,20 @@
           <button type="button" data-open-dialog data-i18n="openDialog">Ouvrir le dialogue</button>
           <dialog id="demo-dialog" aria-labelledby="demo-dialog-title">
             <h3 id="demo-dialog-title">Confirmation de test</h3>
-            <p>Ce dialogue sert a verifier le focus initial, le retour focus et la carte de page.</p>
+            <p>Ce dialogue sert à vérifier le focus initial, le retour focus et la carte de page.</p>
             <button type="button" data-close-dialog data-i18n="closeDialog">Fermer</button>
           </dialog>
         </article>
       </section>
 
       <section class="scenario" aria-labelledby="trap-title">
-        <h2 id="trap-title">Piege focus controle</h2>
+        <h2 id="trap-title">Piège focus contrôlé</h2>
         <p class="mode-ok">En mode OK, le focus sort normalement de cette zone.</p>
-        <p class="mode-bad" role="status" data-i18n="trapNotice">Mode problematique actif: cette zone peut boucler le focus.</p>
+        <p class="mode-bad" role="status" data-i18n="trapNotice">Mode problématique actif: cette zone peut boucler le focus.</p>
         <div class="focus-trap" data-focus-trap>
-          <button type="button">Premier controle</button>
-          <input type="text" aria-label="Champ dans la zone piege" />
-          <button type="button">Dernier controle</button>
+          <button type="button">Premier contrôle</button>
+          <input type="text" aria-label="Champ dans la zone piège" />
+          <button type="button">Dernier contrôle</button>
         </div>
       </section>
     </main>
@@ -130,7 +130,7 @@
     <div class="toast-region" aria-live="polite" aria-atomic="true">
       <div id="demo-toast" class="toast" hidden>
         <strong>Notification</strong>
-        <p data-toast-message>Notification ajoutee au flux d'etat.</p>
+        <p data-toast-message>Notification ajoutée au flux d'état.</p>
       </div>
     </div>
   </body>

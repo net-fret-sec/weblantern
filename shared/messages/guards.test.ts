@@ -6,6 +6,23 @@ describe('runtime message guards', () => {
     expect(isUIToContentCommand({ type: 'AUDIT_ELEMENT_PICK_START' })).toBe(true)
   })
 
+  it('accepts page outline highlight commands', () => {
+    expect(
+      isUIToContentCommand({
+        type: 'PAGE_OUTLINE_HIGHLIGHT',
+        selector: 'main h1',
+        highlightColor: '#ffbf47',
+      }),
+    ).toBe(true)
+    expect(isUIToContentCommand({ type: 'PAGE_OUTLINE_HIGHLIGHT' })).toBe(true)
+    expect(
+      isUIToContentCommand({
+        type: 'PAGE_OUTLINE_HIGHLIGHT',
+        highlightColor: 42,
+      }),
+    ).toBe(false)
+  })
+
   it('accepts audit picked events with serialized elements', () => {
     expect(
       isContentToUIEvent({

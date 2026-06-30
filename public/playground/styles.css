@@ -11,7 +11,7 @@
   --danger: #9b1c31;
   --warning: #8a4d05;
   --border: #d3dbe8;
-  --focus: #f5b700;
+  --focus: #8a4d05;
   --shadow: 0 14px 32px rgba(29, 44, 70, 0.12);
   --radius: 8px;
 }
@@ -29,6 +29,7 @@
   --danger: #ff9aac;
   --warning: #ffd27a;
   --border: #39465b;
+  --focus: #f5b700;
   --shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
 }
 
@@ -375,7 +376,7 @@ button,
 }
 
 :root[data-quality="bad"] .quality-current::after {
-  content: "Problematique";
+  content: "Problématique";
 }
 
 .mode-ok,

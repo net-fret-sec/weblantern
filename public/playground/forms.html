@@ -27,7 +27,7 @@
         </nav>
         <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
           <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
-          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problématique</span></label>
           <label class="select-label" for="language-select" data-i18n="language">Langue</label>
           <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
         </form>
@@ -39,7 +39,7 @@
         <p class="eyebrow">Formulaires</p>
         <h1 id="title">Formulaires et validation</h1>
         <p>
-          Champs, groupes, aides, erreurs et validation. Le mode problematique
+          Champs, groupes, aides, erreurs et validation. Le mode problématique
           retire volontairement les retours programmatiques.
         </p>
       </section>
@@ -54,7 +54,7 @@
             <div class="field">
               <label class="required" for="full-name">Nom complet</label>
               <input id="full-name" name="full-name" autocomplete="name" aria-describedby="full-name-hint full-name-error" data-required-field />
-              <span id="full-name-hint" class="hint">Utilise pour nommer la session de test.</span>
+              <span id="full-name-hint" class="hint">Utilisé pour nommer la session de test.</span>
               <span id="full-name-error" class="error" hidden>Le nom est obligatoire.</span>
             </div>
 
@@ -67,7 +67,7 @@
           </fieldset>
 
           <fieldset>
-            <legend>Priorite</legend>
+            <legend>Priorité</legend>
             <label><input type="radio" name="priority" value="normal" checked /> Normale</label>
             <label><input type="radio" name="priority" value="urgent" /> Urgente</label>
           </fieldset>
@@ -91,19 +91,19 @@
         </form>
 
         <article class="scenario" aria-labelledby="bad-form-title">
-          <span class="badge badge-bad">Problematique</span>
-          <h2 id="bad-form-title">Anti-exemples isoles</h2>
+          <span class="badge badge-bad">Problématique</span>
+          <h2 id="bad-form-title">Anti-exemples isolés</h2>
           <div class="field">
-            <span>Telephone</span>
-            <input type="tel" placeholder="Sans label programme" />
+            <span>Téléphone</span>
+            <input type="tel" placeholder="Sans label programmé" />
           </div>
           <div class="field">
             <label for="silent-required">Code de projet</label>
             <input id="silent-required" aria-describedby="silent-hint" />
-            <span id="silent-hint" class="hint">Visuellement obligatoire en mode problematique.</span>
+            <span id="silent-hint" class="hint">Visuellement obligatoire en mode problématique.</span>
             <span class="mode-bad error">Obligatoire</span>
           </div>
-          <button type="button" class="bad-focus-none">Bouton sans indicateur focus en mode problematique</button>
+          <button type="button" class="bad-focus-none">Bouton sans indicateur focus en mode problématique</button>
         </article>
       </section>
 
@@ -111,12 +111,12 @@
         <h2 id="validation-title">Validation comparee</h2>
         <p>
           Soumettre le formulaire vide permet de comparer la sortie OK et le mode
-          problematique avec l'inspecteur de noms accessibles et le parcours focus.
+          problématique avec l'inspecteur de noms accessibles et le parcours focus.
         </p>
         <ul>
           <li>En mode OK, les erreurs sont liees aux champs avec <code>aria-describedby</code>.</li>
-          <li>En mode problematique, le message existe mais le champ n'est pas marque invalide.</li>
-          <li>Le bouton sans focus visible sert a verifier l'heuristique de focus.</li>
+          <li>En mode problématique, le message existe mais le champ n'est pas marqué invalide.</li>
+          <li>Le bouton sans focus visible sert à vérifier l'heuristique de focus.</li>
         </ul>
       </section>
     </main>

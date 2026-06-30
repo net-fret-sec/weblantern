@@ -2,6 +2,7 @@ import type {
   AuditElementPickStartCommand,
   CaptureVisibleTabCommand,
   FocusHandoffCommand,
+  PageOutlineHighlightCommand,
   RuntimeCommand,
   ToolGetStateCommand,
   ToolStartCommand,
@@ -105,6 +106,17 @@ export function isAuditElementPickStartCommand(
   return hasType(value) && value.type === 'AUDIT_ELEMENT_PICK_START'
 }
 
+export function isPageOutlineHighlightCommand(
+  value: unknown,
+): value is PageOutlineHighlightCommand {
+  return (
+    hasType(value) &&
+    value.type === 'PAGE_OUTLINE_HIGHLIGHT' &&
+    (!('selector' in value) || typeof value.selector === 'string') &&
+    (!('highlightColor' in value) || typeof value.highlightColor === 'string')
+  )
+}
+
 export function isUIToContentCommand(value: unknown): value is UIToContentCommand {
   return (
     isToolStartCommand(value) ||
@@ -112,7 +124,8 @@ export function isUIToContentCommand(value: unknown): value is UIToContentComman
     isToolUpdateCommand(value) ||
     isToolGetStateCommand(value) ||
     isFocusHandoffCommand(value) ||
-    isAuditElementPickStartCommand(value)
+    isAuditElementPickStartCommand(value) ||
+    isPageOutlineHighlightCommand(value)
   )
 }
 

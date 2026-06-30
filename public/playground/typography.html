@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebLantern - Typographie et resilience</title>
+    <title>WebLantern - Typographie et résilience</title>
     <link rel="stylesheet" href="./styles.css" />
     <script src="./app.js" defer></script>
   </head>
@@ -27,7 +27,7 @@
         </nav>
         <form class="toolbar" aria-label="Options du playground" data-i18n-aria-label="toolbarLabel">
           <label class="switch"><input id="theme-toggle" type="checkbox" /><span data-i18n="darkMode">Sombre</span></label>
-          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problematique</span></label>
+          <label class="switch"><input id="quality-toggle" type="checkbox" /><span data-i18n="problemMode">Problématique</span></label>
           <label class="select-label" for="language-select" data-i18n="language">Langue</label>
           <select id="language-select"><option value="fr">FR</option><option value="en">EN</option></select>
         </form>
@@ -37,7 +37,7 @@
     <main id="main" class="shell main-stack" tabindex="-1">
       <section class="page-intro" aria-labelledby="title">
         <p class="eyebrow">Typographie</p>
-        <h1 id="title">Typographie et resilience</h1>
+        <h1 id="title">Typographie et résilience</h1>
         <p>
           Une page cible pour les ajustements typographiques, l'inspecteur de
           contrastes et les simulations visuelles.
@@ -55,39 +55,39 @@
           </p>
           <p class="quality-sensitive">
             Ce bloc devient volontairement faible contraste quand le mode
-            problematique est actif.
+            problématique est actif.
           </p>
         </article>
 
         <article class="scenario" aria-labelledby="small-title">
-          <span class="badge badge-bad">Problematique</span>
+          <span class="badge badge-bad">Problématique</span>
           <h2 id="small-title">Petits textes et focus</h2>
-          <p class="small-text">Mention legale en texte reduit pour verifier la lisibilite.</p>
+          <p class="small-text">Mention légale en texte réduit pour vérifier la lisibilité.</p>
           <button type="button" class="bad-focus-none">Action avec focus fragile</button>
           <p class="mode-bad small-text quality-sensitive">
-            Texte combine faible contraste et petite taille en mode problematique.
+            Texte combiné faible contraste et petite taille en mode problématique.
           </p>
         </article>
       </section>
 
       <section class="two-column" aria-labelledby="reflow-title">
         <article class="scenario" aria-labelledby="reflow-title">
-          <h2 id="reflow-title">Debordements et mots longs</h2>
+          <h2 id="reflow-title">Débordements et mots longs</h2>
           <p class="overflow-demo">
             supercalifragilisticexpialidocious-ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789
           </p>
           <p class="clipped-demo">
             anticonstitutionnellementhypercommunicationnel-internationalisation
           </p>
-          <p class="hint">Le premier bloc defile, le second coupe le contenu.</p>
+          <p class="hint">Le premier bloc défile, le second coupe le contenu.</p>
         </article>
 
         <article class="scenario" aria-labelledby="justify-title">
-          <h2 id="justify-title">Texte justifie</h2>
+          <h2 id="justify-title">Texte justifié</h2>
           <p class="justified text-sample">
-            Ce paragraphe est volontairement justifie pour observer les effets
-            des reglages typographiques. Quand les mots deviennent plus espaces,
-            la lisibilite peut se degrader et les blancs irreguliers deviennent
+            Ce paragraphe est volontairement justifié pour observer les effets
+            des réglages typographiques. Quand les mots deviennent plus espacés,
+            la lisibilité peut se dégrader et les blancs irréguliers deviennent
             plus visibles.
           </p>
         </article>
@@ -107,13 +107,13 @@
           <article class="card">
             <h3>Carte avec texte plus long</h3>
             <p>
-              Cette carte contient plus de lignes pour verifier que les changements
-              de taille ne superposent pas les controles ni les liens.
+              Cette carte contient plus de lignes pour vérifier que les changements
+              de taille ne superposent pas les contrôles ni les liens.
             </p>
             <a href="./forms.html">Voir les formulaires</a>
           </article>
           <article class="card">
-            <h3>Carte avec tres long mot</h3>
+            <h3>Carte avec très long mot</h3>
             <p>hyperpersonnalisationinterministerielletransdisciplinaire</p>
             <a href="./guide.html">Voir le guide</a>
           </article>

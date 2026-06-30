@@ -14,7 +14,11 @@ import { serializeElement } from '../core/dom/utils'
 
 const PICKER_STYLE_ID = 'weblantern-journal-picker-style'
 const PICKER_TARGET_CLASS = 'weblantern-journal-picker-target'
+const PAGE_OUTLINE_HIGHLIGHT_STYLE_ID = 'weblantern-page-outline-highlight-style'
+const PAGE_OUTLINE_HIGHLIGHT_CLASS = 'weblantern-page-outline-highlight'
+const DEFAULT_PAGE_OUTLINE_HIGHLIGHT_COLOR = '#ffbf47'
 let pickerTarget: Element | null = null
+let pageOutlineHighlightedElement: Element | null = null
 
 function ensurePickerStyle(): void {
   if (document.getElementById(PICKER_STYLE_ID)) return
@@ -86,6 +90,62 @@ function startAuditElementPicker(): void {
   document.addEventListener('keydown', onAuditPickerKeydown, true)
 }
 
+function normalizeHighlightColor(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!/^#[0-9a-fA-F]{6}$/.test(trimmed)) return null
+  return trimmed.toLowerCase()
+}
+
+function hexToRgba(hex: string, alpha: number): string {
+  const red = Number.parseInt(hex.slice(1, 3), 16)
+  const green = Number.parseInt(hex.slice(3, 5), 16)
+  const blue = Number.parseInt(hex.slice(5, 7), 16)
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`
+}
+
+function setPageOutlineHighlightStyle(color: string): void {
+  document.getElementById(PAGE_OUTLINE_HIGHLIGHT_STYLE_ID)?.remove()
+  const style = document.createElement('style')
+  style.id = PAGE_OUTLINE_HIGHLIGHT_STYLE_ID
+  style.textContent = `
+    .${PAGE_OUTLINE_HIGHLIGHT_CLASS} {
+      outline: 3px solid ${color} !important;
+      outline-offset: 3px !important;
+      box-shadow: 0 0 0 6px ${hexToRgba(color, 0.28)} !important;
+    }
+  `
+  document.head.appendChild(style)
+}
+
+function clearPageOutlineHighlight(): void {
+  pageOutlineHighlightedElement?.classList.remove(PAGE_OUTLINE_HIGHLIGHT_CLASS)
+  pageOutlineHighlightedElement = null
+}
+
+function highlightPageOutlineElement(selector?: string, highlightColor?: string): void {
+  clearPageOutlineHighlight()
+
+  if (!selector) {
+    document.getElementById(PAGE_OUTLINE_HIGHLIGHT_STYLE_ID)?.remove()
+    return
+  }
+
+  const color = normalizeHighlightColor(highlightColor) ?? DEFAULT_PAGE_OUTLINE_HIGHLIGHT_COLOR
+
+  let target: Element | null = null
+  try {
+    target = document.querySelector(selector)
+  } catch {
+    target = null
+  }
+
+  if (!target) return
+  setPageOutlineHighlightStyle(color)
+  pageOutlineHighlightedElement = target
+  target.classList.add(PAGE_OUTLINE_HIGHLIGHT_CLASS)
+}
+
 export default defineContentScript({
   matches: ['<all_urls>'],
 
@@ -128,6 +188,9 @@ async function handleMessage(
 
     case 'TOOL_STOP':
       await registry.stop(message.toolId as ToolId)
+      if (message.toolId === 'page-outline') {
+        highlightPageOutlineElement()
+      }
       return { type: 'COMMAND_ACCEPTED', commandType: 'TOOL_STOP' }
 
     case 'TOOL_UPDATE':
@@ -144,5 +207,9 @@ async function handleMessage(
     case 'AUDIT_ELEMENT_PICK_START':
       startAuditElementPicker()
       return { type: 'COMMAND_ACCEPTED', commandType: 'AUDIT_ELEMENT_PICK_START' }
+
+    case 'PAGE_OUTLINE_HIGHLIGHT':
+      highlightPageOutlineElement(message.selector, message.highlightColor)
+      return { type: 'COMMAND_ACCEPTED', commandType: 'PAGE_OUTLINE_HIGHLIGHT' }
   }
 }

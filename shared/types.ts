@@ -282,7 +282,17 @@ export interface PageOutlineItem {
   kind: PageOutlineItemKind
   label: string
   selector: string
+  tagName?: string
+  semanticRole?: string
+  semanticSource?: 'native' | 'role'
+  nameSource?: 'aria-labelledby' | 'aria-label' | 'title' | 'content' | 'none'
   level?: number
+  headingLevelIssue?: {
+    type: 'skipped-level'
+    fromLevel: number
+    toLevel: number
+    expectedLevel: number
+  }
   role?: string
   hiddenReason?: string
   children?: PageOutlineItem[]

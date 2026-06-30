@@ -238,6 +238,7 @@ const moduleErrors = ref<ModuleErrors>({})
 const hasInitializedExpansion = ref(false)
 const focusPathHandoffPending = ref(false)
 const pageHandoffButton = ref<HTMLButtonElement | null>(null)
+const currentPageOutlineHighlightItem = ref<PageOutlineItem | null>(null)
 
 const visualSimOptions = ref<VisualSimPanelOptions>({
   preset: "grayscale",
@@ -281,8 +282,17 @@ const {
 const configFileInput = ref<HTMLInputElement | null>(null)
 const configPanelStyle = computed<Record<string, string>>(() => ({
   "--config-highlight": extensionConfigState.highlightColor,
+  "--config-highlight-soft": hexToRgba(extensionConfigState.highlightColor, 0.12),
 }))
 const isChromeBuild = import.meta.env.BROWSER === "chrome"
+
+function hexToRgba(hex: string, alpha: number): string {
+  const normalized = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#ffbf47"
+  const red = Number.parseInt(normalized.slice(1, 3), 16)
+  const green = Number.parseInt(normalized.slice(3, 5), 16)
+  const blue = Number.parseInt(normalized.slice(5, 7), 16)
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`
+}
 
 function isToolActive(id: ToolId): boolean {
   return tools.value.find((tool) => tool.id === id)?.active ?? false
@@ -952,10 +962,15 @@ const contrastSummary = computed<string>(() => {
 const pageOutlineStatus = computed<ModuleStatus>(() => {
   const hasError = Boolean(moduleErrors.value["page-outline"])
   if (hasError) return "error"
+  if (pageOutlineHeadingIssueCount.value > 0) return "attention"
   if (pageOutlineSnapshot.value) return "results"
   if (isToolActive("page-outline")) return "active"
   return "inactive"
 })
+
+const pageOutlineHeadingIssueCount = computed<number>(() =>
+  countHeadingIssues(pageOutlineSnapshot.value?.headings ?? []),
+)
 
 const pageOutlineSummary = computed<string>(() => {
   const snapshot = pageOutlineSnapshot.value
@@ -966,6 +981,14 @@ const pageOutlineSummary = computed<string>(() => {
       snapshot.dialogs.length +
       snapshot.iframes.length +
       snapshot.hiddenZones.length
+    if (pageOutlineHeadingIssueCount.value > 0) {
+      return t("toolPanel.inspection.summaries.pageOutline.latestWithIssues", {
+        headings: countHeadings(snapshot.headings),
+        regions: count,
+        issues: pageOutlineHeadingIssueCount.value,
+      })
+    }
+
     return t("toolPanel.inspection.summaries.pageOutline.latest", {
       headings: countHeadings(snapshot.headings),
       regions: count,
@@ -1065,6 +1088,14 @@ function countHeadings(items: PageOutlineItem[]): number {
   return items.reduce((count, item) => count + 1 + countHeadings(item.children ?? []), 0)
 }
 
+function countHeadingIssues(items: PageOutlineItem[]): number {
+  return items.reduce(
+    (count, item) =>
+      count + (item.headingLevelIssue ? 1 : 0) + countHeadingIssues(item.children ?? []),
+    0,
+  )
+}
+
 function outlineItemToSerializedElement(item: PageOutlineItem): SerializedElement {
   return {
     tagName: item.kind,
@@ -1090,6 +1121,15 @@ function addOutlineItemToAudit(item: PageOutlineItem): void {
     item,
   )
   activeView.value = "audit"
+}
+
+function highlightOutlineItem(item: PageOutlineItem | null): void {
+  currentPageOutlineHighlightItem.value = item
+  void sendCommandToActiveTab({
+    type: "PAGE_OUTLINE_HIGHLIGHT",
+    selector: item?.selector,
+    highlightColor: extensionConfigState.highlightColor,
+  }).catch(() => undefined)
 }
 
 function addAccessibleInspectionToAudit(inspection: AccessibleNameInspection): void {
@@ -1246,6 +1286,15 @@ watch(
 )
 
 watch(
+  () => extensionConfigState.highlightColor,
+  () => {
+    if (currentPageOutlineHighlightItem.value) {
+      highlightOutlineItem(currentPageOutlineHighlightItem.value)
+    }
+  },
+)
+
+watch(
   () => [extensionConfigState.highlightColor, contrastInspectorOptions.value.directTextOnly],
   ([color, directTextOnly]) => {
     if (!isToolActive("contrast-inspector")) return
@@ -1270,6 +1319,7 @@ watch(
 )
 
 onUnmounted(() => {
+  highlightOutlineItem(null)
   browser.runtime.onMessage.removeListener(onRuntimeMessage)
   browser.tabs.onActivated.removeListener(onTabActivated)
   browser.tabs.onUpdated.removeListener(onTabUpdated)
@@ -1619,6 +1669,7 @@ onUnmounted(() => {
             <PageOutlineResults
               :snapshot="pageOutlineSnapshot"
               @add-item="addOutlineItemToAudit"
+              @highlight-item="highlightOutlineItem"
             />
           </div>
         </section>

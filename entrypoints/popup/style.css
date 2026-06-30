@@ -16,9 +16,65 @@ html, body, #app {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  box-sizing: border-box;
   min-height: 30px;
+  min-width: 0;
   padding: 0.2rem 0;
+  width: 100%;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+}
+
+.outline-row:hover,
+.outline-row:focus-within {
+  background: var(--config-highlight-soft, rgba(255, 191, 71, 0.12));
+}
+
+.outline-row-warning {
+  border-left: 3px solid var(--config-highlight, var(--bs-warning));
+}
+
+.outline-row-label {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outline-row-meta {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outline-badges {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: flex-end;
+  margin-left: auto;
+  max-width: min(58%, 17rem);
+  min-width: 0;
+}
+
+.outline-meta-badge {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-weight: 500;
+  max-width: 100%;
+}
+
+.outline-issue-badge {
+  max-width: 100%;
+  white-space: normal;
+  text-align: right;
+}
+
+.outline-action {
+  flex: 0 0 auto;
 }
 
 .name-result-label {

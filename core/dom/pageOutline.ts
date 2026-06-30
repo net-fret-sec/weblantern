@@ -34,6 +34,46 @@ function elementLabel(el: Element, fallback: string): string {
   )
 }
 
+function nameSource(el: Element): PageOutlineItem['nameSource'] {
+  if (el.getAttribute('aria-labelledby')) return 'aria-labelledby'
+  if (el.getAttribute('aria-label')) return 'aria-label'
+  if (el.getAttribute('title')) return 'title'
+  if (el.textContent?.trim()) return 'content'
+  return 'none'
+}
+
+function isInSectioningContent(el: Element): boolean {
+  return Boolean(el.parentElement?.closest('article, aside, main, nav, section'))
+}
+
+function nativeLandmarkRole(el: Element): string | undefined {
+  const tagName = el.tagName.toLowerCase()
+  if (tagName === 'main') return 'main'
+  if (tagName === 'nav') return 'navigation'
+  if (tagName === 'aside') return 'complementary'
+  if (tagName === 'header') return isInSectioningContent(el) ? 'header' : 'banner'
+  if (tagName === 'footer') return isInSectioningContent(el) ? 'footer' : 'contentinfo'
+  return undefined
+}
+
+function semanticSource(el: Element): PageOutlineItem['semanticSource'] {
+  return el.getAttribute('role') ? 'role' : 'native'
+}
+
+function landmarkMeta(el: Element): Partial<PageOutlineItem> {
+  return {
+    semanticRole: el.getAttribute('role') ?? nativeLandmarkRole(el),
+    semanticSource: semanticSource(el),
+  }
+}
+
+function regionMeta(el: Element): Partial<PageOutlineItem> {
+  return {
+    semanticRole: el.getAttribute('role') ?? el.tagName.toLowerCase(),
+    semanticSource: semanticSource(el),
+  }
+}
+
 function itemFromElement(
   el: Element,
   kind: PageOutlineItem['kind'],
@@ -45,6 +85,8 @@ function itemFromElement(
     kind,
     label: elementLabel(el, fallback),
     selector: getCssSelector(el),
+    tagName: el.tagName.toLowerCase(),
+    nameSource: nameSource(el),
     role: el.getAttribute('role') ?? undefined,
     ...extra,
   }
@@ -54,11 +96,22 @@ export function collectHeadingTree(root: ParentNode = document): PageOutlineItem
   const headings = Array.from(root.querySelectorAll('h1,h2,h3,h4,h5,h6'))
   const tree: PageOutlineItem[] = []
   const stack: PageOutlineItem[] = []
+  let previousLevel = 0
 
   for (const heading of headings) {
     const level = Number(heading.tagName.slice(1))
+    const headingLevelIssue =
+      level > previousLevel + 1
+        ? {
+            type: 'skipped-level' as const,
+            fromLevel: previousLevel,
+            toLevel: level,
+            expectedLevel: previousLevel + 1,
+          }
+        : undefined
     const item = itemFromElement(heading, 'heading', `${heading.tagName} sans texte`, {
       level,
+      headingLevelIssue,
       children: [],
     })
 
@@ -74,6 +127,7 @@ export function collectHeadingTree(root: ParentNode = document): PageOutlineItem
     }
 
     stack.push(item)
+    previousLevel = level
   }
 
   return tree
@@ -125,13 +179,13 @@ export function collectPageOutline(): PageOutlineSnapshot {
     capturedAt: new Date().toISOString(),
     headings: collectHeadingTree(document),
     landmarks: Array.from(document.querySelectorAll(landmarkSelector)).map((el) =>
-      itemFromElement(el, 'landmark', el.tagName.toLowerCase()),
+      itemFromElement(el, 'landmark', el.tagName.toLowerCase(), landmarkMeta(el)),
     ),
     forms: Array.from(document.querySelectorAll('form, [role="form"]')).map((el) =>
       itemFromElement(el, 'form', el.tagName.toLowerCase()),
     ),
     regions: Array.from(document.querySelectorAll(regionSelector)).map((el) =>
-      itemFromElement(el, 'region', el.tagName.toLowerCase()),
+      itemFromElement(el, 'region', el.tagName.toLowerCase(), regionMeta(el)),
     ),
     dialogs: Array.from(document.querySelectorAll('dialog, [role="dialog"], [role="alertdialog"]')).map((el) =>
       itemFromElement(el, 'dialog', el.tagName.toLowerCase()),
