@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "WebLantern"
+  },
+  "extDescription": {
+    "message": "Assiste l’évaluation humaine de l’accessibilité web avec des outils d’inspection et un journal local."
+  },
+  "commandOpenPanel": {
+    "message": "Ouvrir ou basculer le panneau WebLantern"
+  }
+}

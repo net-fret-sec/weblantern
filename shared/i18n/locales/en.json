@@ -163,7 +163,7 @@
     },
     "config": {
       "title": "Extension configuration",
-      "description": "Visual prototype to prepare global settings and team workflows.",
+      "description": "Local WebLantern settings.",
       "interfaceTitle": "Interface",
       "interfaceDescription": "Customize panel display and application language.",
       "mockup": "Mock-up",
@@ -194,9 +194,11 @@
       "fileDescription": "Export your preferences to share them or load an existing profile.",
       "exportConfig": "Export config",
       "loadFile": "Load file",
-      "advancedTitle": "Advanced options (idea)",
+      "advancedTitle": "Local storage",
       "autosave": "Autosave local changes",
-      "cloudSync": "Team cloud sync (future)",
+      "privacyTitle": "Privacy",
+      "privacyNotice": "WebLantern processes pages and stores your preferences and findings locally. No data is transmitted to NetFretSec or any third party.",
+      "privacyLink": "Read the privacy policy",
       "colorGray": "Gray",
       "colorPink": "Pink"
     },

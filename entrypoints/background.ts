@@ -57,6 +57,7 @@ export default defineBackground(() => {
   // Si l'API side panel est disponible, en faire le comportement par défaut au clic.
   // En son absence, le popup reste le fallback naturel (manifest/entrypoint popup).
   if (
+    !isFirefox &&
     typeof chrome !== 'undefined' &&
     chrome.sidePanel &&
     chrome.action
@@ -79,8 +80,7 @@ export default defineBackground(() => {
     }
   }
 
-  // Firefox: l'API peut etre exposee sous sidebarAction (historique)
-  // ou sidePanel (nouvelle API). On gere les deux.
+  // Firefox expose la barre laterale sous sidebarAction.
   type FirefoxCompatBrowser = typeof browser & {
     sidebarAction?: {
       open?: (details?: { windowId?: number }) => Promise<void> | void
@@ -88,22 +88,10 @@ export default defineBackground(() => {
       isOpen?: (details?: { windowId?: number }) => Promise<boolean> | boolean
       toggle?: (details?: { windowId?: number }) => Promise<void> | void
     }
-    sidePanel?: {
-      setPanelBehavior?: (details: { openPanelOnActionClick: boolean }) => Promise<void> | void
-    }
   }
 
   const firefoxBrowser = browser as FirefoxCompatBrowser
-  if (isFirefox && firefoxBrowser.sidePanel?.setPanelBehavior && browser.action) {
-    try {
-      firefoxBrowser.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
-    }
-    catch (error) {
-      console.warn('[weblantern] Impossible de configurer sidePanel Firefox', error)
-    }
-  }
-
-  if (firefoxBrowser.sidebarAction?.open) {
+  if (isFirefox && firefoxBrowser.sidebarAction?.open) {
     const sidebarOpenByWindow = new Map<number, boolean>()
 
     const toggleSidebar = async (windowId?: number): Promise<void> => {
@@ -150,12 +138,6 @@ export default defineBackground(() => {
 
     if (browser.browserAction?.onClicked) {
       browser.browserAction.onClicked.addListener((tab) => {
-        void toggleSidebar(tab.windowId)
-      })
-    }
-
-    if (browser.action?.onClicked) {
-      browser.action.onClicked.addListener((tab) => {
         void toggleSidebar(tab.windowId)
       })
     }

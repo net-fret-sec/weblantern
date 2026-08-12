@@ -1,0 +1,7 @@
+title: WebLantern
+description: Outil local d’assistance à l’évaluation humaine de l’accessibilité web.
+url: https://net-fret-sec.github.io
+baseurl: /weblantern
+theme: jekyll-theme-minimal
+lang: fr-CA
+show_downloads: false

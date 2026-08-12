@@ -10,12 +10,12 @@ d’une personne évaluatrice et ne produit pas de certification automatique.
 ## État actuel
 
 - Version de développement : `0.1.0`, première publication à venir.
-- État du code documenté : commit `f56504c` du 29 juin 2026.
+- État du code documenté : candidate `0.1.0` du 12 août 2026.
 - Stack : WXT, Vue 3, TypeScript, Bootstrap, Bootstrap Icons, vue-i18n et
   Vitest.
 - Navigateurs cibles :
   - Chrome et Edge : Manifest V3 avec Side Panel API;
-  - Firefox : Manifest V2 avec barre latérale et popup de repli.
+  - Firefox 142+ : Manifest V2 avec barre latérale et popup de repli.
 
 Dernière validation automatisée : 12 août 2026.
 
@@ -25,12 +25,18 @@ Dernière validation automatisée : 12 août 2026.
 - `pnpm build:firefox`;
 - `pnpm zip`;
 - `pnpm zip:firefox`;
+- `pnpm lint:firefox` avec les avertissements traités comme des erreurs;
+- validation des manifestes, des permissions et du contenu des archives;
+- reconstruction reproductible de l’archive Firefox depuis le ZIP source;
 - `git diff --check`.
 
-Les validations manuelles multi-navigateurs et la préparation des publications
-marketplace demeurent à terminer. Le manifeste Firefox déclare
-`data_collection_permissions.required: ["none"]`; cette déclaration doit être
-revérifiée dans l’archive installable avant la soumission.
+La candidate a aussi été chargée et parcourue sous Chrome Stable
+`151.0.7922.137`, Edge Stable `151.0.4129.78` et Firefox Stable `153.0.4`.
+Les six outils, le Journal, les captures, la persistance et les langues
+française et anglaise ont été exercés. Les exports du parcours focus, du
+contraste, de la typographie, de la configuration et du Journal ont été
+ouverts et parsés comme JSON valide dans les trois navigateurs. Le manifeste
+Firefox vérifié déclare `data_collection_permissions.required: ["none"]`.
 
 ## Organisation du produit
 
@@ -137,6 +143,12 @@ Générer les archives :
 ```bash
 pnpm zip
 pnpm zip:firefox
+```
+
+Valider une candidate complète depuis un arbre Git propre :
+
+```bash
+pnpm release:check
 ```
 
 ## Validation manuelle de la préversion

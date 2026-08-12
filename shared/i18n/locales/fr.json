@@ -164,7 +164,7 @@
     },
     "config": {
       "title": "Configuration de l'extension",
-      "description": "Prototype visuel pour preparer les parametres globaux et les workflows d'equipe.",
+      "description": "Paramètres locaux de WebLantern.",
       "interfaceTitle": "Interface",
       "interfaceDescription": "Personnalisez l'affichage du panneau et la langue de l'application.",
       "mockup": "Mock-up",
@@ -195,9 +195,11 @@
       "fileDescription": "Exportez vos preferences pour les partager ou chargez un profil existant.",
       "exportConfig": "Exporter la config",
       "loadFile": "Charger un fichier",
-      "advancedTitle": "Options avancees (idee)",
+      "advancedTitle": "Stockage local",
       "autosave": "Sauvegarde automatique des changements locaux",
-      "cloudSync": "Synchronisation cloud d'equipe (futur)",
+      "privacyTitle": "Confidentialité",
+      "privacyNotice": "WebLantern traite les pages et conserve vos préférences et constats localement. Aucune donnée n’est transmise à NetFretSec ni à un tiers.",
+      "privacyLink": "Lire la politique de confidentialité",
       "colorGray": "Gris",
       "colorPink": "Rose"
     },

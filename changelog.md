@@ -11,6 +11,16 @@ de version. Tout le travail actuel appartient donc à la préversion
 
 ### Ajouté
 
+- Licence publique MPL 2.0, politique de confidentialité bilingue, accueil
+  GitHub Pages et contenus de fiche Chrome Web Store et Firefox Add-ons.
+- Locales de manifeste française et anglaise, avec français comme locale par
+  défaut et versions minimales Chrome/Edge 116 et Firefox 142.
+- Instructions de reconstruction du code source Firefox avec Node 22 et pnpm
+  10.33.2.
+- Validateurs bloquants des manifestes, permissions, archives marketplace,
+  sommes SHA-256 et reconstruction reproductible du build Firefox.
+- Cinq captures marketplace françaises en 1280 × 800 issues du playground et
+  de l’archive candidate.
 - Base d’extension WXT, Vue 3 et TypeScript avec builds Chrome/Edge Manifest V3
   et Firefox Manifest V2.
 - Interface principale disponible dans un side panel, une barre latérale ou un
@@ -53,6 +63,10 @@ de version. Tout le travail actuel appartient donc à la préversion
 
 ### Modifié
 
+- Réduction des permissions Chrome/Edge à `storage`, `sidePanel` et
+  `<all_urls>`, et des permissions Firefox à `storage` et `<all_urls>`.
+- Exclusion du playground, de `dev-playground.html` et de `wxt.svg` des
+  archives marketplace, avec conservation du playground dans le ZIP source.
 - Stabilisation du nom public WebLantern dans le manifeste, les interfaces,
   l’internationalisation, la documentation et les exports.
 - Refonte du parcours focus pour distinguer la source des événements, améliorer
@@ -88,6 +102,10 @@ de version. Tout le travail actuel appartient donc à la préversion
 
 ### Corrigé
 
+- Suppression de l’ancienne capture racine qui présentait un état périmé du
+  produit et un site tiers.
+- Suppression de chemins de code inutilisés ou incompatibles signalés par le
+  validateur Firefox.
 - Correction d’une régression où la mitigation Chrome pouvait bloquer la
   navigation au clavier dans le panneau.
 - Suppression du double traitement de certains événements `focusin`.
@@ -103,6 +121,11 @@ de version. Tout le travail actuel appartient donc à la préversion
 
 ### Tests et documentation
 
+- Validation manuelle de la candidate sous Chrome, Edge et Firefox stables,
+  avec les six outils, le Journal, les captures, la persistance et les deux
+  langues de l’interface.
+- Ajout d’une matrice de validation datée, de notes aux réviseurs, d’une
+  justification bilingue des permissions et d’une checklist de publication.
 - Ajout de tests pour le calcul de contraste, l’analyse du contraste rendu, les
   simulations visuelles complexes et les noms accessibles.
 - Ajout de tests du parcours focus pour les parcours linéaires, retours,

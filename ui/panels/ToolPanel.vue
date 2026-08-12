@@ -1562,7 +1562,7 @@ onUnmounted(() => {
           >
             <p class="small text-body-secondary mb-2">{{ t("toolPanel.contrast.description") }}</p>
 
-            <div class="form-check form-switch mb-2">
+            <div class="form-check form-switch mb-0">
               <input
                 id="contrast-direct-text-only"
                 v-model="contrastInspectorOptions.directTextOnly"
@@ -2125,17 +2125,24 @@ onUnmounted(() => {
                 {{ t("toolPanel.config.autosave") }}
               </label>
             </div>
-            <div class="form-check form-switch mb-0">
-              <input
-                id="config-cloud"
-                v-model="extensionConfigState.cloudSync"
-                class="form-check-input"
-                type="checkbox"
-              />
-              <label class="form-check-label small" for="config-cloud">
-                {{ t("toolPanel.config.cloudSync") }}
-              </label>
-            </div>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-3">
+          <div class="card-body py-3 px-3">
+            <h3 class="fs-6 fw-semibold mb-1">{{ t("toolPanel.config.privacyTitle") }}</h3>
+            <p class="small text-body-secondary mb-2">
+              {{ t("toolPanel.config.privacyNotice") }}
+            </p>
+            <a
+              class="small"
+              href="https://net-fret-sec.github.io/weblantern/privacy/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ t("toolPanel.config.privacyLink") }}
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </section>
       </div>

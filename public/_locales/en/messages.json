@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "WebLantern"
+  },
+  "extDescription": {
+    "message": "Supports human web accessibility reviews with inspection tools and a local audit log."
+  },
+  "commandOpenPanel": {
+    "message": "Open or toggle the WebLantern panel"
+  }
+}

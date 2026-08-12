@@ -3,6 +3,16 @@
   "description": "Outil d'assistance à l'évaluation humaine de l'accessibilité web",
   "private": true,
   "version": "0.1.0",
+  "license": "MPL-2.0",
+  "packageManager": "pnpm@10.33.2",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/net-fret-sec/weblantern.git"
+  },
+  "homepage": "https://net-fret-sec.github.io/weblantern/",
+  "bugs": {
+    "url": "https://github.com/net-fret-sec/weblantern/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -11,6 +21,10 @@
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
+    "lint:firefox": "web-ext lint --source-dir .output/firefox-mv2 --warnings-as-errors",
+    "verify:release": "node scripts/verify-release.mjs",
+    "verify:source": "node scripts/verify-source-archive.mjs",
+    "release:check": "pnpm compile && pnpm test && pnpm build && pnpm build:firefox && pnpm zip && pnpm zip:firefox && pnpm lint:firefox && pnpm verify:release && pnpm verify:source && git diff --check && node scripts/check-clean-tree.mjs",
     "compile": "vue-tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -32,6 +46,7 @@
     "typescript": "^5.9.3",
     "vitest": "^4.1.5",
     "vue-tsc": "^3.2.5",
+    "web-ext": "^10.5.0",
     "wxt": "^0.20.25"
   }
 }

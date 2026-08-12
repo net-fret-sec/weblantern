@@ -68,21 +68,21 @@ function clearTarget(): void {
   })
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
-
 function renderTooltip(inspection: AccessibleNameInspection, x: number, y: number): void {
   const node = tooltip()
-  node.innerHTML = `
-    <div><strong>Role:</strong> ${escapeHtml(inspection.role || '-')}</div>
-    <div><strong>Name:</strong> ${escapeHtml(inspection.name || '-')}</div>
-    <div><strong>Description:</strong> ${escapeHtml(inspection.description || '-')}</div>
-  `
+  node.replaceChildren()
+
+  for (const [label, value] of [
+    ['Role:', inspection.role || '-'],
+    ['Name:', inspection.name || '-'],
+    ['Description:', inspection.description || '-'],
+  ]) {
+    const row = document.createElement('div')
+    const heading = document.createElement('strong')
+    heading.textContent = label
+    row.append(heading, ` ${value}`)
+    node.appendChild(row)
+  }
 
   const left = Math.min(window.innerWidth - 24, Math.max(12, x + 14))
   const top = Math.min(window.innerHeight - 24, Math.max(12, y + 14))

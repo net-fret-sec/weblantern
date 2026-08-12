@@ -5,4 +5,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css'
 import './style.css'
 import { i18n } from '../../shared/i18n'
 
-createApp(App).use(i18n).mount('#app')
+const root = document.getElementById('app')
+if (!root) throw new Error('Racine #app introuvable')
+root.replaceChildren()
+createApp(App).use(i18n).mount(root)

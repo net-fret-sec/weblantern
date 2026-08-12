@@ -2,8 +2,7 @@
 
 État du document : référence durable pour le produit et son architecture.
 
-État du produit observé : préversion `0.1.0`, commit `f56504c` du
-29 juin 2026.
+État du produit observé : candidate `0.1.0` du 12 août 2026.
 
 Le travail restant et les décisions ouvertes sont suivis dans
 [backlog.md](../backlog.md). L’historique des changements se trouve dans
@@ -342,10 +341,12 @@ La base fonctionnelle de la préversion `0.1.0` est en place :
 - playground multi-pages;
 - tests unitaires de la logique centrale.
 
-La compilation, les 66 tests, les builds et les archives Chrome/Firefox ont été
-validés le 12 août 2026. La publication reste conditionnelle à la validation
-manuelle multi-navigateurs, à l’inspection des archives et à la préparation des
-fiches marketplace. Ces tâches sont détaillées dans
+La compilation, les 66 tests, les builds, les archives Chrome/Firefox, leurs
+manifestes et la reconstruction Firefox ont été validés le 12 août 2026. La
+candidate a été parcourue manuellement sous Chrome, Edge et Firefox avec les
+six outils, le Journal et les exports JSON. La publication reste conditionnelle
+au commit de candidate et à la mise en ligne du dépôt et de GitHub Pages. Ces
+tâches sont détaillées dans
 [backlog.md](../backlog.md).
 
 ## Limites connues
@@ -362,10 +363,9 @@ fiches marketplace. Ces tâches sont détaillées dans
   outils.
 - La couverture automatisée vise surtout la logique de domaine; les flux UI et
   multi-contextes demandent encore des tests d’intégration.
-- Les permissions étendues et les manifestes générés doivent être revérifiés
-  avant la publication.
-- La déclaration Firefox d’absence de collecte de données doit être confirmée
-  dans l’archive soumise.
+- À la largeur minimale des panneaux latéraux, certains contenus peuvent
+  demander un défilement horizontal; l’harmonisation entre navigateurs reste
+  une décision produit ultérieure.
 
 ## Décisions de conception à protéger
 

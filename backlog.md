@@ -39,56 +39,64 @@ que les archives validées correspondent au commit tagué.
 
 ### Validation automatisée finale
 
-- [ ] Exécuter `pnpm compile`.
-- [ ] Exécuter `pnpm test` et confirmer que les 66 tests réussissent.
-- [ ] Exécuter `pnpm build` et `pnpm build:firefox`.
-- [ ] Exécuter `pnpm zip` et `pnpm zip:firefox`.
-- [ ] Exécuter `git diff --check` et vérifier que l’arbre de travail est
-  propre.
+- [x] Exécuter `pnpm release:check` et confirmer :
+  compilation, au moins 66 tests, builds et archives Chrome/Firefox,
+  `web-ext lint --warnings-as-errors`, manifestes, contenu des archives,
+  reconstruction Firefox et `git diff --check`. Le contrôle d’arbre propre est
+  réexécuté après le commit final.
+- [x] Consigner les SHA-256 des trois archives dans `.output/SHA256SUMS`.
 
 ### Validation manuelle multi-navigateurs
 
-- [ ] Valider Chrome sur tous les scénarios de
+- [x] Valider Chrome sur tous les scénarios de
   `public/dev-playground.html`.
-- [ ] Valider Edge sur tous les scénarios du playground.
-- [ ] Valider Firefox sur tous les scénarios du playground.
-- [ ] Pour chaque navigateur, confirmer l’activation, la configuration, la
+- [x] Valider Edge sur tous les scénarios du playground.
+- [x] Valider Firefox sur tous les scénarios du playground.
+- [x] Pour chaque navigateur, confirmer l’activation, la configuration, la
   désactivation et le nettoyage visuel des six outils.
-- [ ] Valider le transfert de focus depuis le panneau, le bouton final, le
+- [x] Valider le transfert de focus depuis le panneau, le bouton final, le
   prochain `Tab` et le retour vers la page.
-- [ ] Valider les interactions de la carte de page et de l’explorateur de noms
+- [x] Valider les interactions de la carte de page et de l’explorateur de noms
   accessibles avec le Journal.
-- [ ] Valider la création, la suppression, la persistance, les captures et les
+- [x] Valider la création, la suppression, la persistance, les captures et les
   exports du Journal.
-- [ ] Valider les exports JSON du contraste, de la typographie, du parcours
+- [x] Valider les exports JSON du contraste, de la typographie, du parcours
   focus et de la configuration.
-- [ ] Confirmer l’absence d’erreur dans les consoles pendant les scénarios
+- [x] Confirmer l’absence d’erreur WebLantern dans les consoles pendant les scénarios
   principaux.
 
 ### Archives et manifestes
 
-- [ ] Exclure `playground/**` des archives marketplace tout en conservant le
+- [x] Exclure `playground/**` des archives marketplace tout en conservant le
   playground dans les builds de développement.
-- [ ] Installer les archives Chrome et Firefox générées, puis répéter un test
+- [x] Installer les archives Chrome et Firefox générées, puis répéter un test
   de fumée sur chaque archive installée.
-- [ ] Inspecter les manifestes générés : version, nom, description, icônes,
+- [x] Inspecter les manifestes générés : version, nom, description, icônes,
   commandes, permissions, host permissions et points d’entrée.
-- [ ] Confirmer dans l’archive Firefox
+- [x] Confirmer dans l’archive Firefox
   `data_collection_permissions.required: ["none"]`.
-- [ ] Réviser et documenter la nécessité de `activeTab`, `scripting`,
+- [x] Retirer `activeTab` et `scripting`, puis documenter la nécessité de
   `storage`, `sidePanel` et `<all_urls>`.
+- [x] Reconstruire le ZIP source Firefox et comparer chaque fichier du build
+  avec SHA-256.
 
 ### Publication
 
-- [ ] Rédiger le résumé et la description longue pour Chrome Web Store et
+- [x] Rédiger le résumé et la description longue pour Chrome Web Store et
   Firefox Add-ons.
-- [ ] Rédiger une politique de confidentialité courte et cohérente avec le
+- [x] Rédiger une politique de confidentialité bilingue cohérente avec le
   fonctionnement local.
-- [ ] Documenter les limites des heuristiques et des simulations dans les
+- [x] Documenter les limites des heuristiques et des simulations dans les
   fiches marketplace.
-- [ ] Préparer les captures d’écran finales à partir de l’interface validée.
-- [ ] Finaliser la version `0.1.0`, créer le tag Git sur le commit validé et
-  consigner la procédure de publication.
+- [x] Préparer cinq captures d’écran finales en 1280 × 800 à partir de
+  l’interface validée.
+- [x] Créer le dépôt public `net-fret-sec/weblantern`, pousser `master` et
+  publier GitHub Pages depuis `master/docs`.
+- [x] Vérifier publiquement l’accueil, la confidentialité, les Issues et le
+  soutien.
+- [x] Créer le commit final `Préparation de la candidate 0.1.0`.
+- [ ] Après approbation explicite seulement, créer le tag Git `0.1.0` et
+  soumettre les archives aux boutiques.
 
 ## P1 — Stabilisation
 
