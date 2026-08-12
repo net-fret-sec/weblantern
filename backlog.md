@@ -1,141 +1,185 @@
 # Backlog
 
-Suivi de reprise et de stabilisation de WebLantern. Ce fichier est le backlog canonique du depot; les decisions produit durables doivent plutot aller dans `docs/design.md`.
+Suivi canonique du travail restant pour WebLantern. Les changements déjà
+réalisés sont documentés dans [changelog.md](changelog.md), tandis que les
+décisions de conception durables vivent dans [docs/design.md](docs/design.md).
 
-## En cours
+La priorité active est **P0 — Publication de `0.1.0`**. Cette version sera la
+première publication officielle de WebLantern.
 
-- Stabiliser le parcours focus et l'ergonomie de la vue Inspection.
-- Preparer la premiere publication Chrome Web Store et Firefox Add-ons.
+## Cible 0.1.0
 
-## Perimetre v1 publication
+La première publication doit fournir une extension utile, prudente et locale,
+centrée sur l’assistance à l’audit manuel. Elle ne cherche pas à devenir un
+validateur automatique ni une suite d’évaluation complète.
 
-Objectif: publier une premiere version utile, prudente et locale de
-WebLantern, centree sur l'assistance a l'audit manuel. La v1 ne cherche pas a
-etre un validateur automatique ni une suite d'evaluation complete.
+Inclus :
 
-Inclus dans la v1:
+- Inspection avec parcours focus, contrastes, carte de page, noms accessibles,
+  typographie et simulations visuelles;
+- Journal local avec sélection d’élément, capture visible, persistance et
+  export JSON;
+- configuration locale avec import et export JSON;
+- builds Chrome/Edge Manifest V3 et Firefox Manifest V2;
+- documentation de l’intention produit, des limites, de la validation manuelle
+  et de l’absence de collecte de données.
 
-- Panneau Inspection avec les modules actuels: parcours focus, contrastes,
-  carte de page, noms accessibles, typographie et simulations visuelles.
-- Journal local avec selection d'element, capture visible, persistance locale
-  et export JSON.
-- Configuration locale avec import/export JSON.
-- Builds Chrome/Edge MV3 et Firefox MV2.
-- Documentation courte: intention produit, limites connues, validation
-  manuelle et declaration d'absence de collecte de donnees.
+Exclu :
 
-Hors v1:
+- OCR, détection de faux titres, analyse avancée des formulaires et des
+  raccourcis clavier de la page;
+- synchronisation infonuagique et flux de travail d’équipe;
+- Journal multi-preuves et sélection depuis un constat existant;
+- refonte majeure de la navigation ou des modes d’activation.
 
-- OCR, detection de faux titres, analyse avancee des formulaires et raccourcis
-  clavier de la page inspectee.
-- Synchronisation cloud ou workflows d'equipe.
-- Journal multi-preuves avance et selection depuis les constats existants.
-- Refonte de navigation ou activation exclusive des modules.
+## P0 — Publication de 0.1.0
 
-## Priorite MVP
+La P0 est terminée lorsque toutes les cases de cette section sont cochées et
+que les archives validées correspondent au commit tagué.
 
-- Verifier que `pnpm compile`, `pnpm test`, `pnpm build`,
-  `pnpm build:firefox`, `pnpm zip` et `pnpm zip:firefox` passent.
-- Valider manuellement Chrome/Edge sur `public/dev-playground.html`.
-- Valider manuellement Firefox sur `public/dev-playground.html`.
-- Valider le bouton final de sortie du panneau sous Chrome et Firefox.
-- Inspecter les manifestes generes Chrome et Firefox avant soumission:
-  permissions, host permissions, icones, nom, description, version et
-  declaration Firefox `data_collection_permissions`.
-- Preparer les textes marketplace courts: resume, description, politique de
-  confidentialite courte, limites et captures d'ecran.
-## Decisions produit a trancher
+### Validation automatisée finale
 
-- Determiner si les outils de validation doivent etre affiches exclusivement, par exemple avec des onglets ou un seul outil actif a la fois.
-- Confirmer que les remediations, experimentations et simulations peuvent etre combinees librement comme overrides temporaires.
-- Definir les raccourcis clavier essentiels, en evitant les collisions entre fonctionnalites, modules et modes, puis les presenter clairement dans l'application.
-- Decider si le positionnement du panneau doit etre normalise entre Chrome/Edge et Firefox. Chrome et Firefox exposent surtout ce choix via l'UI ou la disposition du navigateur; a garder comme decision produit avant d'ajouter une logique specifique.
-- Revoir la strategie de demarrage du parcours focus pour eviter un bouton final visible dans le panneau. Piste: afficher une instruction dans la page, retirer temporairement les elements focusables du panneau, ou explorer un `blur()` controle.
+- [ ] Exécuter `pnpm compile`.
+- [ ] Exécuter `pnpm test` et confirmer que les 66 tests réussissent.
+- [ ] Exécuter `pnpm build` et `pnpm build:firefox`.
+- [ ] Exécuter `pnpm zip` et `pnpm zip:firefox`.
+- [ ] Exécuter `git diff --check` et vérifier que l’arbre de travail est
+  propre.
 
-## Bugs et dettes
+### Validation manuelle multi-navigateurs
+
+- [ ] Valider Chrome sur tous les scénarios de
+  `public/dev-playground.html`.
+- [ ] Valider Edge sur tous les scénarios du playground.
+- [ ] Valider Firefox sur tous les scénarios du playground.
+- [ ] Pour chaque navigateur, confirmer l’activation, la configuration, la
+  désactivation et le nettoyage visuel des six outils.
+- [ ] Valider le transfert de focus depuis le panneau, le bouton final, le
+  prochain `Tab` et le retour vers la page.
+- [ ] Valider les interactions de la carte de page et de l’explorateur de noms
+  accessibles avec le Journal.
+- [ ] Valider la création, la suppression, la persistance, les captures et les
+  exports du Journal.
+- [ ] Valider les exports JSON du contraste, de la typographie, du parcours
+  focus et de la configuration.
+- [ ] Confirmer l’absence d’erreur dans les consoles pendant les scénarios
+  principaux.
+
+### Archives et manifestes
+
+- [ ] Exclure `playground/**` des archives marketplace tout en conservant le
+  playground dans les builds de développement.
+- [ ] Installer les archives Chrome et Firefox générées, puis répéter un test
+  de fumée sur chaque archive installée.
+- [ ] Inspecter les manifestes générés : version, nom, description, icônes,
+  commandes, permissions, host permissions et points d’entrée.
+- [ ] Confirmer dans l’archive Firefox
+  `data_collection_permissions.required: ["none"]`.
+- [ ] Réviser et documenter la nécessité de `activeTab`, `scripting`,
+  `storage`, `sidePanel` et `<all_urls>`.
+
+### Publication
+
+- [ ] Rédiger le résumé et la description longue pour Chrome Web Store et
+  Firefox Add-ons.
+- [ ] Rédiger une politique de confidentialité courte et cohérente avec le
+  fonctionnement local.
+- [ ] Documenter les limites des heuristiques et des simulations dans les
+  fiches marketplace.
+- [ ] Préparer les captures d’écran finales à partir de l’interface validée.
+- [ ] Finaliser la version `0.1.0`, créer le tag Git sur le commit validé et
+  consigner la procédure de publication.
+
+## P1 — Stabilisation
 
 ### Parcours focus
 
-- Raffiner l'heuristique de focus visible avec des cas reels apres validation manuelle.
-- Verifier sur cas reels la sensibilite de l'heuristique `keyboard-loop` pour ajuster le seuil si besoin.
-- Quand le parcours focus est redemarre apres un clic, eviter que les prochaines tabulations soient automatiquement detectees comme retour ou boucle possible. Si le focus a ete replace par pointeur ou tactile, oublier l'historique de repetition precedent. Eviter aussi qu'un simple nouveau passage soit considere comme repetition apres plus de 5 evenements `Tab` ou `Shift+Tab` depuis le premier passage.
-- Mieux prendre en charge les elements focuses qui deviennent masques. Piste: marquer le conteneur qui contient les elements successifs marques dans l'historique mais qui ne sont plus visibles.
-- Enregistrer une image des elements ayant recu le focus, surtout pour les cibles qui peuvent disparaitre.
-- Representer les cibles hors vue de maniere distincte dans le parcours focus.
-- Explorer une representation en graphe du parcours focus.
-- Si le mode parcours focus est actif lors de la saisie du focus par le panneau, evaluer s'il faut interrompre le parcours normal pour replacer le focus sur le toggle de l'outil.
+- [ ] Réinitialiser l’historique de répétition après un repositionnement du
+  focus au pointeur ou au tactile.
+- [ ] Éviter qu’un nouveau passage soit signalé comme répétition après plus de
+  cinq événements `Tab` ou `Shift+Tab` depuis le premier passage.
+- [ ] Raffiner l’heuristique de focus visible à partir de cas réels.
+- [ ] Ajuster la sensibilité de `keyboard-loop` à partir des résultats de la
+  validation manuelle.
+- [ ] Signaler distinctement les cibles hors viewport dans l’historique.
+- [ ] Mieux représenter les éléments focusés qui deviennent masqués, ainsi que
+  leur conteneur d’origine.
 
-### Simulations
+### Qualité et outillage
 
-- Ajouter des options de simulation comme contraste, luminosite et gamma.
-- Ajouter un eblouissement anime lent.
-- Pour le flou peripherique et la vision tunnel, utiliser un composant de range a deux marqueurs pour controler le debut et la fin de la transition radiale. Garder un slider d'opacite pour la vision tunnel et un slider d'intensite pour le flou peripherique.
+- [ ] Ajouter des tests d’intégration des principaux flux entre l’interface,
+  les messages runtime et les content scripts.
+- [ ] Valider automatiquement les exports de sessions d’audit contre leur
+  schéma JSON.
+- [ ] Ajouter des scénarios automatisés pour l’activation, la désactivation et
+  le nettoyage des outils.
+- [ ] Configurer un remote Git ou une stratégie de sauvegarde documentée.
+- [ ] Évaluer l’ajout d’une intégration continue pour la compilation, les tests
+  et les builds multi-navigateurs.
 
-## Plus tard
+## P2 — Décisions produit
 
-- Tester live des fontes disponibles via Google Fonts.
-- Ajouter un module d'analyse des raccourcis clavier implementes dans la page inspectee.
-- Ajouter de l'OCR pour detecter, dans les bonnes conditions, du texte contenu dans les images.
-- Detecter l'utilisation inutile de balises imbriquees, surtout pour les elements structurants.
-- Capturer systematiquement les elements traites lorsque c'est pertinent.
-- Permettre de plier et de deplier la carte de page.
-- Detecter les faux titres par comparaison de proprietes visuelles.
-- Ajouter une mini-representation visuelle dans la carte de page.
-- Rediger un guide utilisateur court pour les audits.
-- Preparer une documentation de publication marketplace.
-- Ajouter des captures d'ecran au README seulement quand l'interface sera assez stable.
+- [ ] Décider si les outils de validation peuvent être actifs simultanément ou
+  si l’interface doit imposer une activation exclusive.
+- [ ] Confirmer que les expérimentations typographiques et les simulations
+  peuvent être combinées librement.
+- [ ] Définir les raccourcis clavier essentiels, leurs collisions possibles et
+  leur présentation dans l’application.
+- [ ] Choisir une stratégie de démarrage du parcours focus : conserver le
+  bouton final ou adopter une transition différente sans intercepter `Tab`.
+- [ ] Déterminer le niveau de cohérence recherché entre le Side Panel
+  Chrome/Edge et la barre latérale Firefox.
+- [ ] Décider du comportement lorsque le panneau reprend le focus pendant
+  qu’un parcours focus est actif.
 
-## Vision v2
+## P3 — Évolutions ultérieures
 
-- Module complet de validation des formulaires, avec feedback et captures.
-- Module texte avance, avec substitutions plus ciblees et terrain de jeu interactif.
-- Journal enrichi ou chaque constat peut avoir une ou plusieurs preuves.
-- Selection directe de la cible depuis les constats du Journal.
+### Parcours et structure
 
-## Fait
+- [ ] Capturer une image des éléments ayant reçu le focus, notamment les cibles
+  susceptibles de disparaître.
+- [ ] Explorer une représentation en graphe du parcours focus.
+- [ ] Permettre de plier et déplier les sections de la carte de page.
+- [ ] Ajouter une mini-représentation visuelle à la carte de page.
+- [ ] Détecter les structures inutilement imbriquées.
+- [ ] Détecter les faux titres par comparaison de propriétés visuelles.
 
-- Base WXT/Vue/TypeScript en place.
-- Panneau lateral/popup et compatibilite Firefox sidebar amorces.
-- Modules initiaux disponibles: parcours du focus, contrastes, typographie et simulations visuelles.
-- Carte de page et explorateur de noms accessibles integres a la vue Inspection.
-- i18n francais/anglais en place.
-- Persistance locale de la configuration en place.
-- Export JSON des resultats de contraste en place.
-- Validation recente: `pnpm compile`, `pnpm test`, `pnpm build`, `pnpm build:firefox`.
-- Couleur par defaut invalide de l'inspecteur de contrastes corrigee.
-- Taille de base du popup/sidepanel remontee a `16px` et micro-textes critiques agrandis.
-- Libelles visibles ajustes de `Visualisation` vers `Simulation`.
-- Pastilles du parcours focus contraintes dans le viewport.
-- Retours clavier vers un element deja visite signales comme avertissement.
-- Premiere amelioration de l'heuristique de focus visible pour les indicateurs portes par la surface du controle.
-- Tests de regression ajoutes pour la couleur de contraste par defaut et le retour clavier du focus.
-- Vue Inspection restructuree en sections par intention: validations, remediations / experimentations et simulations.
-- Badges d'intention ajoutes aux modules pour distinguer validation, experimentation et simulation.
-- Raccourci clavier declare pour ouvrir/basculer le panneau (`Alt+Shift+A`, `Command+Shift+A` sur macOS).
-- Log du parcours du focus defile automatiquement vers la derniere entree.
-- Largeur minimale du side panel augmentee a `540px` cote contenu.
-- Handoff du parcours focus renforce pour Chrome avec un bouton final explicite: preparer la cible dans la page, garder le panneau visible et laisser le prochain `Tab` sortir naturellement.
-- Regression de navigation clavier corrigee: la mitigation Chrome n'intercepte plus la touche `Tab` dans le panneau.
-- Footer d'Inspection stabilise pour garder le bouton de sortie visible et focusable comme derniere action du panneau.
-- Badge ajoute dans l'historique focus pour signaler les evenements declenches au pointeur.
-- Signal focus detaille ajoute dans l'historique: retour clavier, boucle clavier possible, focus par pointeur et focus programmatique, avec fallback legacy `keyboardTrapLikely`.
-- Nom public stabilise: `WebLantern`.
-- Titres HTML, manifeste, i18n et exports renommes pour WebLantern.
-- Scenarios MVP et checklist de validation manuelle ajoutes au README.
-- Onglet public `Audit` renomme `Journal` / `Log`.
-- Actions d'ajout au Journal remplacees par une icone de drapeau.
-- Carte de page enrichie avec une section Formulaires.
-- Libelles du parcours focus ajustes de visites vers passages.
-- Documentation consolidee: un seul README, un seul backlog, et principes du catalogue deplaces dans le design.
-- Declaration Firefox `data_collection_permissions` ajoutee avec `required: ["none"]`.
-- Typographie alignee avec la declaration sans transmission de donnees: plus de chargement distant Google Fonts.
-- Toggle Journal ajoute depuis l'explorateur de noms accessibles.
-- Tests cibles ajoutes pour le parcours focus, la typographie, le protocole runtime et le toggle Journal.
+### Inspection et simulations
 
----
+- [ ] Ajouter un module d’analyse des raccourcis clavier de la page inspectée.
+- [ ] Ajouter de l’OCR pour détecter du texte dans les images lorsque les
+  conditions le permettent.
+- [ ] Ajouter des réglages de contraste, luminosité et gamma aux simulations.
+- [ ] Ajouter un éblouissement animé lent.
+- [ ] Utiliser un contrôle à deux marqueurs pour le début et la fin de la
+  transition du tunnel de vision et du flou périphérique.
+- [ ] Tester davantage de polices locales ou système sans chargement distant.
+- [ ] Capturer systématiquement les éléments traités lorsque cela apporte une
+  preuve utile.
+- [ ] Rédiger un guide utilisateur court pour les audits.
 
-# Point de chute backlog
+### Vision v2
 
-- Carte de la page - Ajouter métadonnées page
-- Carte page -> mismatch niveau
-- 
+- [ ] Construire un module complet de validation des formulaires avec feedback
+  et captures.
+- [ ] Construire un module texte avancé avec substitutions ciblées et terrain
+  de jeu interactif.
+- [ ] Permettre plusieurs preuves par constat dans le Journal.
+- [ ] Permettre de sélectionner directement une cible depuis un constat
+  existant.
+
+## Jalons réalisés
+
+- [x] Fondation WXT, Vue 3 et TypeScript avec builds Chrome/Edge et Firefox.
+- [x] Six outils d’Inspection, Journal local, configuration persistante et
+  exports JSON.
+- [x] Nom public WebLantern, interface français/anglais et documentation
+  canonique.
+- [x] Parcours focus détaillé et moteur de contraste fondé en priorité sur le
+  rendu.
+- [x] Playground multi-pages pour la validation manuelle.
+- [x] Métadonnées sémantiques, détection des sauts de niveaux et surlignage dans
+  la carte de page.
+- [x] Catalogue de 62 observations, exemple de session et schémas JSON.
+
+Pour l’historique détaillé, consulter [changelog.md](changelog.md).

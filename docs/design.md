@@ -1,266 +1,285 @@
-# WebLantern - Document de design officiel
+# WebLantern — Document de design officiel
 
-Etat du document: version de reprise, base de contexte pour developpeurs.
-Etat du produit observe: `0.1.0`, au 2026-06-19.
+État du document : référence durable pour le produit et son architecture.
 
-## Resume
+État du produit observé : préversion `0.1.0`, commit `f56504c` du
+29 juin 2026.
 
-WebLantern est une extension de navigateur qui assiste l'evaluation humaine de
-l'accessibilite web. Elle aide une personne evaluatrice a observer une page,
-experimenter des variantes et conserver des constats, sans pretendre remplacer
-son jugement ni produire une certification automatique.
+Le travail restant et les décisions ouvertes sont suivis dans
+[backlog.md](../backlog.md). L’historique des changements se trouve dans
+[changelog.md](../changelog.md).
 
-La solution est construite autour de deux espaces complementaires:
+## Résumé
 
-- **Inspection**: outils actifs dans la page courante pour reveler des signaux
-  d'accessibilite, simuler des conditions ou tester des ajustements.
-- **Journal**: espace de collecte des constats, avec cible, selecteur, impact,
-  notes, references WCAG et preuves exportables.
+WebLantern est une extension de navigateur qui assiste l’évaluation humaine de
+l’accessibilité web. Elle aide une personne évaluatrice à observer une page, à
+expérimenter des variantes et à conserver des constats, sans prétendre
+remplacer son jugement ni produire une certification automatique.
 
-L'orientation produit est volontairement prudente: l'extension signale,
-visualise et documente. La decision finale reste humaine.
+La solution est construite autour de deux espaces complémentaires :
 
-## Inspiration et positionnement
+- **Inspection** : outils actifs dans la page courante pour révéler des
+  signaux, simuler des conditions ou tester des ajustements.
+- **Journal** : collecte locale des constats avec cible, sélecteur, impact,
+  notes, références WCAG et preuves exportables.
 
-Le projet s'inspire des pratiques d'audit manuel, des checklists
-d'accessibilite, des outils de developpement navigateur et des ateliers de
-remediation. Son apport principal n'est pas de donner un verdict binaire, mais
-de rendre l'observation plus concrete.
+L’orientation produit est volontairement prudente : l’extension signale,
+visualise et documente. La décision finale reste humaine.
 
-Les principes directeurs sont:
+## Positionnement et principes
 
-- **Assister, pas juger a la place**: un signal est une invitation a verifier,
-  pas une preuve definitive.
-- **Soutenir la discussion**: les simulations et captures doivent faciliter la
-  comprehension avec des equipes produit, design et developpement.
-- **Relier observation et preuve**: un constat utile doit garder sa cible, son
-  contexte et, si possible, une trace visuelle ou DOM.
-- **Rester proche de la page reelle**: les outils s'injectent dans le DOM de la
-  page inspectee pour observer les comportements tels qu'ils se manifestent.
-- **Preserver la navigation clavier**: les interactions de l'extension doivent
-  eviter de creer elles-memes des trappes ou des comportements fragiles.
+Le projet s’inspire des pratiques d’audit manuel, des outils de développement
+des navigateurs et des ateliers de remédiation. Son apport principal n’est pas
+de donner un verdict binaire, mais de rendre l’observation plus concrète.
 
-## Bases conceptuelles
+Les principes directeurs sont :
 
-Le modele d'audit n'est pas centre uniquement sur des criteres techniques. Le
-catalogue documentaire classe les observations selon cinq capacites:
+- **Assister, sans juger à la place** : un signal invite à vérifier; il ne
+  constitue pas automatiquement une preuve.
+- **Soutenir la discussion** : les simulations, captures et expérimentations
+  facilitent les échanges entre produit, design et développement.
+- **Relier observation et preuve** : un constat utile conserve sa cible, son
+  contexte et, lorsque possible, une trace visuelle ou DOM.
+- **Rester proche de la page réelle** : les outils s’injectent dans la page
+  inspectée pour observer ses comportements effectifs.
+- **Préserver la navigation clavier** : l’extension évite de capturer ou de
+  détourner agressivement `Tab`.
+- **Rendre les limites explicites** : les heuristiques et simulations sont
+  présentées comme telles dans l’interface ou la documentation.
 
-- **S'orienter**
+## Modèle conceptuel
+
+Le modèle d’audit ne repose pas uniquement sur des critères techniques. Le
+catalogue documentaire classe les observations selon cinq capacités humaines :
+
+- **S’orienter**
 - **Percevoir**
 - **Comprendre**
 - **Interagir**
-- **Resister aux variations**
+- **Résister aux variations**
 
-Cette grille permet de formuler les questions comme des observations humaines:
-est-ce que la personne peut trouver, comprendre, utiliser et adapter
-l'interface? Les references WCAG restent presentes, mais elles ne sont pas le
-seul vocabulaire du produit.
+Cette grille formule les questions comme des observations : est-ce que la
+personne peut trouver, comprendre, utiliser et adapter l’interface? Les
+références WCAG demeurent présentes, mais ne sont pas le seul vocabulaire du
+produit.
 
-Le projet distingue aussi trois intentions d'usage:
+L’Inspection distingue trois intentions :
 
-- **Validations**: signaux factuels a verifier pendant l'audit, comme le
+- **Validations** : signaux factuels à examiner pendant l’audit, comme le
   parcours du focus, les contrastes, la carte de page ou les noms accessibles.
-- **Remediations et experimentations**: modifications temporaires pour explorer
-  des pistes de correction, par exemple les ajustements typographiques.
-- **Simulations**: approximations pedagogiques pour soutenir la discussion,
-  comme le flou, le contraste reduit ou certaines simulations visuelles.
+- **Expérimentations** : modifications temporaires servant à explorer une piste
+  de remédiation, comme les ajustements typographiques.
+- **Simulations** : approximations pédagogiques qui soutiennent la discussion,
+  comme le flou, le contraste réduit ou certaines altérations de couleurs.
 
-## Fonctionnalites actuelles
+## Fonctionnalités actuelles
 
-### Panneau d'inspection
+### Interface d’Inspection
 
-Le panneau principal est une interface Vue chargee en side panel lorsque le
-navigateur le permet, avec fallback popup/sidebar selon le navigateur. Il
-contient:
+L’interface Vue est chargée dans un Side Panel lorsque le navigateur le permet,
+avec une barre latérale ou un popup de repli selon la plateforme. Elle contient :
 
-- une vue d'accueil;
-- une vue d'inspection organisee par modules;
+- une vue d’accueil;
+- une vue Inspection organisée par intention;
 - une vue Journal;
-- une vue de configuration;
-- la persistance locale de configuration;
-- l'import et l'export de configuration;
-- l'interface bilingue francais/anglais.
+- une vue Configuration;
+- la persistance locale des préférences;
+- l’import et l’export de configuration;
+- une interface en français et en anglais.
+
+Un raccourci navigateur ouvre ou bascule le panneau :
+`Alt+Shift+A`, ou `Command+Shift+A` sous macOS.
 
 ### Parcours du focus
 
-Le module de focus suit les deplacements de focus dans la page et ajoute des
-marqueurs visuels numerotes. Il distingue les sources d'entree connues:
-clavier, pointeur et changement programmatique. Il peut signaler:
+Le module suit les déplacements du focus dans la page et ajoute des marqueurs
+visuels numérotés. Il distingue les sources connues : clavier, pointeur et
+changement programmatique.
 
-- un focus visible, faible contraste, non detecte, non analyse ou inconnu;
-- un element hors viewport;
-- un retour clavier;
+Chaque passage peut indiquer :
+
+- un focus visible, de faible contraste, non détecté, non analysé ou inconnu;
+- une cible hors viewport;
+- un retour clavier vers un élément déjà visité;
 - une boucle clavier possible;
-- un focus provenant du pointeur;
-- un focus programmatique.
+- une interaction au pointeur;
+- un changement de focus programmatique.
 
-La visibilite du focus est analysee en deux temps. Le parcours enregistre
-d'abord l'evenement et affiche le marqueur, puis lance une analyse visuelle
-asynchrone. Cette analyse compare une capture de l'etat focus avec une capture
-proxy ou les styles de focus sont neutralises. Elle mesure un contraste
-perceptible entre les pixels qui changent et leur environnement proche. Cette
-heuristique ne pretend pas couvrir toute la geometrie de WCAG 2.4.11.
+L’analyse visuelle s’effectue en deux temps. Le parcours enregistre d’abord
+l’événement et affiche son marqueur, puis compare de manière asynchrone une
+capture avec focus et une capture proxy où les styles de focus sont
+neutralisés. Le contraste perceptible est estimé à partir des pixels modifiés
+et de leur environnement proche.
 
-Le module exporte aussi un historique JSON. Sur Chrome, le passage du focus
-entre le side panel et la page reste contraint par le navigateur. La solution
-actuelle prepare une cible dans la page et laisse le prochain `Tab` effectuer
-la transition, plutot que d'intercepter la navigation clavier.
+Cette heuristique ne couvre pas toute la géométrie exigée par WCAG 2.4.11 et ne
+constitue pas un verdict normatif. L’historique est exportable en JSON.
+
+Sous Chrome, le transfert du focus entre le Side Panel et la page est limité
+par le navigateur. La stratégie actuelle prépare une cible dans la page et
+laisse le prochain `Tab` effectuer la transition, sans intercepter la touche.
 
 ### Inspecteur de contrastes
 
-L'inspecteur de contrastes permet de choisir un element dans la page et
-d'analyser les couleurs texte/fond. Le moteur est maintenant rendu d'abord:
-quand une capture fiable existe, les pixels captures decident du ratio. Les
-styles DOM calcules expliquent le resultat et servent de fallback si la capture
-ou la segmentation echoue.
+L’inspecteur permet de sélectionner un élément et d’analyser ses couleurs de
+texte et d’arrière-plan. Le moteur suit une stratégie « rendu d’abord » :
 
-Les resultats exposent notamment:
+- lorsque la capture est fiable, les pixels rendus déterminent le ratio;
+- les styles DOM expliquent le résultat;
+- le DOM sert de fallback lorsque la capture ou la segmentation échoue.
 
-- ratio, niveau WCAG et source du verdict (`rendered`, `dom-fallback` ou
-  `unknown`);
-- couleurs de premier plan et d'arriere-plan retenues;
-- confiance et notes d'analyse;
-- indication grand texte;
-- apercus visuels;
-- palette rendue simplifiee ou adaptee.
+Les résultats exposent notamment :
 
-Un mode favorise l'analyse du texte direct afin de reduire le bruit provenant
-des contenus imbriques.
+- le ratio, le niveau WCAG et la source du verdict;
+- les couleurs retenues pour le premier plan et l’arrière-plan;
+- la confiance et les notes d’analyse;
+- l’indication de grand texte;
+- des aperçus visuels et une palette rendue simplifiée.
+
+Un mode favorise l’analyse du texte direct afin de réduire le bruit provenant
+des contenus imbriqués. Les résultats sont exportables en JSON.
 
 ### Carte de page
 
-La carte de page extrait une structure de la page courante:
+La carte produit un instantané de la structure courante :
 
-- titres et hierarchie;
-- landmarks et roles structurants;
-- regions nommees;
+- titres et hiérarchie;
+- sauts de niveaux de titres;
+- landmarks et rôles structurants;
+- régions nommées;
+- formulaires;
 - dialogues;
 - iframes;
-- zones masquees avec `hidden`, `aria-hidden` ou `inert`.
+- zones masquées avec `hidden`, `aria-hidden` ou `inert`.
 
-L'objectif est de fournir une vue rapide de l'organisation de la page et des
-zones importantes a inspecter. Le module produit un instantane, pas une analyse
-complete de validite semantique.
+Les éléments conservent un sélecteur, leur balise, leur rôle sémantique, la
+source native ou explicite de ce rôle et la source candidate de leur nom.
+L’interface affiche des badges pour rendre ces métadonnées visibles.
+
+Survoler ou cibler une entrée permet de surligner l’élément correspondant dans
+la page. Une entrée peut aussi être ajoutée directement au Journal.
+
+La carte est un instantané d’inspection, pas une analyse complète de validité
+sémantique. Un saut de niveau est un signal à examiner, pas automatiquement une
+erreur confirmée.
 
 ### Explorateur de noms accessibles
 
-L'explorateur de noms accessibles inspecte l'element survole et affiche:
+L’explorateur inspecte l’élément survolé et affiche :
 
-- role infere ou explicite;
-- nom accessible observe;
-- description accessible observee;
-- sources candidates du nom;
-- sources candidates de la description.
+- son rôle explicite ou inféré;
+- son nom accessible observé;
+- sa description accessible observée;
+- les sources candidates du nom;
+- les sources candidates de la description.
 
-Les sources prises en charge incluent notamment `aria-labelledby`,
-`aria-label`, les `label` de controle, `alt`, `value`, le texte visible et
-`title`. L'implementation actuelle est une approximation utile pour
-l'inspection, pas une reproduction complete de l'algorithme Accessible Name and
-Description Computation.
+Les sources reconnues incluent notamment `aria-labelledby`, `aria-label`,
+les éléments `label`, `alt`, `value`, le texte visible et `title`.
+L’élément peut être ajouté au Journal ou en être retiré depuis les résultats.
+
+L’implémentation est une approximation utile à l’inspection; elle ne reproduit
+pas intégralement l’algorithme Accessible Name and Description Computation.
 
 ### Typographie
 
-Le module typographie applique des ajustements temporaires a la page:
+Le module applique temporairement à la page :
 
-- taille de texte de 100 % a 200 %;
-- largeur maximale de ligne;
-- interlignage;
-- espacement des lettres;
-- espacement des mots;
-- espacement des paragraphes;
-- suppression de la justification;
-- polices alternatives, dont Atkinson Hyperlegible et Lexend;
-- pause des ajustements;
-- detection ponctuelle des debordements;
-- selection d'un element pour observation.
+- une taille de texte de 100 % à 200 %;
+- une largeur maximale de ligne;
+- un interlignage;
+- des espacements de lettres, de mots et de paragraphes;
+- la suppression de la justification;
+- des polices alternatives locales, dont Atkinson Hyperlegible et Lexend;
+- une pause des ajustements;
+- une détection ponctuelle des débordements;
+- la sélection d’un élément pour observation.
 
-Ce module sert surtout a explorer la robustesse de la mise en page et a
-discuter des effets d'une remediation typographique.
+Aucune police n’est chargée depuis un service distant. Ce module sert à
+explorer la robustesse de la mise en page et les effets d’une remédiation
+typographique.
 
 ### Simulations visuelles
 
-Les simulations visuelles modifient temporairement la perception de la page:
+Les simulations disponibles sont :
 
 - niveaux de gris;
-- contraste reduit;
+- contraste réduit;
 - flou;
-- tunnel de vision suivant la souris;
-- flou peripherique suivant la souris;
-- eblouissement;
+- tunnel de vision suivant le pointeur;
+- flou périphérique suivant le pointeur;
+- éblouissement;
 - corps flottants;
 - protanopie;
-- deuteranopie;
+- deutéranopie;
 - tritanopie.
 
-Ces simulations sont pedagogiques. Elles ne doivent pas etre interpretees comme
-des validations medicales ou normatives.
+Ces simulations sont pédagogiques. Elles ne représentent pas fidèlement toutes
+les expériences individuelles et ne doivent pas être interprétées comme des
+modèles cliniques ou des validations normatives.
 
-### Journal d'audit
+### Journal
 
 Le Journal conserve les constats dans le stockage local du navigateur. Un
-constat peut contenir:
+constat peut contenir :
 
-- resume;
-- cible de page;
-- selecteur;
-- extrait de texte;
-- reference WCAG;
-- impact;
-- notes;
-- capture visible de la page;
-- instantane DOM de l'element selectionne.
+- un résumé;
+- une cible de page;
+- un sélecteur;
+- un extrait de texte;
+- une référence WCAG;
+- un impact;
+- des notes;
+- une capture visible de la page;
+- un instantané DOM de l’élément sélectionné.
 
-Les sessions sont exportables en JSON selon un schema documente. Le modele
-prevoit deja des etats plus riches que conforme/non conforme:
-`not-reviewed`, `works-as-expected`, `needs-attention`, `issue-observed`,
-`not-applicable` et `blocked`.
+Une cible peut être choisie directement dans la page. La carte de page et
+l’explorateur de noms accessibles proposent également des interactions avec le
+Journal.
+
+Les sessions sont exportables en JSON selon un schéma documenté. Le modèle
+distingue les états `not-reviewed`, `works-as-expected`,
+`needs-attention`, `issue-observed`, `not-applicable` et `blocked`.
 
 ## Architecture
 
-Le projet est une extension WXT en TypeScript avec Vue 3 pour l'interface.
-L'architecture separe les responsabilites ainsi:
+Le projet est une extension WXT en TypeScript avec Vue 3 pour l’interface.
 
-- `entrypoints/background.ts`: integration navigateur, side panel/sidebar,
-  capture d'onglet visible et relais de messages.
-- `entrypoints/content.ts`: initialisation des outils dans la page, reception
-  des commandes UI, selecteur d'elements pour le Journal.
-- `entrypoints/popup/` et `entrypoints/sidepanel/`: points d'entree de
-  l'interface.
-- `tools/`: modules activables dans la page, chacun expose par un contrat
-  commun `ToolModule`.
-- `core/`: logique reutilisable du domaine, notamment contraste, focus, carte
-  DOM et noms accessibles.
-- `shared/`: types communs, protocole de messages, resultats, erreurs, guards
-  et internationalisation.
-- `ui/`: composants Vue, panneaux, options, resultats et etat applicatif.
-- `docs/`: catalogue d'observations, schemas d'audit et documentation de
-  conception.
-- `public/dev-playground.html`: page locale de validation manuelle.
+- `entrypoints/background.ts` : intégration navigateur, capture d’onglet
+  visible, ouverture du panneau ou de la barre latérale et relais de messages.
+- `entrypoints/content.ts` : initialisation des outils dans la page,
+  réception des commandes, sélection d’éléments et surlignage de la carte.
+- `entrypoints/popup/` et `entrypoints/sidepanel/` : points d’entrée de
+  l’interface.
+- `tools/` : modules activables dans la page, exposés par un contrat commun.
+- `core/` : logique de domaine pour la couleur, le contraste rendu, le focus,
+  la structure DOM et les noms accessibles.
+- `shared/` : types communs, protocole de messages, captures et
+  internationalisation.
+- `ui/` : composants, panneaux, résultats et état applicatif.
+- `docs/` : catalogue d’observations, schémas et design.
+- `public/dev-playground.html` et `public/playground/` : banc d’essai local
+  multi-pages.
 
-Le contrat `ToolModule` definit les operations communes: `enable`, `disable`,
-`cleanup`, `configure`, `getSnapshot` et, au besoin, `exportResult`. Le panneau
-envoie des commandes au content script, le content script active les outils, et
-les outils renvoient des evenements vers l'UI.
+Le contrat `ToolModule` fournit les opérations communes `enable`, `disable`,
+`cleanup`, `configure`, `getSnapshot` et, au besoin, `exportResult`.
+L’interface envoie des commandes au content script, qui orchestre les outils et
+retourne leurs événements et instantanés.
 
-## Technologies
+## Technologies et plateformes
 
-Stack principale:
-
-- WXT pour le packaging extension et les builds multi-navigateurs;
-- Vue 3 pour l'interface;
-- TypeScript pour les contrats et la logique applicative;
-- Bootstrap et Bootstrap Icons pour l'interface;
+- WXT pour le packaging et les builds multi-navigateurs;
+- Vue 3 pour l’interface;
+- TypeScript pour les contrats et la logique;
+- Bootstrap et Bootstrap Icons pour l’interface;
 - vue-i18n pour la localisation;
-- Vitest et jsdom pour les tests unitaires;
+- Vitest et jsdom pour les tests;
 - culori pour une partie des calculs couleur.
 
-Navigateurs cibles:
+Navigateurs cibles :
 
 - Chrome et Edge en Manifest V3 avec Side Panel API;
-- Firefox avec build adapte et fallback sidebar/popup selon les APIs
-  disponibles.
+- Firefox en Manifest V2 avec barre latérale et popup de repli.
 
-Commandes de reference:
+Commandes de référence :
 
 ```bash
 pnpm compile
@@ -269,176 +288,111 @@ pnpm build
 pnpm build:firefox
 ```
 
-## Donnees et exports
+## Données et exports
 
-Le projet manipule deux familles de donnees:
+Le projet manipule deux familles de données :
 
-- **configuration locale**: preferences d'interface et options d'outils,
-  stockees localement et exportables;
-- **session d'audit**: cibles, constats, preuves, notes et metadonnees,
-  stockees localement et exportables.
+- **configuration locale** : préférences d’interface et options des outils,
+  stockées localement et exportables;
+- **session d’audit** : cibles, constats, preuves, notes et métadonnées,
+  stockées localement et exportables.
 
-Le dossier `docs/schemas/` contient les schemas JSON du catalogue
-d'observations et des sessions d'audit. Le catalogue `fr-CA` contient les
-questions, intentions, methodes d'examen, signes a surveiller et liens avec les
-outils actuels ou futurs.
+Le dossier `docs/schemas/` contient les schémas JSON du catalogue
+d’observations et des sessions d’audit.
 
-### Catalogue d'observations
+### Catalogue d’observations
 
-Le catalogue transforme la checklist d'origine en un systeme compose de deux
-couches:
+Le catalogue sépare :
 
-- un catalogue reutilisable d'observations;
-- des sessions d'evaluation qui enregistrent les constats, leur portee et les
+- un ensemble réutilisable de questions d’observation;
+- les sessions d’évaluation qui enregistrent les constats, leur portée et leurs
   preuves.
 
-Les fichiers de reference sont:
+Fichiers de référence :
 
-- `docs/observation-catalog.fr-CA.json`: catalogue complet des questions,
-  intentions, methodes d'examen et signes a surveiller;
-- `docs/audit-session.example.json`: exemple de session liee au catalogue;
-- `docs/schemas/observation-catalog.schema.json`: schema JSON du catalogue;
-- `docs/schemas/audit-session.schema.json`: schema JSON des sessions.
+- `docs/observation-catalog.fr-CA.json` : 62 observations avec intentions,
+  méthodes d’examen, signes à surveiller et liens avec les outils;
+- `docs/audit-session.example.json` : exemple de session;
+- `docs/schemas/observation-catalog.schema.json` : schéma du catalogue;
+- `docs/schemas/audit-session.schema.json` : schéma des sessions.
 
-Les observations sont classees selon les cinq capacites decrites plus haut:
-S'orienter, Percevoir, Comprendre, Interagir et Resister aux variations. La
-structure conserve aussi une trace de la categorie et de la position dans le
-fichier d'origine avec `source.group` et `source.index`.
+Le champ principal est une question d’observation, pas un verdict :
 
-Le champ principal est une question d'observation (`question`), pas un verdict
-de conformite:
+- `intent` explique l’importance du phénomène;
+- `howToCheck` propose une démarche humaine;
+- `warningSigns` décrit des indices;
+- `reviewType` distingue les examens manuels, assistés et mixtes;
+- `toolSupport` lie l’observation aux outils présents ou candidats;
+- `references` demeure indicative et non exhaustive.
 
-- `intent` explique pourquoi le phenomene importe;
-- `howToCheck` propose une demarche humaine;
-- `warningSigns` decrit des indices, pas des erreurs automatiquement
-  confirmees;
-- `reviewType` distingue les examens manuels, assistes et mixtes;
-- `toolSupport.available` pointe vers les outils deja presents dans
-  WebLantern;
-- `toolSupport.candidates` suggere des outils futurs;
-- `references` demeure secondaire, indicative et non exhaustive.
+Les 59 intentions de la source initiale sont représentées. Trois observations
+supplémentaires développent la robustesse typographique et la réduction du
+mouvement.
 
-Certaines formulations de la checklist d'origine ont ete corrigees afin de ne
-pas presenter une technique particuliere comme une obligation universelle. Par
-exemple, il n'y a pas de taille minimale universelle de `16px`, un SVG
-significatif n'exige pas toujours exactement `role="img"` et `aria-label`, une
-description complexe ne repose pas necessairement sur `aria-describedby`, un
-champ obligatoire ne doit pas etre `disabled`, et le demarrage automatique est
-evalue selon son impact et la possibilite de le controler.
+## Niveau d’avancement
 
-Le catalogue contient 62 observations. Les 59 intentions du fichier source sont
-toutes representees; trois observations supplementaires developpent la
-robustesse typographique et la reduction du mouvement, deja implicites dans la
-source et dans les outils actuels de WebLantern.
+La base fonctionnelle de la préversion `0.1.0` est en place :
 
-## Niveau d'avancement
+- extension multi-navigateurs;
+- six outils d’Inspection;
+- Journal local et exports JSON;
+- configuration persistante;
+- schémas et catalogue d’observations;
+- interface français/anglais;
+- playground multi-pages;
+- tests unitaires de la logique centrale.
 
-Le projet est en phase de reprise, stabilisation et structuration MVP. Les
-bases techniques sont en place:
-
-- extension fonctionnelle;
-- panneau lateral/popup;
-- modules d'inspection pour le focus, les contrastes, la structure de page, les
-  noms accessibles, la typographie et les simulations visuelles;
-- Journal local;
-- exports JSON;
-- schemas de donnees;
-- i18n francais/anglais;
-- page de test locale;
-- tests unitaires sur des modules centraux.
-
-Les validations recentes mentionnees dans le README incluent:
-
-- compilation TypeScript/Vue;
-- tests Vitest;
-- build Chrome/Edge;
-- build Firefox;
-- verification de whitespace avec `git diff --check`.
-
-Le produit n'est pas encore pret comme publication finale marketplace. Il
-reste de la stabilisation navigateur, de la finition UI et de la validation
-manuelle a fermer.
+La compilation, les 66 tests, les builds et les archives Chrome/Firefox ont été
+validés le 12 août 2026. La publication reste conditionnelle à la validation
+manuelle multi-navigateurs, à l’inspection des archives et à la préparation des
+fiches marketplace. Ces tâches sont détaillées dans
+[backlog.md](../backlog.md).
 
 ## Limites connues
 
-- Le nom public est `WebLantern`; le nom historique du depot reste seulement un
-  detail technique local.
-- L'explorateur de noms accessibles est une approximation heuristique.
-- Les simulations visuelles sont des supports pedagogiques, pas des modeles
-  cliniques.
-- Chrome impose des limites au transfert de focus depuis le side panel.
-- Le Journal existe, mais plusieurs interactions visees restent a integrer
-  plus directement aux outils.
-- Le manifeste declare l'absence de collecte de donnees pour Firefox; cette
-  declaration doit etre reverifiee dans l'archive avant soumission.
-- La couverture de tests doit encore s'etendre aux flux UI, a la typographie,
-  aux messages runtime et aux heuristiques avancees.
+- L’explorateur de noms accessibles est une approximation heuristique.
+- L’analyse visuelle du focus ne couvre pas toute la géométrie de WCAG 2.4.11.
+- Le contraste rendu dépend de la qualité de la capture et peut revenir à un
+  fallback DOM ou à un état inconnu.
+- La carte de page produit un instantané et ne prouve pas à elle seule la
+  validité de la structure.
+- Les simulations visuelles sont pédagogiques, pas cliniques.
+- Chrome limite le transfert de focus depuis le Side Panel.
+- Les interactions avec le Journal ne sont pas encore uniformes dans tous les
+  outils.
+- La couverture automatisée vise surtout la logique de domaine; les flux UI et
+  multi-contextes demandent encore des tests d’intégration.
+- Les permissions étendues et les manifestes générés doivent être revérifiés
+  avant la publication.
+- La déclaration Firefox d’absence de collecte de données doit être confirmée
+  dans l’archive soumise.
 
-## Prochaines evolutions
+## Décisions de conception à protéger
 
-Priorites proches:
+Les contributions futures doivent :
 
-- Permettre, dans l'explorateur de noms accessibles, d'ajouter ou retirer un
-  element du Journal par clic.
-- Ameliorer la prise en charge des elements focuses qui deviennent masques.
-- Enregistrer une image des elements ayant recu le focus.
-- Revoir la strategie de demarrage du parcours focus pour eviter un bouton
-  final visible dans le panneau.
-
-Pistes "nice to have":
-
-- OCR pour detecter du texte dans les images lorsque les conditions le
-  permettent.
-- Detection de structures inutilement imbriquees.
-- Captures systematiques des elements traites.
-- Carte de page pliable.
-- Detection de faux titres par comparaison visuelle.
-- Mini-representation visuelle dans la carte de page.
-
-Vision v2:
-
-- module complet de validation des formulaires, avec feedback et captures;
-- module texte avance, avec substitutions plus ciblees et terrain de jeu
-  interactif;
-- Journal enrichi ou chaque constat peut avoir une ou plusieurs preuves;
-- selection directe de la cible depuis les constats.
-
-## Decisions produit ouvertes
-
-- Determiner si les outils de validation doivent etre affiches ou actifs
-  exclusivement, par exemple par onglets ou par activation unique.
-- Confirmer que les remediations, experimentations et simulations peuvent etre
-  combinees librement comme overrides temporaires.
-- Definir les raccourcis clavier essentiels, leurs collisions possibles et leur
-  presentation dans l'application.
-- Decider si le positionnement du panneau doit etre normalise entre
-  Chrome/Edge et Firefox, malgre les limites imposees par chaque navigateur.
-- Revoir la strategie de demarrage du parcours focus pour eviter le bouton
-  final visible dans le panneau sans creer de trappe clavier.
-
-## Decisions de conception a proteger
-
-Les futures contributions devraient conserver ces decisions:
-
-- ne pas transformer les signaux en verdicts automatiques sans preuve solide;
-- privilegier les formulations d'observation;
-- garder les outils modulaires et activables independamment;
-- maintenir un protocole de messages type et valide;
-- eviter les integrations qui capturent ou detournent agressivement `Tab`;
+- éviter de transformer un signal en verdict automatique sans preuve solide;
+- privilégier les formulations d’observation;
+- garder les outils modulaires et activables indépendamment tant qu’une
+  décision produit contraire n’a pas été prise;
+- maintenir un protocole de messages typé et validé;
+- éviter de capturer ou de détourner agressivement `Tab`;
 - garder les exports JSON lisibles et stables;
-- documenter les limites des heuristiques dans l'UI ou la documentation;
-- tester la logique de domaine separement de l'interface quand c'est possible.
+- documenter les limites des heuristiques;
+- tester la logique de domaine séparément de l’interface lorsque possible;
+- préserver un fonctionnement local sans transmission implicite de données.
 
-## Definition du MVP stable
+## Critères de stabilité de 0.1.0
 
-Un MVP peut etre considere stable lorsque:
+La préversion peut être publiée lorsque :
 
-- les builds Chrome/Edge et Firefox sont valides;
-- la page `public/dev-playground.html` passe une validation manuelle documentee;
-- les modules d'inspection demarrent, se configurent et se nettoient sans fuite
-  visible;
-- le Journal permet de creer, supprimer, persister et exporter des constats;
-- les exports JSON correspondent aux schemas;
-- les libelles principaux sont coherents en francais et en anglais;
-- le nom produit, le manifeste et les exigences de publication sont clarifies;
-- les limitations importantes sont connues et documentees.
+- les builds et archives Chrome/Edge et Firefox sont valides;
+- tous les scénarios du playground passent une validation manuelle documentée;
+- les modules démarrent, se configurent et se nettoient sans fuite visible;
+- le transfert de focus fonctionne sans trappe clavier;
+- le Journal permet de créer, supprimer, persister et exporter des constats;
+- les exports JSON correspondent aux formats documentés;
+- les libellés principaux sont cohérents en français et en anglais;
+- les manifestes, permissions et déclarations de collecte ont été inspectés;
+- les limites importantes sont visibles dans la documentation de publication;
+- le commit validé est identifié par le tag `0.1.0`.

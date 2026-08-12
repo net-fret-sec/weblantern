@@ -1,88 +1,129 @@
 # WebLantern
 
-Extension de navigateur pour assister l'evaluation humaine de l'accessibilite de sites et applications web.
+Extension de navigateur qui assiste l’évaluation humaine de l’accessibilité des
+sites et applications web.
 
-WebLantern est en phase de reprise et de stabilisation. Le nom public retenu est `WebLantern`; le nom historique du depot reste seulement un detail technique local. Ce README est la porte d'entree unique du depot. Les decisions produit et les details methodologiques vivent dans [docs/design.md](docs/design.md), le suivi de travail dans [backlog.md](backlog.md), et l'historique dans [changelog.md](changelog.md).
+WebLantern rend certains signaux plus visibles, accélère des vérifications
+répétitives et conserve des preuves exportables. Il ne remplace pas le jugement
+d’une personne évaluatrice et ne produit pas de certification automatique.
 
-## Etat actuel
+## État actuel
 
-- Version projet: `0.1.0`
-- Stack: WXT, Vue 3, TypeScript, Bootstrap, Bootstrap Icons, vue-i18n, Vitest
-- Navigateurs cibles:
-  - Chrome / Edge: Manifest V3 avec Side Panel API
-  - Firefox: build MV2 avec sidebar/popup fallback
-- Validation recente:
-  - `pnpm compile`
-  - `pnpm test`
-  - `pnpm build`
-  - `pnpm build:firefox`
-  - `git diff --check`
+- Version de développement : `0.1.0`, première publication à venir.
+- État du code documenté : commit `f56504c` du 29 juin 2026.
+- Stack : WXT, Vue 3, TypeScript, Bootstrap, Bootstrap Icons, vue-i18n et
+  Vitest.
+- Navigateurs cibles :
+  - Chrome et Edge : Manifest V3 avec Side Panel API;
+  - Firefox : Manifest V2 avec barre latérale et popup de repli.
 
-Note Firefox: le manifeste declare `data_collection_permissions.required: ["none"]`.
-Ce point doit etre reverifie dans l'archive Firefox avant soumission.
+Dernière validation automatisée : 12 août 2026.
 
-## Intention produit
+- `pnpm compile`;
+- `pnpm test` — 66 tests réussis dans 11 fichiers;
+- `pnpm build`;
+- `pnpm build:firefox`;
+- `pnpm zip`;
+- `pnpm zip:firefox`;
+- `git diff --check`.
 
-WebLantern n'est pas pense comme un outil qui remplace le jugement d'une personne evaluatrice. Il rend certains signaux plus visibles, accelere des tests repetitifs, soutient l'experimentation et garde des preuves exportables.
+Les validations manuelles multi-navigateurs et la préparation des publications
+marketplace demeurent à terminer. Le manifeste Firefox déclare
+`data_collection_permissions.required: ["none"]`; cette déclaration doit être
+revérifiée dans l’archive installable avant la soumission.
 
-La vue Inspection est organisee par intention:
+## Organisation du produit
 
-- **Validations**: signaux factuels a verifier pendant l'evaluation, par exemple parcours focus, contrastes, carte de page et noms accessibles.
-- **Remediations / experimentations**: ajustements temporaires pour explorer des pistes de correction, par exemple les tests typographiques.
-- **Simulations**: approximations pedagogiques pour soutenir la discussion, sans pretendre produire une validation normative.
+La vue Inspection regroupe les outils selon leur intention :
 
-## Fonctionnalites disponibles
+- **Validations** : signaux factuels à examiner pendant l’évaluation, comme le
+  parcours du focus, les contrastes, la carte de page et les noms accessibles.
+- **Expérimentations** : ajustements temporaires servant à explorer une piste
+  de remédiation, comme les tests typographiques.
+- **Simulations** : approximations pédagogiques qui soutiennent la discussion
+  sans prétendre représenter une expérience clinique ou une validation
+  normative.
 
-- Parcours du focus: suivi des deplacements de focus, marqueurs visuels, analyse asynchrone du contraste perceptible du focus, element hors viewport, retour clavier, boucle clavier possible, focus par pointeur, focus programmatique et source de l'evenement.
-- Inspecteur de contrastes: inspection au clic avec moteur rendu d'abord, ratio WCAG, fallback DOM, capture de zone, palette rendue et export JSON.
-- Carte de page: titres, landmarks, regions, dialogues, iframes, zones masquees et formulaires.
-- Explorateur de noms accessibles: role, nom, description et sources candidates pour l'element inspecte.
-- Typographie: taille, interlignage, espacements, largeur de ligne, police alternative, suppression de justification et detection de debordements.
-- Simulations visuelles: niveaux de gris, contraste reduit, flou, tunnel de vision, flou peripherique, eblouissement, corps flottants, protanopie, deuteranopie et tritanopie.
-- Journal: constats locaux avec cible, selecteur, notes, reference WCAG optionnelle, impact, capture visible et export JSON.
+Le **Journal** complète l’Inspection en conservant localement les constats,
+leurs cibles et leurs preuves.
 
-## Documentation de reference
+## Fonctionnalités disponibles
 
-- [docs/design.md](docs/design.md): design officiel, vision produit, architecture, limites, modele documentaire, MVP stable et feuille de route.
-- [docs/observation-catalog.fr-CA.json](docs/observation-catalog.fr-CA.json): catalogue d'observations francais canadien.
-- [docs/audit-session.example.json](docs/audit-session.example.json): exemple de session d'audit.
-- [docs/schemas/](docs/schemas): schemas JSON du catalogue et des sessions.
-- [backlog.md](backlog.md): priorites, bugs, idees et suivi de stabilisation.
-- [changelog.md](changelog.md): changements notables.
+- **Parcours du focus** : suivi des déplacements, marqueurs visuels, source
+  clavier/pointeur/programmatique, retour clavier, boucle possible, cible hors
+  viewport et analyse asynchrone du contraste perceptible de l’indicateur.
+- **Inspecteur de contrastes** : analyse au clic fondée en priorité sur les
+  pixels rendus, ratio WCAG, fallback DOM, confiance, palette simplifiée,
+  capture de zone et export JSON.
+- **Carte de page** : titres et hiérarchie, détection des sauts de niveaux,
+  landmarks, régions, formulaires, dialogues, iframes et zones masquées. Les
+  éléments peuvent être surlignés dans la page et ajoutés au Journal.
+- **Explorateur de noms accessibles** : rôle, nom, description et sources
+  candidates de l’élément inspecté, avec ajout ou retrait du Journal.
+- **Typographie** : taille, interlignage, espacements, largeur de ligne, polices
+  alternatives, suppression de la justification et détection des
+  débordements.
+- **Simulations visuelles** : niveaux de gris, contraste réduit, flou, tunnel
+  de vision, flou périphérique, éblouissement, corps flottants, protanopie,
+  deutéranopie et tritanopie.
+- **Journal** : constats locaux avec cible, sélecteur, extrait, notes,
+  référence WCAG optionnelle, impact, capture visible et export JSON.
+- **Configuration** : préférences locales, interface français/anglais et
+  import/export JSON.
+
+## Documentation
+
+Quatre fichiers servent de sources canoniques, chacun avec une responsabilité
+distincte :
+
+- [README.md](README.md) présente le produit et permet de reprendre rapidement
+  le développement.
+- [docs/design.md](docs/design.md) décrit la vision, le fonctionnement,
+  l’architecture, les limites et les principes durables.
+- [changelog.md](changelog.md) conserve l’historique fonctionnel du projet.
+- [backlog.md](backlog.md) contient uniquement le travail restant et les
+  priorités P0 à P3.
+
+Les autres références documentaires sont :
+
+- [docs/observation-catalog.fr-CA.json](docs/observation-catalog.fr-CA.json) :
+  catalogue de 62 observations en français canadien;
+- [docs/audit-session.example.json](docs/audit-session.example.json) : exemple
+  de session d’audit;
+- [docs/schemas/](docs/schemas) : schémas JSON du catalogue et des sessions.
 
 ## Architecture
 
-- `entrypoints/`: points d'entree WXT de l'extension.
-  - `background.ts`: capture d'onglet visible, side panel/sidebar, relais de messages.
-  - `content.ts`: registre les outils dans la page et traite les commandes de l'UI.
-  - `popup/` et `sidepanel/`: interfaces Vue chargees par le navigateur.
-- `tools/`: modules activables dans la page (`focus-path`, `contrast-inspector`, `page-outline`, `accessible-name-explorer`, `typography`, `visual-sim`).
-- `core/`: logique reutilisable proche du domaine, notamment couleur/contraste, contraste rendu, focus, DOM et noms accessibles.
-- `shared/`: types communs, protocole de messages runtime et i18n.
-- `ui/`: composants Vue, panneau principal, resultats, options, Journal et etat de configuration.
-- `public/dev-playground.html`: page de test locale pour valider les comportements des outils.
+- `entrypoints/background.ts` : capture d’onglet visible, ouverture du panneau
+  ou de la barre latérale et relais de messages.
+- `entrypoints/content.ts` : registre des outils dans la page, traitement des
+  commandes et sélection d’éléments.
+- `entrypoints/popup/` et `entrypoints/sidepanel/` : interfaces Vue chargées
+  par le navigateur.
+- `tools/` : modules activables dans la page.
+- `core/` : logique de domaine réutilisable pour le contraste, le focus, la
+  structure DOM et les noms accessibles.
+- `shared/` : types, protocole de messages, capture et internationalisation.
+- `ui/` : panneaux, composants, résultats et état applicatif.
+- `public/dev-playground.html` et `public/playground/` : banc d’essai local
+  multi-pages.
 
-## Developpement
+## Développement
 
-Installer les dependances:
+Installer les dépendances :
 
 ```bash
 pnpm install
 ```
 
-Lancer en developpement Chromium:
+Lancer l’extension en développement :
 
 ```bash
 pnpm dev
-```
-
-Lancer en developpement Firefox avec un profil dedie:
-
-```bash
 pnpm dev:firefox
 ```
 
-Compiler, tester et construire:
+Compiler, tester et construire :
 
 ```bash
 pnpm compile
@@ -91,27 +132,41 @@ pnpm build
 pnpm build:firefox
 ```
 
-Generer les archives:
+Générer les archives :
 
 ```bash
 pnpm zip
 pnpm zip:firefox
 ```
 
-## Validation manuelle MVP
+## Validation manuelle de la préversion
 
-Sur `public/dev-playground.html`, valider sous Chrome/Edge puis Firefox:
+Utiliser `public/dev-playground.html` comme point d’entrée vers les scénarios
+de structure, formulaires, composants, contenu et typographie. Sous Chrome,
+Edge et Firefox, vérifier :
 
-- l'ouverture du panneau ou du fallback popup/sidebar avec le nom `WebLantern`;
-- l'activation, la desactivation et le nettoyage visuel des modules d'inspection;
-- le parcours focus au clavier, dont le bouton final de sortie du panneau et la recommandation `Ctrl+F6` sous Chrome;
-- l'ajout au Journal depuis la carte de page et l'explorateur de noms accessibles;
-- la section `Formulaires` dans la carte de page;
-- les exports JSON de contraste, typographie, parcours focus, configuration et Journal;
-- l'absence d'erreur visible dans la console pendant les scenarios principaux.
+- l’ouverture du panneau ou de la barre latérale avec le nom WebLantern;
+- l’activation, la configuration, la désactivation et le nettoyage visuel de
+  chaque outil;
+- le parcours au clavier, le bouton final de sortie du panneau et le retour
+  vers la page;
+- la détection des sauts de niveaux et le surlignage depuis la carte de page;
+- l’ajout au Journal depuis la carte de page et l’explorateur de noms
+  accessibles;
+- la création, la suppression et la persistance des constats;
+- les captures et les exports JSON du contraste, de la typographie, du parcours
+  focus, de la configuration et du Journal;
+- l’absence d’erreur visible dans les consoles pendant les scénarios
+  principaux.
 
 ### Parcours focus et Chrome
 
-Chrome, avec son Side Panel, isole davantage le focus clavier entre l'UI de l'extension et le contenu web. La mitigation actuelle prepare une cible dans la page, garde le panneau visible pour conserver le journal d'observation, place le focus sur un bouton final stable dans la vue Inspection, puis laisse le prochain `Tab` quitter naturellement le panneau. `Ctrl+F6` est mentionne comme raccourci Chrome possible.
+Le Side Panel de Chrome isole davantage le focus clavier entre l’interface de
+l’extension et le contenu web. La mitigation actuelle prépare une cible dans
+la page, conserve le panneau visible pour ne pas perdre le Journal, place le
+focus sur un bouton final stable dans l’Inspection, puis laisse le prochain
+`Tab` quitter naturellement le panneau. `Ctrl+F6` demeure un raccourci
+possible sous Chrome.
 
-Cette approche evite de capturer `Tab`, car une interception fragile peut creer une trappe clavier dans l'extension.
+Cette approche évite de capturer `Tab`, car une interception fragile pourrait
+créer une trappe clavier dans l’extension elle-même.

@@ -1,56 +1,120 @@
 # Changelog
 
-Format leger inspire de Keep a Changelog. Ce fichier documente l'evolution du projet sans pretendre encore a une release publique stable.
+Ce fichier documente les changements notables de WebLantern. Le format est
+inspiré de Keep a Changelog.
 
-## Unreleased
+Le projet n’a pas encore fait l’objet d’une publication officielle ni d’un tag
+de version. Tout le travail actuel appartient donc à la préversion
+`Unreleased`, dont la cible de publication est `0.1.0`.
 
-### Ajoute
+## Unreleased — cible 0.1.0
 
-- Structure la vue Inspection en sections: validations, remediations / experimentations et simulations.
-- Ajoute des badges d'intention aux modules pour clarifier validation, experimentation et simulation.
-- Ajoute l'auto-scroll du log du parcours focus vers la derniere entree.
-- Declare un raccourci clavier d'action pour ouvrir ou basculer le panneau (`Alt+Shift+A`, `Command+Shift+A` sur macOS).
-- Ajoute un bouton final dans la vue Inspection pour demarrer/preparer le parcours focus puis laisser le prochain `Tab` quitter naturellement le panneau.
-- Ajoute un badge dans l'historique focus pour signaler les evenements declenches au pointeur.
-- Ajoute des signaux focus detailles dans l'historique: `keyboard-return`, `keyboard-loop`, `pointer`, `programmatic`.
-- Ajoute au README l'intention produit, la structure par intentions et la mitigation focus Chrome.
+### Ajouté
 
-### Modifie
+- Base d’extension WXT, Vue 3 et TypeScript avec builds Chrome/Edge Manifest V3
+  et Firefox Manifest V2.
+- Interface principale disponible dans un side panel, une barre latérale ou un
+  popup selon les capacités du navigateur.
+- Vue Inspection organisée en validations, expérimentations et simulations,
+  avec badges d’intention pour chaque module.
+- Parcours du focus avec marqueurs numérotés, historique exportable, analyse
+  asynchrone de la visibilité du focus et détection des cibles hors viewport.
+- Signaux détaillés du parcours focus : retour clavier, boucle clavier
+  possible, interaction au pointeur et changement programmatique.
+- Inspecteur de contrastes au clic avec ratio WCAG, capture de zone, palette
+  simplifiée, niveau de confiance, source du verdict et export JSON.
+- Carte de page pour les titres, landmarks, régions, formulaires, dialogues,
+  iframes et zones masquées.
+- Métadonnées sémantiques dans la carte de page : rôle, source native ou
+  explicite, source du nom et présence d’un nom explicite.
+- Détection et signalement des sauts de niveaux dans la hiérarchie des titres.
+- Surlignage dans la page des éléments survolés ou ciblés depuis la carte.
+- Explorateur de noms accessibles présentant le rôle, le nom, la description
+  et leurs sources candidates.
+- Ajout au Journal depuis la carte de page et ajout ou retrait depuis
+  l’explorateur de noms accessibles.
+- Expérimentations typographiques : taille, largeur de ligne, interlignage,
+  espacements, polices alternatives, suppression de la justification et
+  détection des débordements.
+- Simulations visuelles : niveaux de gris, contraste réduit, flou, tunnel de
+  vision, flou périphérique, éblouissement, corps flottants, protanopie,
+  deutéranopie et tritanopie.
+- Journal local avec cible, sélecteur, extrait, référence WCAG, impact, notes,
+  capture visible, instantané DOM, persistance et export JSON.
+- Configuration locale persistante avec import et export JSON.
+- Interface bilingue français/anglais avec vue de configuration de la langue.
+- Raccourci clavier pour ouvrir ou basculer le panneau :
+  `Alt+Shift+A`, ou `Command+Shift+A` sous macOS.
+- Catalogue de 62 observations en français canadien, exemple de session
+  d’audit et schémas JSON associés.
+- Playground multi-pages couvrant structure, formulaires, composants, contenu
+  et typographie.
+- Icônes, manifeste et identité visuelle WebLantern.
 
-- Augmente la largeur minimale du side panel cote contenu.
-- Stabilise le footer d'Inspection pour garder ce bouton visible et focusable comme derniere action du panneau.
-- Ameliore la lisibilite du panneau en remontant la taille de base et plusieurs micro-textes.
-- Renomme les libelles visibles de visualisation vers simulation, sans changer l'identifiant interne `visual-sim`.
-- Ameliore le parcours focus: pastilles contraintes dans le viewport et distinction entre retour clavier et boucle clavier possible.
-- Conserve `keyboardTrapLikely` comme indicateur legacy derive pour la compatibilite UI/export.
+### Modifié
 
-### Corrige
+- Stabilisation du nom public WebLantern dans le manifeste, les interfaces,
+  l’internationalisation, la documentation et les exports.
+- Refonte du parcours focus pour distinguer la source des événements, améliorer
+  les marqueurs, contraindre les pastilles au viewport et analyser le focus en
+  deux temps.
+- Distinction entre un retour clavier et une boucle clavier possible, avec
+  maintien de `keyboardTrapLikely` comme indicateur dérivé pour la
+  compatibilité des interfaces et exports.
+- Défilement automatique de l’historique focus vers la dernière entrée.
+- Mitigation du transfert de focus sous Chrome : préparation d’une cible dans
+  la page, bouton final stable dans l’Inspection et sortie naturelle au
+  prochain `Tab`.
+- Refonte du contraste selon une approche « rendu d’abord » : les pixels
+  capturés décident du ratio lorsqu’ils sont fiables, tandis que les styles DOM
+  expliquent le résultat ou servent de fallback.
+- Amélioration de la segmentation des pixels et de l’analyse du texte direct
+  afin de réduire le bruit des contenus imbriqués.
+- Enrichissement de la carte de page avec des badges, des avertissements de
+  hiérarchie et une interaction directe avec la page inspectée.
+- Augmentation de la largeur minimale du side panel et de la taille de base des
+  interfaces pour améliorer la lisibilité.
+- Stabilisation du pied de l’Inspection afin de garder l’action de transfert de
+  focus visible et focusable.
+- Remplacement des libellés publics « Visualisation » par « Simulation », sans
+  modifier l’identifiant interne `visual-sim`.
+- Renommage de la vue publique « Audit » vers « Journal » en français et
+  « Log » en anglais.
+- Remplacement des actions d’ajout au Journal par une icône de drapeau.
+- Utilisation de polices locales pour les expérimentations typographiques afin
+  de respecter la déclaration d’absence de transmission de données.
+- Consolidation de la documentation autour d’un README, d’un design, d’un
+  changelog et d’un backlog canoniques.
 
-- Corrige une regression ou la mitigation Chrome pouvait bloquer la navigation au clavier dans le panneau.
-- Corrige la couleur de surlignage par defaut de l'inspecteur de contrastes.
+### Corrigé
+
+- Correction d’une régression où la mitigation Chrome pouvait bloquer la
+  navigation au clavier dans le panneau.
+- Suppression du double traitement de certains événements `focusin`.
+- Correction de la couleur de surlignage par défaut de l’inspecteur de
+  contrastes.
+- Amélioration de la détection des indicateurs de focus portés par la surface
+  du contrôle.
+- Correction du positionnement des marqueurs focus aux limites du viewport.
+- Ajustements du fallback popup/barre latérale et de l’action navigateur sous
+  Firefox.
+- Déclaration Firefox
+  `data_collection_permissions.required: ["none"]`.
 
 ### Tests et documentation
 
-- Ajoute des tests du tracker focus pour parcours lineaire, retour simple, boucle serree, Shift+Tab, focus pointeur et focus programmatique.
-- Documentation de reprise en cours.
-- Backlog de stabilisation ajoute a la racine.
-- Suivi des changements ajoute a la racine.
-- Consolide la documentation texte: un seul README, un seul backlog, et principes du catalogue deplaces dans le design officiel.
-
-## 0.1.0 - reprise documentaire
-
-- Base d'extension WXT, Vue 3 et TypeScript en place.
-- UI principale disponible en side panel/popup avec vues accueil, inspection et configuration.
-- Compatibilite Chrome/Edge MV3 avec Side Panel API amorcee.
-- Compatibilite Firefox MV2 avec sidebar/popup fallback amorcee.
-- Quatre outils d'inspection disponibles:
-  - parcours du focus;
-  - inspecteur de contrastes;
-  - ajustements typographiques;
-  - simulations visuelles.
-- i18n francais/anglais en place.
-- Persistance locale de la configuration en place.
-- Import/export de configuration disponible.
-- Export JSON des resultats de contraste disponible.
-- Tests existants pour la logique de contraste et les simulations visuelles complexes.
-- Validation connue: `pnpm compile`, `pnpm test`, `pnpm build`, `pnpm build:firefox`.
+- Ajout de tests pour le calcul de contraste, l’analyse du contraste rendu, les
+  simulations visuelles complexes et les noms accessibles.
+- Ajout de tests du parcours focus pour les parcours linéaires, retours,
+  boucles, `Shift+Tab`, interactions au pointeur et changements
+  programmatiques.
+- Ajout de tests pour la carte de page, les sauts de niveaux, la typographie,
+  le protocole de messages, la persistance du Journal et ses interactions avec
+  les outils.
+- Documentation de la vision produit, de l’architecture, des limites des
+  heuristiques, des données d’audit et de la validation manuelle.
+- Ajout d’une checklist de validation multi-navigateurs et d’une explication de
+  la limite du transfert de focus depuis le Side Panel de Chrome.
+- Dernière validation automatisée documentée le 12 août 2026 :
+  compilation réussie, 66 tests réussis, builds et archives Chrome/Firefox
+  générés et `git diff --check` réussi.
